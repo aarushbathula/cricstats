@@ -1,0 +1,4 @@
+hypothesis,rho,excess,lo,hi,p_perm,pairs,p_holm,supported
+runs,0.016376,0.004151,0.001714,0.006588,0.001,785812,0.002,False
+boundary,0.010122,0.001522,-0.000844,0.003888,0.182,785812,0.182,False
+dismissal_after_dot,0.007347,0.007347,0.005171,0.009523,0.0,785812,0.0,True

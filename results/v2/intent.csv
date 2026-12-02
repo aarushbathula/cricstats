@@ -1,0 +1,22 @@
+side,sample,axis,r,lo,hi,pairs
+bat,all leagues,ability,0.1883,0.1031,0.2719,1570
+bat,all leagues,intent,0.3943,0.3055,0.4749,1570
+bat,IPL,ability,0.2002,0.0431,0.3461,426
+bat,IPL,intent,0.4811,0.3243,0.6087,426
+bowl,all leagues,ability,0.1892,0.0986,0.2806,1717
+bowl,all leagues,intent,0.2796,0.1891,0.3656,1717
+bowl,IPL,ability,0.2097,0.0043,0.3679,388
+bowl,IPL,intent,0.3636,0.1477,0.5212,388
+bat,rotation,-90 deg,0.1794,0.0879,0.2638,1570
+bat,rotation,-75 deg,0.3187,0.2271,0.3968,1570
+bat,rotation,-60 deg,0.3874,0.295,0.4579,1570
+bat,rotation,-45 deg,0.3943,0.3085,0.4657,1570
+bat,rotation,-30 deg,0.3768,0.2929,0.4494,1570
+bat,rotation,-15 deg,0.3502,0.2746,0.4259,1570
+bat,rotation,0 deg,0.3188,0.2434,0.3946,1570
+bat,rotation,15 deg,0.2825,0.2186,0.3621,1570
+bat,rotation,30 deg,0.2397,0.1792,0.3159,1570
+bat,rotation,45 deg,0.1883,0.1152,0.2716,1570
+bat,rotation,60 deg,0.1319,0.0492,0.2294,1570
+bat,rotation,75 deg,0.1032,0.0221,0.2025,1570
+bat,rotation,90 deg,0.1794,0.0879,0.2638,1570

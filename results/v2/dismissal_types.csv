@@ -1,0 +1,22 @@
+variant,description,estimate,lo,hi,status,note,p,p_holm,holds
+H1,"CV(bowled+lbw) - CV(caught), bowler careers >= 600 balls, eight leagues",0.08544960012089858,0.005855154402885672,0.15917621594350997,primary,n=568 bowlers; CV ctrl=0.300 shared=0.215; p(vs margin)=0.5195 p(vs 0)=0.0275 Holm p=0.5195; holds=False; verdict=INCONCLUSIVE,0.5194997501249375,0.5194997501249375,False
+H2,"forecast r(controllable rate) - r(all-wicket rate), targets 2017-2026, 3 prior seasons",-0.08977353973269887,-0.15220676247154016,-0.029656246297485728,primary,n=3600 bowler-seasons; r_ctrl=0.024 r_all=0.114; p(vs margin)=0.0015 p(vs 0)=0.0075 Holm p=0.0030; holds=False; verdict=INCONCLUSIVE,0.0014997501249375312,0.0029995002498750625,False
+ALT_reading,Decision with Holm on p-values against 0 instead of against the margins,1.0,,,secondary,H1 holds=True (Holm p=0.0275); H2 holds=False (Holm p=0.0150); verdict=FAILURE,,,
+H1_cv_ctrl,CV of controllable (bowled+lbw),0.3004790321604982,0.21676253884831828,0.38297047123907463,secondary,,,,
+H1_cv_shared,CV of shared (caught),0.21502943203959962,0.18885662554829757,0.23813760107745893,secondary,,,,
+H2_r_ctrl,"forecast r, controllable predictor",0.023977562111523038,-0.019846380983809878,0.07069580444197174,secondary,,,,
+H2_r_all,"forecast r, all-wicket predictor",0.11375110184422191,0.05416373680399224,0.17197265472571088,secondary,,,,
+H2_player_only,H2 with a player-only bootstrap (stats.bootstrap),-0.08977353973269887,-0.12646752993852256,-0.053419595394275925,secondary,,,,
+H1_min300,H1 with careers >= 300 balls,0.09095717052653679,0.010945519303326337,0.17061566332221043,secondary,n=883; CV ctrl=0.306 shared=0.215; p(vs margin)=0.4295 p(vs 0)=0.0125,,,
+H1_min1000,H1 with careers >= 1000 balls,0.07810605483217262,0.0016276728583353277,0.15136923770736135,secondary,n=373; CV ctrl=0.293 shared=0.215; p(vs margin)=0.6355 p(vs 0)=0.0445,,,
+H1_ipl,"H1, IPL only (careers >= 600 IPL balls, IPL league-season rates)",0.09744844301619415,-0.01148606456607309,0.1812858830808157,secondary,n=137; CV ctrl=0.295 shared=0.198; p(vs margin)=0.3875 p(vs 0)=0.0855,,,
+H1_cnb,H1 with caught-and-bowled added to controllable,0.04674341631209866,-0.02035870115565561,0.10827416844119714,secondary,n=568; CV ctrl=0.262 shared=0.215; p(vs margin)=0.8155 p(vs 0)=0.2145,,,
+H1_batters,"Batters' dismissals (exposure = balls faced), careers >= 600 balls faced",0.008559317683580037,-0.02716302698523815,0.04464024757747153,secondary,n=534; CV bowled+lbw=0.191 caught=0.183; p(vs margin)=0.0275 p(vs 0)=0.6735,,,
+H2_target120,H2 with target >= 120 balls,-0.1271685796560349,-0.2127094584300396,-0.04898846223874921,secondary,n=2449; r_ctrl=0.010 r_all=0.137; p(vs margin)=0.0005,,,
+H2_target240,H2 with target >= 240 balls,-0.18038768552532647,-0.32454888466763293,-0.04234208875792076,secondary,n=1094; r_ctrl=-0.016 r_all=0.164; p(vs margin)=0.0035,,,
+H2_prior60,H2 requiring >= 60 prior balls,-0.11039098645394159,-0.17544877754531235,-0.04849580669146788,secondary,n=3285; r_ctrl=0.032 r_all=0.142; p(vs margin)=0.0015,,,
+H2_no_stumped,H2 with all-wicket baseline and target excluding stumped and hit wicket,-0.14762869716949756,-0.2116122369214436,-0.08511767561809667,secondary,n=3600; r_ctrl=0.018 r_all=0.166; p(vs margin)=0.0005,,,
+H2_pred_demeaned,H2 with predictors demeaned within season too,-0.11677536609695574,-0.17554016232439815,-0.05518481718659472,secondary,n=3600; r_ctrl=0.024 r_all=0.141; p(vs margin)=0.0005,,,
+C_perm_strata,Permutation null of CV difference: ctrl/shared labels shuffled within league x season strata (2000 draws),-0.0027151210652760667,-0.03316119418682217,0.026804504562087498,control,null sd=0.0154; observed 0.0854; share of null >= observed=0.0000,,,
+C_perm_bowler_season,"Literal permutation within bowler-season preserving counts: counts unchanged, statistic = observed",0.08544960012089858,,,control,identity by construction; reported for completeness,,,
+C_equal_cv_size,"Equal-CV simulation (true CV 0.3 both kinds, real exposures, 300 sims, 200 boot draws): share declaring H1",0.016666666666666666,,,control,mean estimated diff=-0.0008,,,

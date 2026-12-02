@@ -1,0 +1,7 @@
+,value
+v_min,0.0
+v_nine_down_min,6.27729
+v_zero_share,0.0062
+brier_new,0.17818
+brier_logistic,0.18068
+calibration_slope,1.05162

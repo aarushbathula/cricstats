@@ -1,0 +1,5 @@
+side,adjusted,raw,pairs,players,diff,lo,hi,label,p_tost,p_tost_holm,equivalence_supported
+bat,runs_residual,strike_rate,1144,365,0.0047,-0.0455,0.0543,EQUIVALENT,0.0005,0.002,True
+bowl,runs_residual,economy,1329,435,-0.1232,-0.1887,-0.0603,WORSE,0.207,0.207,False
+bat,full_residual,raw_net,1144,365,-0.0041,-0.0623,0.0543,EQUIVALENT,0.0005,0.002,True
+bowl,full_residual,raw_net,1329,435,-0.0291,-0.0781,0.0202,EQUIVALENT,0.0005,0.002,True

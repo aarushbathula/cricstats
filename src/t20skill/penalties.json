@@ -1,0 +1,19 @@
+{
+ "joint": {
+  "batter": 800.0,
+  "bowler": 800.0,
+  "burn_in_mse": 4.592115380454868
+ },
+ "split": {
+  "batter_runs": 800.0,
+  "bowler_runs": 400.0,
+  "batter_wickets": 1600.0,
+  "bowler_wickets": 1600.0,
+  "burn_in_mse": 4.630875937372083
+ },
+ "pooled": {
+  "batter_runs": 800.0,
+  "bowler_runs": 400.0
+ },
+ "_note": "joint and split: chosen on seasons <= 2012 by forward chaining (tune.py), re-run on 2026-12-02 after the audit fixes changed the targets (wicket value, match filters); split penalties came out unchanged, joint moved to 800/800 with a 1.5-season half-life. pooled reuses the split runs penalties; its half-life of 3 seasons, its runs-only forecast and its lack of a batting-position effect were chosen after seeing the 2014-26 forecast seasons (docs/research_log.md)."
+}

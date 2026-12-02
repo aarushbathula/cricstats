@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+.matplotlib/
+fontlist-*.json
+# data are third-party and not redistributed
+/data/**
+!/data/*/
+!/data/**/.gitkeep

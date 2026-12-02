@@ -1,0 +1,4 @@
+split,mse_new,mse_baseline,relative_difference
+all,455.25659,456.96023,-0.00373
+chases,316.69771,400.48089,-0.20921
+first innings,582.75455,508.93092,0.14506

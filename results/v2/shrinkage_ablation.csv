@@ -1,0 +1,13 @@
+features,learner,side,n,r
+shrunk,ols,bat,699,0.2986
+shrunk,ols,bowl,751,0.206
+shrunk,forest,bat,699,0.3073
+shrunk,forest,bowl,751,0.2379
+raw,ols,bat,699,0.2258
+raw,ols,bowl,751,0.1365
+raw,forest,bat,699,0.3092
+raw,forest,bowl,751,0.2321
+raw + raw x log n,ols,bat,699,0.2916
+raw + raw x log n,ols,bowl,751,0.2056
+raw + raw x log n,forest,bat,699,0.3069
+raw + raw x log n,forest,bowl,751,0.2376
