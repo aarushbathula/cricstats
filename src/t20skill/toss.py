@@ -29,6 +29,7 @@ Definitions chosen where the plan leaves room (all fixed before any result was s
 - Baselines for H3 (secondary): always-field and coin-flip gains relative to the venue-optimal choice, and the gain from
   following the league-only chase edge.
 """
+
 import numpy as np
 import pandas as pd
 from scipy import optimize, stats as sps
@@ -43,7 +44,7 @@ PLAN = "I08"
 QUAD_NODES = 24
 _GX, _GW = np.polynomial.hermite.hermgauss(QUAD_NODES)
 _LW = np.log(_GW / np.sqrt(np.pi))
-_Z = np.sqrt(2.0) * _GX               # standard-normal nodes
+_Z = np.sqrt(2.0) * _GX  # standard-normal nodes
 SIGMA_MIN = 0.20
 MARGIN = 0.01
 
@@ -89,7 +90,7 @@ def fit_re(X, y, vidx, nv):
         if best is None or r.fun < best.fun:
             best = r
     beta, sigma, ll = best.x[:k], float(best.x[k]), -best.fun
-    if ll < ll0:                                    # sigma = 0 boundary beats the optimiser's answer
+    if ll < ll0:  # sigma = 0 boundary beats the optimiser's answer
         beta, sigma, ll = b0, 0.0, ll0
     return dict(beta=beta, sigma=sigma, ll=ll, ll0=ll0, beta0=b0)
 
@@ -149,7 +150,7 @@ def loso(df, season_fe=False):
         Xt = design(te_df, info["leagues"], info["seasons"])
         eta = Xt @ fit["beta"]
         post = posterior(fit, info["X"], info["y"], info["vi"], len(info["vn"]))
-        u = fit["sigma"] * _Z                                  # node values of the intercept
+        u = fit["sigma"] * _Z  # node values of the intercept
         vmap = {v: i for i, v in enumerate(info["vn"])}
         av, pv = np.zeros(len(te_df)), expit(eta).copy()
         for j, v in enumerate(te_df["venue_c"].to_numpy()):
@@ -169,9 +170,20 @@ def gain(p, field):
 def load_sample():
     m = pd.read_parquet(DERIVED / "matches_all.parquet")
     b = pd.read_parquet(DERIVED / "all_leagues.parquet", columns=["match_id", "league", "innings", "bat_team"])
-    second = b[b.innings == 2].drop_duplicates(["league", "match_id"])[["league", "match_id", "bat_team"]].rename(columns={"bat_team": "bat2"})
+    second = (
+        b[b.innings == 2]
+        .drop_duplicates(["league", "match_id"])[["league", "match_id", "bat_team"]]
+        .rename(columns={"bat_team": "bat2"})
+    )
     m = m.merge(second, on=["league", "match_id"], how="left")
-    m = m[m.fit_ok & m.result.isna() & m.toss_winner.notna() & m.toss_decision.notna() & m.bat2.notna() & m.winner_c.notna()].copy()
+    m = m[
+        m.fit_ok
+        & m.result.isna()
+        & m.toss_winner.notna()
+        & m.toss_decision.notna()
+        & m.bat2.notna()
+        & m.winner_c.notna()
+    ].copy()
     m["toss_c"] = m.toss_winner.map(lambda x: TEAM.get(x, x))
     m["chase_win"] = (m.bat2 == m.winner_c).astype(float)
     m["field"] = (m.toss_decision == "field").astype(float)
@@ -208,7 +220,11 @@ def _stat(g, lcols, with_placebo):
         for k in ("gain", "gain_league", "gain_always", "gain_coin"):
             out[k] = g[k].mean()
     f = g["field"].to_numpy() == 1
-    out["negctrl"] = (g["toss_win"].to_numpy()[f].mean() + g["toss_win"].to_numpy()[~f].mean()) / 2 - 0.5 if f.any() and (~f).any() else np.nan
+    out["negctrl"] = (
+        (g["toss_win"].to_numpy()[f].mean() + g["toss_win"].to_numpy()[~f].mean()) / 2 - 0.5
+        if f.any() and (~f).any()
+        else np.nan
+    )
     return out
 
 
@@ -251,7 +267,9 @@ def analyse(d, min_n, season_fe=False, boot=True, placebo=False, draws=DRAWS):
     st = _stat(s, lcols, placebo)
     r.update({k: v for k, v in st.items()})
     if boot:
-        bd = bootstrap_two_way(s, lambda g: _stat(g, lcols, placebo), draws=draws, seed=SEED, player="venue_c", season="season")
+        bd = bootstrap_two_way(
+            s, lambda g: _stat(g, lcols, placebo), draws=draws, seed=SEED, player="venue_c", season="season"
+        )
         r["boot"] = bd
         for k in st:
             r[k + "_lo"], r[k + "_hi"] = _ci(bd[k])
@@ -299,19 +317,54 @@ def permuted_null(d, min_n, reps=200, seed=SEED):
 
 # ---------------------------------------------------------------- main
 def _row(vid, desc, r, role):
-    keep = ["n", "venues", "seasons", "leagues", "sigma", "lrt_p", "slope", "slope_lo", "slope_hi", "slope_p", "gain", "gain_lo", "gain_hi",
-            "gain_p", "gain_p_margin", "gain_league", "gain_always", "gain_coin", "placebo", "placebo_lo", "placebo_hi", "placebo_p",
-            "negctrl", "negctrl_lo", "negctrl_hi", "negctrl_p", "dropped_no_other_season", "status"]
+    keep = [
+        "n",
+        "venues",
+        "seasons",
+        "leagues",
+        "sigma",
+        "lrt_p",
+        "slope",
+        "slope_lo",
+        "slope_hi",
+        "slope_p",
+        "gain",
+        "gain_lo",
+        "gain_hi",
+        "gain_p",
+        "gain_p_margin",
+        "gain_league",
+        "gain_always",
+        "gain_coin",
+        "placebo",
+        "placebo_lo",
+        "placebo_hi",
+        "placebo_p",
+        "negctrl",
+        "negctrl_lo",
+        "negctrl_hi",
+        "negctrl_p",
+        "dropped_no_other_season",
+        "status",
+    ]
     return dict(variant=vid, description=desc, role=role, **{k: r.get(k, np.nan) for k in keep})
 
 
 def _log(rows, vid, desc, r, role, status="secondary"):
     rows.append(_row(vid, desc, r, role))
     if r.get("status") != "ok":
-        varlog.log(PLAN, vid, desc, status="failed", note="infeasible: n=%s venues=%s seasons=%s" % (r.get("n"), r.get("venues"), r.get("seasons")))
+        varlog.log(
+            PLAN,
+            vid,
+            desc,
+            status="failed",
+            note="infeasible: n=%s venues=%s seasons=%s" % (r.get("n"), r.get("venues"), r.get("seasons")),
+        )
         return
-    note = (f"n={r['n']} venues={r['venues']} sigma={r['sigma']:.3f} lrt_p={r['lrt_p']:.4g} H2 slope={r['slope']:.3f} "
-            f"[{r['slope_lo']:.3f},{r['slope_hi']:.3f}] p={r['slope_p']:.4g}")
+    note = (
+        f"n={r['n']} venues={r['venues']} sigma={r['sigma']:.3f} lrt_p={r['lrt_p']:.4g} H2 slope={r['slope']:.3f} "
+        f"[{r['slope_lo']:.3f},{r['slope_hi']:.3f}] p={r['slope_p']:.4g}"
+    )
     if "gain" in r and not np.isnan(r.get("gain", np.nan)):
         note += f" H3 gain={r['gain']:.4f} [{r['gain_lo']:.4f},{r['gain_hi']:.4f}]"
     varlog.log(PLAN, vid, desc, r["slope"], r["slope_lo"], r["slope_hi"], status, note)
@@ -322,33 +375,97 @@ def main():
     RESULTS.mkdir(parents=True, exist_ok=True)
     d = load_sample()
     rows = []
-    print(f"sample: {len(d)} decisive matches, {d.venue_c.nunique()} venues; chase win rate {d.chase_win.mean():.3f}; field rate {d.field.mean():.3f}")
+    print(
+        f"sample: {len(d)} decisive matches, {d.venue_c.nunique()} venues; chase win rate {d.chase_win.mean():.3f}; field rate {d.field.mean():.3f}"
+    )
 
     # primary
     P = analyse(d, 15, placebo=True)
     V = verdict(P)
-    _log(rows, "primary", "min 15 matches/venue, league FE, LOSO empirical-Bayes advantage (H2 slope in estimate column)", P, "primary", "primary")
-    varlog.log(PLAN, "H1", "venue SD sigma_v (logit), boundary LRT", P["sigma"], None, None, "primary",
-               f"lrt_p={P['lrt_p']:.4g} holm_p={V['holm_p'][0]:.4g} hold={V['h1']}")
-    varlog.log(PLAN, "H2", "slope of chose_field on LOSO venue advantage", P["slope"], P["slope_lo"], P["slope_hi"], "primary",
-               f"p={P['slope_p']:.4g} holm_p={V['holm_p'][1]:.4g} hold={V['h2']}")
-    varlog.log(PLAN, "H3", "mean win-probability gain from following the venue advantage", P["gain"], P["gain_lo"], P["gain_hi"], "primary",
-               f"p={P['gain_p']:.4g} holm_p={V['holm_p'][2]:.4g} p_vs_margin={P['gain_p_margin']:.4g} hold={V['h3']}")
-    for k, desc in [("gain_league", "H3 baseline: follow league-only chase edge"), ("gain_always", "H3 baseline: always field, gain vs venue-optimal"),
-                    ("gain_coin", "H3 baseline: coin-flip, gain vs venue-optimal")]:
+    _log(
+        rows,
+        "primary",
+        "min 15 matches/venue, league FE, LOSO empirical-Bayes advantage (H2 slope in estimate column)",
+        P,
+        "primary",
+        "primary",
+    )
+    varlog.log(
+        PLAN,
+        "H1",
+        "venue SD sigma_v (logit), boundary LRT",
+        P["sigma"],
+        None,
+        None,
+        "primary",
+        f"lrt_p={P['lrt_p']:.4g} holm_p={V['holm_p'][0]:.4g} hold={V['h1']}",
+    )
+    varlog.log(
+        PLAN,
+        "H2",
+        "slope of chose_field on LOSO venue advantage",
+        P["slope"],
+        P["slope_lo"],
+        P["slope_hi"],
+        "primary",
+        f"p={P['slope_p']:.4g} holm_p={V['holm_p'][1]:.4g} hold={V['h2']}",
+    )
+    varlog.log(
+        PLAN,
+        "H3",
+        "mean win-probability gain from following the venue advantage",
+        P["gain"],
+        P["gain_lo"],
+        P["gain_hi"],
+        "primary",
+        f"p={P['gain_p']:.4g} holm_p={V['holm_p'][2]:.4g} p_vs_margin={P['gain_p_margin']:.4g} hold={V['h3']}",
+    )
+    for k, desc in [
+        ("gain_league", "H3 baseline: follow league-only chase edge"),
+        ("gain_always", "H3 baseline: always field, gain vs venue-optimal"),
+        ("gain_coin", "H3 baseline: coin-flip, gain vs venue-optimal"),
+    ]:
         varlog.log(PLAN, k, desc, P[k], status="secondary")
 
     # controls
-    varlog.log(PLAN, "placebo", "slope of chose_field on the NEXT match's LOSO venue advantage", P["placebo"], P["placebo_lo"], P["placebo_hi"], "control",
-               f"p={P['placebo_p']:.4g}")
-    varlog.log(PLAN, "negctrl", "toss winner's win rate (mean of fielders' and batters' rates) minus 0.5", P["negctrl"], P["negctrl_lo"], P["negctrl_hi"],
-               "control", f"p={P['negctrl_p']:.4g}")
+    varlog.log(
+        PLAN,
+        "placebo",
+        "slope of chose_field on the NEXT match's LOSO venue advantage",
+        P["placebo"],
+        P["placebo_lo"],
+        P["placebo_hi"],
+        "control",
+        f"p={P['placebo_p']:.4g}",
+    )
+    varlog.log(
+        PLAN,
+        "negctrl",
+        "toss winner's win rate (mean of fielders' and batters' rates) minus 0.5",
+        P["negctrl"],
+        P["negctrl_lo"],
+        P["negctrl_hi"],
+        "control",
+        f"p={P['negctrl_p']:.4g}",
+    )
     sig, pv = permuted_null(d, 15)
     perm_p = float((1 + (sig >= P["sigma"]).sum()) / (1 + len(sig)))
-    varlog.log(PLAN, "perm_venue", "venue labels shuffled within league, 200 reps: null sigma_v (mean)", float(sig.mean()), float(np.quantile(sig, .025)),
-               float(np.quantile(sig, .975)), "control",
-               f"null LRT rejection rate at 5% = {(pv < .05).mean():.3f}; share null sigma>=0.20 = {(sig >= SIGMA_MIN).mean():.3f}; perm p of observed sigma = {perm_p:.4f}")
-    ctl = dict(perm_sigma_mean=sig.mean(), perm_sigma_q95=np.quantile(sig, .95), perm_lrt_reject=(pv < .05).mean(), perm_p=perm_p)
+    varlog.log(
+        PLAN,
+        "perm_venue",
+        "venue labels shuffled within league, 200 reps: null sigma_v (mean)",
+        float(sig.mean()),
+        float(np.quantile(sig, 0.025)),
+        float(np.quantile(sig, 0.975)),
+        "control",
+        f"null LRT rejection rate at 5% = {(pv < 0.05).mean():.3f}; share null sigma>=0.20 = {(sig >= SIGMA_MIN).mean():.3f}; perm p of observed sigma = {perm_p:.4f}",
+    )
+    ctl = dict(
+        perm_sigma_mean=sig.mean(),
+        perm_sigma_q95=np.quantile(sig, 0.95),
+        perm_lrt_reject=(pv < 0.05).mean(),
+        perm_p=perm_p,
+    )
 
     # variants
     for n in (10, 20, 1):
@@ -360,13 +477,55 @@ def main():
     cut = int(cum[cum >= 0.5].index[0])
     _log(rows, "first_half", f"seasons <= {cut}, min 15", analyse(d[d.season <= cut], 15), "variant")
     _log(rows, "second_half", f"seasons > {cut}, min 15", analyse(d[d.season > cut], 15), "variant")
-    _log(rows, "season_fe", "season fixed effects added (H3 not computed), min 15", analyse(d, 15, season_fe=True), "variant")
+    _log(
+        rows,
+        "season_fe",
+        "season fixed effects added (H3 not computed), min 15",
+        analyse(d, 15, season_fe=True),
+        "variant",
+    )
 
     out = pd.DataFrame(rows)
     out.to_csv(RESULTS / "toss_venue.csv", index=False)
     pd.set_option("display.width", 250, "display.max_columns", 40)
-    print(out[["variant", "n", "venues", "sigma", "lrt_p", "slope", "slope_lo", "slope_hi", "slope_p", "gain", "gain_lo", "gain_hi", "status"]].round(4).to_string())
+    print(
+        out[
+            [
+                "variant",
+                "n",
+                "venues",
+                "sigma",
+                "lrt_p",
+                "slope",
+                "slope_lo",
+                "slope_hi",
+                "slope_p",
+                "gain",
+                "gain_lo",
+                "gain_hi",
+                "status",
+            ]
+        ]
+        .round(4)
+        .to_string()
+    )
     print("verdict:", V)
-    print("controls:", {k: round(float(P[k]), 4) for k in ("placebo", "placebo_lo", "placebo_hi", "placebo_p", "negctrl", "negctrl_lo", "negctrl_hi", "negctrl_p")}, ctl)
+    print(
+        "controls:",
+        {
+            k: round(float(P[k]), 4)
+            for k in (
+                "placebo",
+                "placebo_lo",
+                "placebo_hi",
+                "placebo_p",
+                "negctrl",
+                "negctrl_lo",
+                "negctrl_hi",
+                "negctrl_p",
+            )
+        },
+        ctl,
+    )
     print("baselines:", {k: round(float(P[k]), 4) for k in ("gain", "gain_league", "gain_always", "gain_coin")})
     print("dropped (no other season):", P["dropped_no_other_season"])

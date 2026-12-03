@@ -1,4 +1,5 @@
 """Sample sizes, a validity check (does the residual track winning?) and the noise in one season's total."""
+
 import numpy as np
 import pandas as pd
 
@@ -35,10 +36,17 @@ def main():
         n = pd.concat([g.batter_pid, g.bowler_pid]).value_counts()
         noise.append(pd.DataFrame({"n": n, "sd": np.std(g.x.values) * np.sqrt(n)}))
     N = pd.concat(noise)
-    rows = dict(ipl_matches=len(matches), ipl_deliveries=len(ipl), other_matches=len(other[["league", "match_id"]].drop_duplicates()),
-                other_deliveries=len(other), team_seasons=len(T), r_x_win_pct=round(T.x_per_match.corr(T.win_pct), 4),
-                noise_median_runs_all=round(N.sd.median(), 2), noise_median_runs_120plus=round(N[N.n >= 120].sd.median(), 2),
-                last_ipl_match=str(ipl.date.max().date()))
+    rows = dict(
+        ipl_matches=len(matches),
+        ipl_deliveries=len(ipl),
+        other_matches=len(other[["league", "match_id"]].drop_duplicates()),
+        other_deliveries=len(other),
+        team_seasons=len(T),
+        r_x_win_pct=round(T.x_per_match.corr(T.win_pct), 4),
+        noise_median_runs_all=round(N.sd.median(), 2),
+        noise_median_runs_120plus=round(N[N.n >= 120].sd.median(), 2),
+        last_ipl_match=str(ipl.date.max().date()),
+    )
     RESULTS.mkdir(parents=True, exist_ok=True)
     out = pd.Series(rows, name="value").rename_axis("quantity")
     out.to_csv(RESULTS / "descriptives.csv")

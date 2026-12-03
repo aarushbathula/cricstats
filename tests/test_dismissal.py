@@ -1,4 +1,5 @@
 """PLAN_I06 estimator and controls on simulated Poisson data with planted truth."""
+
 import numpy as np
 import pandas as pd
 
@@ -9,7 +10,7 @@ def sim(n=400, cv_c=0.3, cv_s=0.3, seed=0, shared=False):
     rng = np.random.default_rng(seed)
     E_c = rng.uniform(5, 40, n)
     E_s = rng.uniform(10, 70, n)
-    g = lambda cv: rng.gamma(1 / cv ** 2, cv ** 2, n) if cv > 0 else np.ones(n)
+    g = lambda cv: rng.gamma(1 / cv**2, cv**2, n) if cv > 0 else np.ones(n)
     tc = g(cv_c)
     ts = tc if shared else g(cv_s)
     return pd.DataFrame(dict(pid=np.arange(n), Ec=E_c, Es=E_s, Oc=rng.poisson(E_c * tc), Os=rng.poisson(E_s * ts)))
@@ -56,9 +57,20 @@ def test_permutation_null_is_centred_on_zero_when_type_is_unrelated_to_bowler():
     rng = np.random.default_rng(2)
     nb, lev = 400, 3
     pid = np.repeat(np.arange(nb), 120)
-    theta = rng.gamma(1 / 0.3 ** 2, 0.3 ** 2, nb)
-    legal = pd.DataFrame(dict(bowler_pid=pid, league="x", season=np.tile(np.arange(lev), nb * 120 // lev), legal=1, faced=1, W=0,
-                              out_kind=None, out_pid=None, batter_pid="b"))
+    theta = rng.gamma(1 / 0.3**2, 0.3**2, nb)
+    legal = pd.DataFrame(
+        dict(
+            bowler_pid=pid,
+            league="x",
+            season=np.tile(np.arange(lev), nb * 120 // lev),
+            legal=1,
+            faced=1,
+            W=0,
+            out_kind=None,
+            out_pid=None,
+            batter_pid="b",
+        )
+    )
     ev = rng.random(len(legal)) < 0.05 * theta[pid]
     kind = np.where(rng.random(len(legal)) < 0.35, "bowled", "caught")
     legal.loc[ev, "W"] = 1
@@ -77,8 +89,14 @@ def test_permutation_null_is_centred_on_zero_when_type_is_unrelated_to_bowler():
 
 
 def test_kind_definitions():
-    d = pd.DataFrame(dict(W=[1, 1, 1, 1, 1, 0], out_kind=["bowled", "lbw", "caught", "caught and bowled", "stumped", "run out"],
-                          out_pid=["x"] * 6, batter_pid=["x"] * 6))
+    d = pd.DataFrame(
+        dict(
+            W=[1, 1, 1, 1, 1, 0],
+            out_kind=["bowled", "lbw", "caught", "caught and bowled", "stumped", "run out"],
+            out_pid=["x"] * 6,
+            batter_pid=["x"] * 6,
+        )
+    )
     assert list(ds.kind_flags(d).cls) == ["c", "c", "s", "", "", ""]
     assert list(ds.kind_flags(d, cnb_in_control=True).cls) == ["c", "c", "s", "c", "", ""]
 
@@ -95,7 +113,10 @@ def test_forecast_panel_uses_only_prior_seasons_and_negative_control():
     wk = []
     for _, r in d.iterrows():
         k = rng.poisson(5 * r.skill * 0.1)
-        wk += [dict(bowler_pid=r.bowler_pid, season=r.season, legal=0, W=1, out_kind=rng.choice(["bowled", "caught"])) for _ in range(k)]
+        wk += [
+            dict(bowler_pid=r.bowler_pid, season=r.season, legal=0, W=1, out_kind=rng.choice(["bowled", "caught"]))
+            for _ in range(k)
+        ]
     d = pd.concat([d[["bowler_pid", "season", "legal", "W", "out_kind"]], pd.DataFrame(wk)], ignore_index=True)
     panel = ds.forecast_panel(d)
     assert panel.season.min() == 2017 and abs(panel.groupby("season").y.mean()).max() < 1e-12

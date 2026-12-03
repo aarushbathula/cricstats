@@ -1,11 +1,24 @@
 """python -m t20skill <step>"""
+
 import sys
 import warnings
 from importlib import import_module
 
 CORE = ["ingest", "descriptives", "repeatability", "forecast", "shrinkage", "tune", "figures"]
-FEATURES = ["readme", "runvalue", "stabilisation", "marcel", "repeat_fair", "wicketfc", "persistence", "intent", "dismissal", "toss", "calibration",
-            "dependence"]
+FEATURES = [
+    "readme",
+    "runvalue",
+    "stabilisation",
+    "marcel",
+    "repeat_fair",
+    "wicketfc",
+    "persistence",
+    "intent",
+    "dismissal",
+    "toss",
+    "calibration",
+    "dependence",
+]
 STEPS = CORE + FEATURES
 
 if __name__ == "__main__":

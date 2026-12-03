@@ -1,4 +1,5 @@
 """Plan I34: the statistic, its permutation null and its controls."""
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -8,9 +9,10 @@ from t20skill import dependence as D
 
 def innings(n_inn=1500, balls=15, phi=0.0, seed=0):
     rng = np.random.default_rng(seed)
-    e = np.zeros((n_inn, balls)); e[:, 0] = rng.normal(size=n_inn)
+    e = np.zeros((n_inn, balls))
+    e[:, 0] = rng.normal(size=n_inn)
     for t in range(1, balls):
-        e[:, t] = phi * e[:, t - 1] + np.sqrt(1 - phi ** 2) * rng.normal(size=n_inn)
+        e[:, t] = phi * e[:, t - 1] + np.sqrt(1 - phi**2) * rng.normal(size=n_inn)
     return np.repeat(np.arange(n_inn), balls), e.ravel()
 
 
@@ -37,8 +39,9 @@ def test_the_interval_covers_the_truth_about_as_often_as_claimed():
     for s in range(40):
         g, e = innings(n_inn=500, phi=0.0, seed=100 + s)
         x, y, gg = D.pairs(g, e)
-        r, lo, hi = D.rho_interval(x, y, gg); cover += lo < 0 < hi
-    assert cover >= 34                                       # 95% nominal, 40 trials
+        r, lo, hi = D.rho_interval(x, y, gg)
+        cover += lo < 0 < hi
+    assert cover >= 34  # 95% nominal, 40 trials
 
 
 def test_the_permutation_null_keeps_the_short_sequence_bias():
@@ -52,8 +55,10 @@ def test_shuffling_all_balls_destroys_planted_dependence_and_a_common_innings_le
     g, e = innings(phi=0.3, seed=4)
     x, y, _ = D.pairs(g, np.random.default_rng(0).permutation(e))
     assert abs(D.rho(x, y)) < 0.03
-    level = np.repeat(np.random.default_rng(5).normal(size=1500), 15) + np.random.default_rng(6).normal(size=1500 * 15)   # an innings level, no order effect
+    level = np.repeat(np.random.default_rng(5).normal(size=1500), 15) + np.random.default_rng(6).normal(
+        size=1500 * 15
+    )  # an innings level, no order effect
     x, y, _ = D.pairs(g, level)
-    assert D.rho(x, y) > 0.2                                  # raw rho is high because innings differ
+    assert D.rho(x, y) > 0.2  # raw rho is high because innings differ
     p, excess = D.permutation_p(g, level, draws=199)
-    assert p > 0.05 and abs(excess) < 0.03                    # the permutation null absorbs it: no order dependence
+    assert p > 0.05 and abs(excess) < 0.03  # the permutation null absorbs it: no order dependence

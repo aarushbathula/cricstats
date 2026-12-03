@@ -7,6 +7,7 @@ where j runs over the previous seasons (lag 1, 2, 3 with weights 5, 4, 3), S_ij 
 weighted ball count, and N0 balls of average performance are added as ballast. N0 is the only parameter and is chosen on seasons
 s-2 and s-1 from earlier data only. There is no age term. Residuals for season s come from the context model fitted as of s-1,
 so nothing here sees season s. (Tango's Marcel is a web description, not a peer-reviewed method.)"""
+
 import numpy as np
 import pandas as pd
 
@@ -15,14 +16,19 @@ from .config import DRAWS, EVAL_FROM, FORECAST_SEASONS, OTHER_LEAGUE_WEIGHT, POO
 from .stats import bootstrap_two_way, demean, holm, interval
 
 N0_GRID = [50, 100, 200, 400, 800, 1600]
-WEIGHTS = {"5/4/3": {1: 5, 2: 4, 3: 3}, "1/1/1": {1: 1, 2: 1, 3: 1}, "3/2/1": {1: 3, 2: 2, 3: 1}, "2 seasons": {1: 5, 2: 4},
-           "4 seasons": {1: 5, 2: 4, 3: 3, 4: 2}}
+WEIGHTS = {
+    "5/4/3": {1: 5, 2: 4, 3: 3},
+    "1/1/1": {1: 1, 2: 1, 3: 1},
+    "3/2/1": {1: 3, 2: 2, 3: 1},
+    "2 seasons": {1: 5, 2: 4},
+    "4 seasons": {1: 5, 2: 4, 3: 3, 4: 2},
+}
 COMPONENTS = {"y_runs": "xr", "y_wk": "wk", "y_full": "x"}
-OFFSET = "_lo"                                           # suffix of the league-translated sums (audit M8)
+OFFSET = "_lo"  # suffix of the league-translated sums
 
 
 def league_offsets(d, col, key):
-    """How much better a player is in league l than the same players are in the IPL, from movers only (audit M8). Residuals are centred
+    """How much better a player is in league l than the same players are in the IPL, from movers only. Residuals are centred
     within each league and season, which erases league strength; players seen in both leagues are the only link. Returns {league: delta}."""
     g = d.assign(_v=d[col] * d.w).groupby([key, "league"]).agg(v=("_v", "sum"), w=("w", "sum")).reset_index()
     g["m"] = g.v / g.w
@@ -45,7 +51,7 @@ def history_sums(seasons=FORECAST_SEASONS, back=4, ipl_only=False):
     rows = []
     for s in seasons:
         d = context.frame(asof.AsOf(POOLED, s - 1))
-        d = features.demeaned(d)                                         # centres xr by league x season x phase; adds the ball weight w
+        d = features.demeaned(d)  # centres xr by league x season x phase; adds the ball weight w
         d["x"] = d.x - d.groupby(["league", "season", "phase"]).x.transform("mean")
         d["wk"] = d.x - d.xr
         if ipl_only:
@@ -92,7 +98,7 @@ def attach(D, H, weights, n0s, component):
     for (side, s), g in D.groupby(["side", "season"]):
         f = F[n0s[(side, s)]]
         key = pd.MultiIndex.from_arrays([np.full(len(g), s), np.full(len(g), side), g.pid.values])
-        out[g.index] = f.reindex(key).fillna(0.0).values            # a player with no history gets the ballast mean: 0
+        out[g.index] = f.reindex(key).fillna(0.0).values  # a player with no history gets the ballast mean: 0
     return out - out.groupby([D.side, D.season]).transform("mean")
 
 
@@ -105,7 +111,9 @@ def choose_n0(D, H, weights, target, component):
     chosen = {}
     for side in D.side.unique():
         for s in range(min(D.season) + 2, max(D.season) + 1):
-            chosen[(side, s)] = max(N0_GRID, key=lambda n0: np.nanmean([score[n0][(side, s - 2)], score[n0][(side, s - 1)]]))
+            chosen[(side, s)] = max(
+                N0_GRID, key=lambda n0: np.nanmean([score[n0][(side, s - 2)], score[n0][(side, s - 1)]])
+            )
     return chosen
 
 
@@ -115,7 +123,11 @@ def marcel_component(D, H, target, comp):
 
 def marcel(D, H, weights=WEIGHTS["5/4/3"], target="y_runs", n0=None, comp=None):
     comp = COMPONENTS[target] if comp is None else comp
-    chosen = choose_n0(D, H, weights, target, comp) if n0 is None else {(sd, s): n0 for sd in D.side.unique() for s in D.season.unique()}
+    chosen = (
+        choose_n0(D, H, weights, target, comp)
+        if n0 is None
+        else {(sd, s): n0 for sd in D.side.unique() for s in D.season.unique()}
+    )
     pred = attach(D, H, weights, {k: chosen.get(k, N0_GRID[0]) for k in D.groupby(["side", "season"]).groups}, comp)
     return pred, chosen
 
@@ -136,18 +148,52 @@ def main():
         assert M.marcel.notna().all(), "forecast rows without a Marcel forecast"
         assert np.allclose(M[target].values, E[target].values, atol=1e-6), "targets differ from the forecast's"
         blend = f"linear_blend_{target}"
-        models = [("linear_blend", blend), ("drift", "ss_mean")] + ([(c.split(" | ")[0] + "|" + c.split(" | ")[1], c) for c in E.columns if " | " in c] if target == "y_runs" else [])
+        models = [("linear_blend", blend), ("drift", "ss_mean")] + (
+            [(c.split(" | ")[0] + "|" + c.split(" | ")[1], c) for c in E.columns if " | " in c]
+            if target == "y_runs"
+            else []
+        )
         for side, g in M.groupby("side"):
             cols = ["pid", "season", target, "marcel"] + [c for _, c in models if c in g]
-            corr = lambda f: {"marcel": f.marcel.corr(f[target]), **{c: f[c].corr(f[target]) - f.marcel.corr(f[target]) for _, c in models if c in f}}
+            corr = lambda f: {
+                "marcel": f.marcel.corr(f[target]),
+                **{c: f[c].corr(f[target]) - f.marcel.corr(f[target]) for _, c in models if c in f},
+            }
             b = bootstrap_two_way(g[cols], corr, draws=DRAWS)
             base = corr(g)
             lo, hi = interval(b)
-            rows.append(dict(target=target, side=side, model="marcel", r=base["marcel"], lo=lo["marcel"], hi=hi["marcel"], diff_vs_marcel=np.nan, diff_lo=np.nan, diff_hi=np.nan, p_one_sided=np.nan, n=len(g)))
+            rows.append(
+                dict(
+                    target=target,
+                    side=side,
+                    model="marcel",
+                    r=base["marcel"],
+                    lo=lo["marcel"],
+                    hi=hi["marcel"],
+                    diff_vs_marcel=np.nan,
+                    diff_lo=np.nan,
+                    diff_hi=np.nan,
+                    p_one_sided=np.nan,
+                    n=len(g),
+                )
+            )
             for name, c in models:
                 if c in g:
-                    rows.append(dict(target=target, side=side, model=name, r=g[c].corr(g[target]), lo=np.nan, hi=np.nan, diff_vs_marcel=base[c], diff_lo=lo[c], diff_hi=hi[c],
-                                     p_one_sided=float((b[c] <= 0).mean() + 1 / (len(b) + 1)), n=len(g)))
+                    rows.append(
+                        dict(
+                            target=target,
+                            side=side,
+                            model=name,
+                            r=g[c].corr(g[target]),
+                            lo=np.nan,
+                            hi=np.nan,
+                            diff_vs_marcel=base[c],
+                            diff_lo=lo[c],
+                            diff_hi=hi[c],
+                            p_one_sided=float((b[c] <= 0).mean() + 1 / (len(b) + 1)),
+                            n=len(g),
+                        )
+                    )
     R = pd.DataFrame(rows)
     # primary family (plan I33): {linear blend, drift} x {bat, bowl} on y_runs, Holm
     prim = R[(R.target == "y_runs") & R.model.isin(["linear_blend", "drift"])].copy()
@@ -157,8 +203,21 @@ def main():
     R.round(4).to_csv(RESULTS / "marcel.csv", index=False)
     for _, r in R[R.model != "marcel"].iterrows():
         status = "primary" if (r.target == "y_runs" and r.model in ("linear_blend", "drift")) else "secondary"
-        varlog.log("I33", f"{r.target}|{r.side}|{r.model}", "paired difference in r versus Marcel", r.diff_vs_marcel, r.diff_lo, r.diff_hi, status)
-    print(R[R.target == "y_runs"][["side", "model", "r", "diff_vs_marcel", "diff_lo", "diff_hi", "p_holm", "justified"]].round(3).head(12).to_string(index=False))
+        varlog.log(
+            "I33",
+            f"{r.target}|{r.side}|{r.model}",
+            "paired difference in r versus Marcel",
+            r.diff_vs_marcel,
+            r.diff_lo,
+            r.diff_hi,
+            status,
+        )
+    print(
+        R[R.target == "y_runs"][["side", "model", "r", "diff_vs_marcel", "diff_lo", "diff_hi", "p_holm", "justified"]]
+        .round(3)
+        .head(12)
+        .to_string(index=False)
+    )
     variants(D, H, E)
 
 
@@ -183,13 +242,20 @@ def variants(D, H, E):
     for side in ("bat", "bowl"):
         m = (both.side == side) & (new.newcomer)
         if m.sum() > 30:
-            varlog.log("I33", f"variant|{side}|league offsets, newcomers only", "r on newcomers: standard Marcel vs league-translated", float(both[m].marcel.corr(both[m].y_runs) - base[m].marcel.corr(base[m].y_runs)), status="secondary", note=f"{int(m.sum())} newcomers; difference in r (translated minus standard)")
+            varlog.log(
+                "I33",
+                f"variant|{side}|league offsets, newcomers only",
+                "r on newcomers: standard Marcel vs league-translated",
+                float(both[m].marcel.corr(both[m].y_runs) - base[m].marcel.corr(base[m].y_runs)),
+                status="secondary",
+                note=f"{int(m.sum())} newcomers; difference in r (translated minus standard)",
+            )
     # controls
     rng = np.random.default_rng(0)
     pred, _ = marcel(D, H)
     shuffled = D.assign(marcel=pred.groupby([D.side, D.season]).transform(lambda s: rng.permutation(s.values)))
     _log_variant(E, shuffled, key, "control: forecasts shuffled across players within season", status="control")
-    leaked = D.assign(marcel=D.y_runs * 0.1)                               # positive control: the answer itself
+    leaked = D.assign(marcel=D.y_runs * 0.1)  # positive control: the answer itself
     _log_variant(E, leaked, key, "control: target season as 'history' (must score ~1)", status="control")
 
 

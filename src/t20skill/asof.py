@@ -1,5 +1,6 @@
 """The only way fitted code sees data. `AsOf(spec, k)` holds deliveries up to season k and nothing dated on or after
 the cutoff for season k+1; it raises if that is violated."""
+
 from functools import lru_cache
 
 import pandas as pd

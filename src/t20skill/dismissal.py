@@ -34,6 +34,7 @@ Definitions chosen where the plan leaves room (all literal readings; alternative
 - Batters (secondary): same estimator, exposure = balls faced, events = dismissals with out_pid == batter, careers >= 600
   balls faced.
 """
+
 import numpy as np
 import pandas as pd
 
@@ -52,7 +53,7 @@ def cv_mixture(O, E):
     """Method-of-moments CV of the true multiplicative effect for O | theta ~ Poisson(theta E). See module docstring."""
     O, E = np.asarray(O, float), np.asarray(E, float)
     m = O.sum() / E.sum()
-    var = (((O - m * E) ** 2 - m * E).sum()) / (E ** 2).sum()
+    var = (((O - m * E) ** 2 - m * E).sum()) / (E**2).sum()
     return float(np.sqrt(max(var, 0.0)) / m)
 
 
@@ -84,7 +85,11 @@ def bowler_table(d, who="bowler", min_balls=600, cnb_in_control=False):
     """One row per career with O/E for controllable and shared kinds; E from league x season rates."""
     unit, expo = ("bowler_pid", "legal") if who == "bowler" else ("batter_pid", "faced")
     d = kind_flags(d, who, cnb_in_control)
-    d = d.assign(stratum=d.league.astype(str) + "_" + d.season.astype(str), c=(d.cls == "c").astype(int), s=(d.cls == "s").astype(int))
+    d = d.assign(
+        stratum=d.league.astype(str) + "_" + d.season.astype(str),
+        c=(d.cls == "c").astype(int),
+        s=(d.cls == "s").astype(int),
+    )
     st = d.groupby("stratum").agg(n=(expo, "sum"), c=("c", "sum"), s=("s", "sum"))
     st["rc"], st["rs"] = st.c / st.n, st.s / st.n
     g = d.groupby([unit, "stratum"]).agg(n=(expo, "sum"), c=("c", "sum"), s=("s", "sum")).reset_index()
@@ -98,7 +103,11 @@ def bowler_table(d, who="bowler", min_balls=600, cnb_in_control=False):
 def forecast_panel(d, seasons=range(2017, 2027), min_target=60, min_prior=1, w_all=lambda x: x.W == 1):
     """Rows (pid, season, a, b, y): predictors from s-3..s-1 only, y = total wicket rate demeaned within season."""
     d = d.assign(ctrl=((d.W == 1) & d.out_kind.isin(CONTROL)).astype(int), allw=w_all(d).astype(int))
-    g = d.groupby(["bowler_pid", "season"]).agg(n=("legal", "sum"), ctrl=("ctrl", "sum"), allw=("allw", "sum")).reset_index()
+    g = (
+        d.groupby(["bowler_pid", "season"])
+        .agg(n=("legal", "sum"), ctrl=("ctrl", "sum"), allw=("allw", "sum"))
+        .reset_index()
+    )
     out = []
     for s in seasons:
         tgt = g[(g.season == s) & (g.n >= min_target)]
@@ -133,8 +142,8 @@ def h2(panel, draws=DRAWS):
 def permute_within_strata(stratum, label, rng):
     """Shuffle labels among events within each stratum. Returns new labels; per-stratum label counts are preserved."""
     stratum, label = np.asarray(stratum), np.asarray(label)
-    order = np.lexsort((np.arange(len(stratum)), stratum))                  # events grouped by stratum, original order
-    idx = np.lexsort((rng.random(len(stratum)), stratum))                   # same grouping, random order within stratum
+    order = np.lexsort((np.arange(len(stratum)), stratum))  # events grouped by stratum, original order
+    idx = np.lexsort((rng.random(len(stratum)), stratum))  # same grouping, random order within stratum
     new = np.empty_like(label)
     new[idx] = label[order]
     return new
@@ -161,7 +170,7 @@ def permutation_null(d, tab, draws=DRAWS, seed=SEED):
 def simulate_size(tab, cv=0.3, sims=300, draws=200, seed=SEED, shared_effect=False):
     """Equal true CV for both kinds on the real exposures. Returns (mean diff, share of sims in which H1 would be declared)."""
     rng = np.random.default_rng(seed)
-    k = 1 / cv ** 2
+    k = 1 / cv**2
     hits, diffs = 0, []
     for _ in range(sims):
         f = pd.DataFrame(dict(pid=tab.pid.values, Ec=tab.Ec.values, Es=tab.Es.values))
@@ -204,51 +213,111 @@ def main():
         verdict = "FAILURE"
     else:
         verdict = "INCONCLUSIVE" if hi1 >= H1_MARGIN else "FAILURE"
-    n1 = (f"n={len(tab)} bowlers; CV ctrl={e1['cv_c']:.3f} shared={e1['cv_s']:.3f}; p(vs margin)={p1:.4f} p(vs 0)={p1_0:.4f} "
-          f"Holm p={adj[0]:.4f}; holds={h1_holds}")
-    n2 = (f"n={len(panel)} bowler-seasons; r_ctrl={e2['ra']:.3f} r_all={e2['rb']:.3f}; p(vs margin)={p2:.4f} p(vs 0)={p2_0:.4f} "
-          f"Holm p={adj[1]:.4f}; holds={h2_holds}")
-    rec("H1", "CV(bowled+lbw) - CV(caught), bowler careers >= 600 balls, eight leagues", e1["diff"], lo1, hi1, "primary", n1 + f"; verdict={verdict}",
-        p=p1, p_holm=adj[0], holds=h1_holds)
-    rec("H2", "forecast r(controllable rate) - r(all-wicket rate), targets 2017-2026, 3 prior seasons", e2["diff"], lo2, hi2, "primary",
-        n2 + f"; verdict={verdict}", p=p2, p_holm=adj[1], holds=h2_holds)
+    n1 = (
+        f"n={len(tab)} bowlers; CV ctrl={e1['cv_c']:.3f} shared={e1['cv_s']:.3f}; p(vs margin)={p1:.4f} p(vs 0)={p1_0:.4f} "
+        f"Holm p={adj[0]:.4f}; holds={h1_holds}"
+    )
+    n2 = (
+        f"n={len(panel)} bowler-seasons; r_ctrl={e2['ra']:.3f} r_all={e2['rb']:.3f}; p(vs margin)={p2:.4f} p(vs 0)={p2_0:.4f} "
+        f"Holm p={adj[1]:.4f}; holds={h2_holds}"
+    )
+    rec(
+        "H1",
+        "CV(bowled+lbw) - CV(caught), bowler careers >= 600 balls, eight leagues",
+        e1["diff"],
+        lo1,
+        hi1,
+        "primary",
+        n1 + f"; verdict={verdict}",
+        p=p1,
+        p_holm=adj[0],
+        holds=h1_holds,
+    )
+    rec(
+        "H2",
+        "forecast r(controllable rate) - r(all-wicket rate), targets 2017-2026, 3 prior seasons",
+        e2["diff"],
+        lo2,
+        hi2,
+        "primary",
+        n2 + f"; verdict={verdict}",
+        p=p2,
+        p_holm=adj[1],
+        holds=h2_holds,
+    )
     # other reading of the same rule: estimate >= margin, lower bound > 0, Holm on the p-values against 0 (not against the margin)
     adj0, rej0 = holm([p1_0, p2_0])
     a1 = bool(e1["diff"] >= H1_MARGIN and lo1 > 0 and rej0[0])
     a2 = bool(e2["diff"] >= H2_MARGIN and lo2 > 0 and rej0[1])
     alt = "SUCCESS" if a1 and a2 else "FAILURE" if a1 else "INCONCLUSIVE" if hi1 >= H1_MARGIN else "FAILURE"
-    rec("ALT_reading", "Decision with Holm on p-values against 0 instead of against the margins", float(a1) + float(a2), None, None, "secondary",
-        f"H1 holds={a1} (Holm p={adj0[0]:.4f}); H2 holds={a2} (Holm p={adj0[1]:.4f}); verdict={alt}")
+    rec(
+        "ALT_reading",
+        "Decision with Holm on p-values against 0 instead of against the margins",
+        float(a1) + float(a2),
+        None,
+        None,
+        "secondary",
+        f"H1 holds={a1} (Holm p={adj0[0]:.4f}); H2 holds={a2} (Holm p={adj0[1]:.4f}); verdict={alt}",
+    )
     rec("H1_cv_ctrl", "CV of controllable (bowled+lbw)", e1["cv_c"], *_ci(bd1["cv_c"]), "secondary")
     rec("H1_cv_shared", "CV of shared (caught)", e1["cv_s"], *_ci(bd1["cv_s"]), "secondary")
     rec("H2_r_ctrl", "forecast r, controllable predictor", e2["ra"], *_ci(bd2["ra"]), "secondary")
     rec("H2_r_all", "forecast r, all-wicket predictor", e2["rb"], *_ci(bd2["rb"]), "secondary")
-    rec("H2_player_only", "H2 with a player-only bootstrap (stats.bootstrap)", e2["diff"],
-        *_ci(bootstrap(panel, _h2_stat, draws=DRAWS, player="pid")["diff"]), "secondary")
+    rec(
+        "H2_player_only",
+        "H2 with a player-only bootstrap (stats.bootstrap)",
+        e2["diff"],
+        *_ci(bootstrap(panel, _h2_stat, draws=DRAWS, player="pid")["diff"]),
+        "secondary",
+    )
 
     # ---- H1 variants
     def h1_variant(vid, desc, t, label=("ctrl", "shared")):
         e, lo, hi, p, p0, _ = h1(t)
-        rec(vid, desc, e["diff"], lo, hi, "secondary",
-            f"n={len(t)}; CV {label[0]}={e['cv_c']:.3f} {label[1]}={e['cv_s']:.3f}; p(vs margin)={p:.4f} p(vs 0)={p0:.4f}")
+        rec(
+            vid,
+            desc,
+            e["diff"],
+            lo,
+            hi,
+            "secondary",
+            f"n={len(t)}; CV {label[0]}={e['cv_c']:.3f} {label[1]}={e['cv_s']:.3f}; p(vs margin)={p:.4f} p(vs 0)={p0:.4f}",
+        )
 
     for n in (300, 1000):
         h1_variant(f"H1_min{n}", f"H1 with careers >= {n} balls", bowler_table(d, min_balls=n))
-    h1_variant("H1_ipl", "H1, IPL only (careers >= 600 IPL balls, IPL league-season rates)", bowler_table(d[d.league == "ipl"]))
+    h1_variant(
+        "H1_ipl", "H1, IPL only (careers >= 600 IPL balls, IPL league-season rates)", bowler_table(d[d.league == "ipl"])
+    )
     h1_variant("H1_cnb", "H1 with caught-and-bowled added to controllable", bowler_table(d, cnb_in_control=True))
-    h1_variant("H1_batters", "Batters' dismissals (exposure = balls faced), careers >= 600 balls faced", bowler_table(d, who="batter"),
-               ("bowled+lbw", "caught"))
+    h1_variant(
+        "H1_batters",
+        "Batters' dismissals (exposure = balls faced), careers >= 600 balls faced",
+        bowler_table(d, who="batter"),
+        ("bowled+lbw", "caught"),
+    )
 
     # ---- H2 variants
     def h2_variant(vid, desc, pn):
         e, lo, hi, p, p0, _ = h2(pn)
-        rec(vid, desc, e["diff"], lo, hi, "secondary", f"n={len(pn)}; r_ctrl={e['ra']:.3f} r_all={e['rb']:.3f}; p(vs margin)={p:.4f}")
+        rec(
+            vid,
+            desc,
+            e["diff"],
+            lo,
+            hi,
+            "secondary",
+            f"n={len(pn)}; r_ctrl={e['ra']:.3f} r_all={e['rb']:.3f}; p(vs margin)={p:.4f}",
+        )
 
     for mt in (120, 240):
         h2_variant(f"H2_target{mt}", f"H2 with target >= {mt} balls", forecast_panel(d, min_target=mt))
     h2_variant("H2_prior60", "H2 requiring >= 60 prior balls", forecast_panel(d, min_prior=60))
-    h2_variant("H2_no_stumped", "H2 with all-wicket baseline and target excluding stumped and hit wicket",
-               forecast_panel(d, w_all=lambda x: (x.W == 1) & ~x.out_kind.isin(["stumped", "hit wicket"])))
+    h2_variant(
+        "H2_no_stumped",
+        "H2 with all-wicket baseline and target excluding stumped and hit wicket",
+        forecast_panel(d, w_all=lambda x: (x.W == 1) & ~x.out_kind.isin(["stumped", "hit wicket"])),
+    )
     pn = panel.copy()
     for c in ("a", "b"):
         pn[c] = pn[c] - pn.groupby("season")[c].transform("mean")
@@ -257,20 +326,42 @@ def main():
     # ---- controls
     null = permutation_null(d, tab)
     lo, hi = _ci(null)
-    rec("C_perm_strata", "Permutation null of CV difference: ctrl/shared labels shuffled within league x season strata (2000 draws)",
-        float(null.mean()), lo, hi, "control",
-        f"null sd={null.std():.4f}; observed {e1['diff']:.4f}; share of null >= observed={(null >= e1['diff']).mean():.4f}")
-    rec("C_perm_bowler_season", "Literal permutation within bowler-season preserving counts: counts unchanged, statistic = observed",
-        e1["diff"], None, None, "control", "identity by construction; reported for completeness")
+    rec(
+        "C_perm_strata",
+        "Permutation null of CV difference: ctrl/shared labels shuffled within league x season strata (2000 draws)",
+        float(null.mean()),
+        lo,
+        hi,
+        "control",
+        f"null sd={null.std():.4f}; observed {e1['diff']:.4f}; share of null >= observed={(null >= e1['diff']).mean():.4f}",
+    )
+    rec(
+        "C_perm_bowler_season",
+        "Literal permutation within bowler-season preserving counts: counts unchanged, statistic = observed",
+        e1["diff"],
+        None,
+        None,
+        "control",
+        "identity by construction; reported for completeness",
+    )
     md, size = simulate_size(tab)
-    rec("C_equal_cv_size", "Equal-CV simulation (true CV 0.3 both kinds, real exposures, 300 sims, 200 boot draws): share declaring H1",
-        size, None, None, "control", f"mean estimated diff={md:.4f}")
+    rec(
+        "C_equal_cv_size",
+        "Equal-CV simulation (true CV 0.3 both kinds, real exposures, 300 sims, 200 boot draws): share declaring H1",
+        size,
+        None,
+        None,
+        "control",
+        f"mean estimated diff={md:.4f}",
+    )
 
     out = pd.DataFrame(rows)
     out.to_csv(RESULTS / "dismissal_types.csv", index=False)
     pd.set_option("display.width", 250, "display.max_colwidth", 140)
     print(out[["variant", "estimate", "lo", "hi", "note"]].to_string())
-    print(f"\nHolm adjusted p: H1 {adj[0]:.4f}, H2 {adj[1]:.4f}; H1 holds={h1_holds}, H2 holds={h2_holds}; verdict={verdict}")
+    print(
+        f"\nHolm adjusted p: H1 {adj[0]:.4f}, H2 {adj[1]:.4f}; H1 holds={h1_holds}, H2 holds={h2_holds}; verdict={verdict}"
+    )
 
 
 if __name__ == "__main__":

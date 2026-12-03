@@ -2,6 +2,7 @@
 
 Each plan's module calls reset(plan) once at the start of its run, then log(...) for every variant; a rerun therefore replaces
 that plan's rows rather than duplicating them, and no other plan's rows are touched."""
+
 import pandas as pd
 
 from .config import RESULTS
@@ -27,5 +28,18 @@ def reset(plan):
 def log(plan, variant, description, estimate=None, lo=None, hi=None, status="secondary", note=""):
     assert status in STATUS, status
     RESULTS.mkdir(parents=True, exist_ok=True)
-    row = pd.DataFrame([dict(plan=plan, variant=variant, description=description, estimate=estimate, lo=lo, hi=hi, status=status, note=note)])
+    row = pd.DataFrame(
+        [
+            dict(
+                plan=plan,
+                variant=variant,
+                description=description,
+                estimate=estimate,
+                lo=lo,
+                hi=hi,
+                status=status,
+                note=note,
+            )
+        ]
+    )
     row.to_csv(_path(), mode="a", header=not _path().exists() or _path().stat().st_size == 0, index=False)

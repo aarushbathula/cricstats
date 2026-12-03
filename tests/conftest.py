@@ -1,5 +1,6 @@
 """Every test runs on the synthetic world, in a temporary directory: nothing is read from or written to the repo's data.
 Tests marked `realdata` are the exception; they run only where the real files exist."""
+
 from pathlib import Path
 
 import pytest

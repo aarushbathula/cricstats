@@ -1,4 +1,5 @@
 """Shrinkage, within-group demeaning and the player bootstrap. Shared by every analysis."""
+
 import numpy as np
 import pandas as pd
 
@@ -26,7 +27,9 @@ def bootstrap(g, stat, draws=1000, seed=SEED, player="pid"):
     g = g.reset_index(drop=True)
     rows = [v.index.values for _, v in g.groupby(player)]
     rng = np.random.default_rng(seed)
-    return pd.DataFrame([stat(g.iloc[np.concatenate([rows[i] for i in rng.integers(len(rows), size=len(rows))])]) for _ in range(draws)])
+    return pd.DataFrame(
+        [stat(g.iloc[np.concatenate([rows[i] for i in rng.integers(len(rows), size=len(rows))])]) for _ in range(draws)]
+    )
 
 
 def interval(draws, level=0.95):
@@ -43,7 +46,10 @@ def bootstrap_two_way(g, stat, draws=2000, seed=SEED, player="pid", season="seas
     rng = np.random.default_rng(seed)
     rows = []
     for _ in range(draws):
-        w = np.bincount(rng.integers(npl, size=npl), minlength=npl)[pi] * np.bincount(rng.integers(nse, size=nse), minlength=nse)[si]
+        w = (
+            np.bincount(rng.integers(npl, size=npl), minlength=npl)[pi]
+            * np.bincount(rng.integers(nse, size=nse), minlength=nse)[si]
+        )
         if w.sum() == 0:
             continue
         rows.append(stat(g.iloc[np.repeat(np.arange(len(g)), w)]))

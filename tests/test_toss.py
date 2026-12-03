@@ -1,4 +1,5 @@
 """Planted-truth tests for toss.py (PLAN_I08): simulated matches with a known venue SD and a known decision rule."""
+
 import numpy as np
 import pandas as pd
 from scipy import integrate
@@ -17,8 +18,15 @@ def sim(nv=40, ns=8, per=3, sd=0.5, follow=0.0, seed=0, leagues=("ipl", "bbl")):
         for s in range(2010, 2010 + ns):
             for _ in range(per):
                 pc = expit(0.2 * (lg == "ipl") + u[v])
-                rows.append(dict(league=lg, season=s, venue_c=f"v{v:03d}", chase_win=float(rng.random() < pc),
-                                 field=float(rng.random() < expit(follow * u[v] + 0.5))))
+                rows.append(
+                    dict(
+                        league=lg,
+                        season=s,
+                        venue_c=f"v{v:03d}",
+                        chase_win=float(rng.random() < pc),
+                        field=float(rng.random() < expit(follow * u[v] + 0.5)),
+                    )
+                )
     d = pd.DataFrame(rows)
     d["toss_win"] = (rng.random(len(d)) < 0.5).astype(float)
     d["date"] = pd.to_datetime(d.season.astype(str) + "-01-01") + pd.to_timedelta(np.arange(len(d)) % 300, "D")
@@ -35,7 +43,11 @@ def test_quadrature_matches_brute_force_integral():
     brute = 0.0
     for v in range(3):
         yy = y[vidx == v]
-        f = lambda u: np.prod(np.where(yy == 1, expit(0.3 + u), 1 - expit(0.3 + u))) * np.exp(-u ** 2 / (2 * sigma ** 2)) / (sigma * np.sqrt(2 * np.pi))
+        f = lambda u: (
+            np.prod(np.where(yy == 1, expit(0.3 + u), 1 - expit(0.3 + u)))
+            * np.exp(-(u**2) / (2 * sigma**2))
+            / (sigma * np.sqrt(2 * np.pi))
+        )
         brute += np.log(integrate.quad(f, -12, 12)[0])
     assert abs(toss.marginal_ll(beta, sigma, X, y, vidx, 3) - brute) < 1e-8
     assert toss.QUAD_NODES >= 20
@@ -63,11 +75,11 @@ def test_loso_never_uses_own_season():
     a, p, p0 = toss.loso(d)
     e = d.copy()
     own = e.season == 2012
-    e.loc[own, "chase_win"] = 1 - e.loc[own, "chase_win"]          # flip every outcome of season 2012
+    e.loc[own, "chase_win"] = 1 - e.loc[own, "chase_win"]  # flip every outcome of season 2012
     a2, p2, p02 = toss.loso(e)
     m = own.to_numpy()
     assert np.array_equal(a[m], a2[m]) and np.array_equal(p[m], p2[m]) and np.array_equal(p0[m], p02[m])
-    assert not np.allclose(a[~m], a2[~m])                              # other seasons do use it
+    assert not np.allclose(a[~m], a2[~m])  # other seasons do use it
 
 
 def test_h2_slope_recovered_when_decisions_follow_advantage_and_zero_when_random():

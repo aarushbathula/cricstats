@@ -1,4 +1,5 @@
 """The context model and the wicket value."""
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -11,8 +12,10 @@ from t20skill.config import POOLED, SPLIT
 @pytest.fixture(scope="module")
 def fitted(root):
     import os
+
     os.chdir(root)
     from t20skill import asof
+
     asof.table.cache_clear()
     a = AsOf(POOLED, 2015)
     return a, context.fit(POOLED, a.df)
@@ -22,7 +25,7 @@ def test_wicket_value_is_positive_at_every_wicket_count(fitted):
     a, m = fitted
     V = pd.Series(runvalue.wicket_value(m["remaining"], a.df, True), index=a.df.index)
     by = V.groupby(a.df.wkts_before.clip(0, 9)).mean()
-    assert (by > 0).all(), by                                   # the old model valued nine-down wickets at exactly zero
+    assert (by > 0).all(), by  # the old model valued nine-down wickets at exactly zero
 
 
 def test_wicket_value_never_negative_and_zero_only_when_nothing_left(fitted):
@@ -41,8 +44,10 @@ def test_remaining_runs_are_monotone_in_wickets_and_balls(fitted):
         hi = runvalue.remaining(par, np.full(n, 70), np.full(n, w), np.full(n, np.inf), league)
         assert (lo <= hi + 1e-9).all()
     for b in range(1, 120):
-        assert (runvalue.remaining(par, np.full(n, b + 1), np.full(n, 4), np.full(n, np.inf), league)
-                >= runvalue.remaining(par, np.full(n, b), np.full(n, 4), np.full(n, np.inf), league) - 1e-9).all()
+        assert (
+            runvalue.remaining(par, np.full(n, b + 1), np.full(n, 4), np.full(n, np.inf), league)
+            >= runvalue.remaining(par, np.full(n, b), np.full(n, 4), np.full(n, np.inf), league) - 1e-9
+        ).all()
 
 
 def test_ten_down_is_worth_nothing(fitted):
@@ -56,7 +61,7 @@ def test_chase_value_is_capped_by_the_target(fitted):
     if len(c) == 0:
         pytest.skip("no near-won chases in this synthetic world")
     V = runvalue.wicket_value(m["remaining"], c, True)
-    assert V.max() <= 3.5                                       # a wicket cannot cost more runs than are left to win
+    assert V.max() <= 3.5  # a wicket cannot cost more runs than are left to win
     u = runvalue.remaining(m["remaining"], np.full(50, 60), np.full(50, 2), np.full(50, 3.0), np.full(50, 3))
     assert (u <= 3.0 + 1e-9).all()
 

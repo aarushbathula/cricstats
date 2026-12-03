@@ -10,6 +10,7 @@ the two samples. Four primary tests, adjusted minus raw, with player-and-season 
 c is the delivery-weighted mean wicket value at the 2025 cutoff. Decision per test: EQUIVALENT if the 95% interval lies inside
 +-0.15, BETTER if its lower bound is above 0, WORSE if its upper bound is below 0, else INCONCLUSIVE. Equivalence also needs a
 Holm-adjusted TOST p-value below 0.05 across the four tests. SUCCESS needs tests 1 and 2 both EQUIVALENT or BETTER."""
+
 import numpy as np
 import pandas as pd
 
@@ -19,8 +20,12 @@ from .stats import bootstrap_two_way, holm, interval
 
 MARGIN = 0.15
 MIN_BALLS = 120
-TESTS = [("bat", "runs_residual", "strike_rate"), ("bowl", "runs_residual", "economy"),
-         ("bat", "full_residual", "raw_net"), ("bowl", "full_residual", "raw_net")]
+TESTS = [
+    ("bat", "runs_residual", "strike_rate"),
+    ("bowl", "runs_residual", "economy"),
+    ("bat", "full_residual", "raw_net"),
+    ("bowl", "full_residual", "raw_net"),
+]
 
 
 def sample_stats(frame, cost):
@@ -30,9 +35,23 @@ def sample_stats(frame, cost):
     for side, key in (("bat", "batter_pid"), ("bowl", "bowler_pid")):
         f = g[g.faced == 1] if side == "bat" else g
         a = f.groupby(["league", "season", key])
-        T = pd.DataFrame({"n": a.size(), "runs": a.runs_bat.sum() if side == "bat" else a.R.sum(), "legal": a.legal.sum(),
-                          "runs_residual": a.xr.mean(), "full_residual": a.x.mean(), "raw_net": a.net.mean(), "pos": a.bat_pos.mean(),
-                          "pp": a.phase.apply(lambda s: (s == 0).mean()), "death": a.phase.apply(lambda s: (s == 2).mean())}).reset_index().rename(columns={key: "pid"})
+        T = (
+            pd.DataFrame(
+                {
+                    "n": a.size(),
+                    "runs": a.runs_bat.sum() if side == "bat" else a.R.sum(),
+                    "legal": a.legal.sum(),
+                    "runs_residual": a.xr.mean(),
+                    "full_residual": a.x.mean(),
+                    "raw_net": a.net.mean(),
+                    "pos": a.bat_pos.mean(),
+                    "pp": a.phase.apply(lambda s: (s == 0).mean()),
+                    "death": a.phase.apply(lambda s: (s == 2).mean()),
+                }
+            )
+            .reset_index()
+            .rename(columns={key: "pid"})
+        )
         if side == "bat":
             T["strike_rate"] = T.runs / T.n * 100
             T["role"] = np.select([T.pos <= 2.6, T.pos <= 5.5], ["open", "mid"], "low")
@@ -40,7 +59,7 @@ def sample_stats(frame, cost):
             T["economy"] = -T.runs / T.legal.clip(lower=1) * 6
             for c in ("runs_residual", "full_residual", "raw_net"):
                 T[c] = -T[c]
-            T["role"] = np.select([T.death >= .35, T.pp >= .4], ["death", "pp"], "mid")
+            T["role"] = np.select([T.death >= 0.35, T.pp >= 0.4], ["death", "pp"], "mid")
         if side == "bat":
             pass
         out.append(T.assign(side=side))
@@ -79,13 +98,23 @@ def difference_draws(P, adjusted, raw, draws=DRAWS, spearman=False):
     """Paired difference in r (adjusted minus raw) and its two-way bootstrap draws."""
     cols = ["pid", "season", f"{adjusted}_A", f"{adjusted}_B", f"{raw}_A", f"{raw}_B"]
     method = "spearman" if spearman else "pearson"
-    f = lambda t: dict(d=t[f"{adjusted}_A"].corr(t[f"{adjusted}_B"], method=method) - t[f"{raw}_A"].corr(t[f"{raw}_B"], method=method))
+    f = lambda t: dict(
+        d=t[f"{adjusted}_A"].corr(t[f"{adjusted}_B"], method=method) - t[f"{raw}_A"].corr(t[f"{raw}_B"], method=method)
+    )
     return f(P)["d"], bootstrap_two_way(P[cols], f, draws=draws).d.values
 
 
 def decide(point, draws, margin=MARGIN):
     lo, hi = np.percentile(draws, [2.5, 97.5])
-    label = "EQUIVALENT" if (lo > -margin and hi < margin) else "BETTER" if lo > 0 else "WORSE" if hi < 0 else "INCONCLUSIVE"
+    label = (
+        "EQUIVALENT"
+        if (lo > -margin and hi < margin)
+        else "BETTER"
+        if lo > 0
+        else "WORSE"
+        if hi < 0
+        else "INCONCLUSIVE"
+    )
     if label == "EQUIVALENT" and lo > 0:
         label = "BETTER"
     p_tost = max(float((draws <= -margin).mean()), float((draws >= margin).mean())) + 1.0 / (len(draws) + 1)
@@ -99,12 +128,17 @@ def primary_tests(P, draws=DRAWS):
         Q = P[P.side == side]
         Q = centre(Q, [adjusted, raw])
         point, d = difference_draws(Q, adjusted, raw, draws)
-        rows.append(dict(side=side, adjusted=adjusted, raw=raw, pairs=len(Q), players=Q.pid.nunique(), **decide(point, d)))
+        rows.append(
+            dict(side=side, adjusted=adjusted, raw=raw, pairs=len(Q), players=Q.pid.nunique(), **decide(point, d))
+        )
     R = pd.DataFrame(rows)
     R["p_tost_holm"], _ = holm(R.p_tost.values)
     R["equivalence_supported"] = R.p_tost_holm < 0.05
     first_two = R.iloc[:2]
-    R.attrs["success"] = bool(first_two.label.isin(["EQUIVALENT", "BETTER"]).all() and (first_two.equivalence_supported | (first_two.label == "BETTER")).all())
+    R.attrs["success"] = bool(
+        first_two.label.isin(["EQUIVALENT", "BETTER"]).all()
+        and (first_two.equivalence_supported | (first_two.label == "BETTER")).all()
+    )
     return R
 
 
@@ -112,14 +146,30 @@ def main():
     RESULTS.mkdir(parents=True, exist_ok=True)
     varlog.reset("I01")
     P = build_pairs(1)
-    P.to_parquet(DERIVED / "repeat_pairs.parquet")          # reused by the intent analysis (plan I05)
+    P.to_parquet(DERIVED / "repeat_pairs.parquet")  # reused by the intent analysis (plan I05)
     non_ipl = P[P.league != "ipl"]
     R = primary_tests(non_ipl)
     R.round(4).to_csv(RESULTS / "repeatability_fair.csv", index=False)
     for _, r in R.iterrows():
-        varlog.log("I01", f"primary|{r.side}|{r.adjusted}-{r.raw}", f"non-IPL leagues, {r.label}", r["diff"], r.lo, r.hi, "primary", f"Holm TOST p={r.p_tost_holm:.3f}")
-    varlog.log("I01", "success_rule", "tests 1 and 2 both EQUIVALENT or BETTER (Holm)", float(R.attrs["success"]), status="primary")
-    print(R.round(3).to_string(index=False)); print("SUCCESS" if R.attrs["success"] else "NOT SUCCESS")
+        varlog.log(
+            "I01",
+            f"primary|{r.side}|{r.adjusted}-{r.raw}",
+            f"non-IPL leagues, {r.label}",
+            r["diff"],
+            r.lo,
+            r.hi,
+            "primary",
+            f"Holm TOST p={r.p_tost_holm:.3f}",
+        )
+    varlog.log(
+        "I01",
+        "success_rule",
+        "tests 1 and 2 both EQUIVALENT or BETTER (Holm)",
+        float(R.attrs["success"]),
+        status="primary",
+    )
+    print(R.round(3).to_string(index=False))
+    print("SUCCESS" if R.attrs["success"] else "NOT SUCCESS")
     variants(P)
 
 
@@ -137,28 +187,60 @@ def variants(P):
             continue
         R = primary_tests(Q, draws=500)
         for _, r in R.iterrows():
-            varlog.log("I01", f"variant|{label}|{r.side}|{r.adjusted}-{r.raw}", f"{label}: {r.label}", r["diff"], r.lo, r.hi, "secondary")
+            varlog.log(
+                "I01",
+                f"variant|{label}|{r.side}|{r.adjusted}-{r.raw}",
+                f"{label}: {r.label}",
+                r["diff"],
+                r.lo,
+                r.hi,
+                "secondary",
+            )
     Q = P[P.league != "ipl"]
     for side, adjusted, raw in TESTS:
         S = Q[Q.side == side]
         S = centre(S, [adjusted, raw], by=("league", "season", "role_A"))
         point, d = difference_draws(S, adjusted, raw, 500)
-        varlog.log("I01", f"variant|season x role|{side}|{adjusted}-{raw}", "centred within league x season x role", point, *np.percentile(d, [2.5, 97.5]))
+        varlog.log(
+            "I01",
+            f"variant|season x role|{side}|{adjusted}-{raw}",
+            "centred within league x season x role",
+            point,
+            *np.percentile(d, [2.5, 97.5]),
+        )
         S = centre(Q[Q.side == side], [adjusted, raw])
         point, d = difference_draws(S, adjusted, raw, 500, spearman=True)
-        varlog.log("I01", f"variant|spearman|{side}|{adjusted}-{raw}", "rank correlation", point, *np.percentile(d, [2.5, 97.5]))
+        varlog.log(
+            "I01",
+            f"variant|spearman|{side}|{adjusted}-{raw}",
+            "rank correlation",
+            point,
+            *np.percentile(d, [2.5, 97.5]),
+        )
     # controls: lag-2 placebo (repeatability must fall with distance), shuffled players (r ~ 0)
     P2 = build_pairs(2, cost=wicket_cost())
     for lag, PP in ((1, P), (2, P2)):
         for side, adjusted, raw in TESTS[:2]:
             S = centre(PP[(PP.league != "ipl") & (PP.side == side)], [adjusted, raw])
             for m in (adjusted, raw):
-                varlog.log("I01", f"control|lag{lag}|{side}|{m}", "placebo: repeatability by distance (must fall with lag)", S[f"{m}_A"].corr(S[f"{m}_B"]), status="control")
+                varlog.log(
+                    "I01",
+                    f"control|lag{lag}|{side}|{m}",
+                    "placebo: repeatability by distance (must fall with lag)",
+                    S[f"{m}_A"].corr(S[f"{m}_B"]),
+                    status="control",
+                )
     rng = np.random.default_rng(0)
     for side, adjusted, raw in TESTS[:2]:
         S = centre(Q[Q.side == side], [adjusted, raw])
         for m in (adjusted, raw):
-            varlog.log("I01", f"control|shuffled|{side}|{m}", "players shuffled within league x season", S[f"{m}_A"].corr(pd.Series(rng.permutation(S[f"{m}_B"].values), index=S.index)), status="control")
+            varlog.log(
+                "I01",
+                f"control|shuffled|{side}|{m}",
+                "players shuffled within league x season",
+                S[f"{m}_A"].corr(pd.Series(rng.permutation(S[f"{m}_B"].values), index=S.index)),
+                status="control",
+            )
     # the like-for-like comparison depends on the wicket cost chosen: sweep it (tests 3 and 4 only)
     for c in (0.0, 2.0, 4.0, 4.7, 6.0, 9.0):
         Pc = build_pairs(1, cost=c)
@@ -166,10 +248,23 @@ def variants(P):
         for side, adjusted, raw in TESTS[2:]:
             S = centre(Pc[Pc.side == side], [adjusted, raw])
             point, d = difference_draws(S, adjusted, raw, 500)
-            varlog.log("I01", f"variant|cost {c}|{side}|{adjusted}-{raw}", f"wicket cost {c} runs", point, *np.percentile(d, [2.5, 97.5]))
+            varlog.log(
+                "I01",
+                f"variant|cost {c}|{side}|{adjusted}-{raw}",
+                f"wicket cost {c} runs",
+                point,
+                *np.percentile(d, [2.5, 97.5]),
+            )
     # the earlier IPL-only specifications (joint, split), from the corrected repeatability table
     path = RESULTS / "repeatability_compare.csv"
     if path.exists():
         C = pd.read_csv(path)
         for _, r in C[(C.design == "adjacent") & (C.adjust == "season")].iterrows():
-            varlog.log("I01", f"variant|IPL {r.rating}|{r.side}|{r.comparison}", f"IPL, {r.rating} specification", r["diff"], r.lo, r.hi)
+            varlog.log(
+                "I01",
+                f"variant|IPL {r.rating}|{r.side}|{r.comparison}",
+                f"IPL, {r.rating} specification",
+                r["diff"],
+                r.lo,
+                r.hi,
+            )

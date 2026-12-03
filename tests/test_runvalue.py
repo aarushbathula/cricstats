@@ -1,4 +1,5 @@
 """Plan I36: the resource function and win-probability model."""
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -10,8 +11,27 @@ def toy(n=60_000, seed=0):
     """First-innings states generated from a known resource function, plus noise."""
     rng = np.random.default_rng(seed)
     b, w = rng.integers(1, 121, n), rng.integers(0, 10, n)
-    truth = RV.resource(b, w, np.zeros(n, int), dict(z0=np.array([270, 230, 190, 160, 120, 90, 60, 40, 25, 15.0]), k0=np.array([2.2, 2.2, 2.1, 2.0, 2.0, 1.9, 1.8, 1.7, 1.5, 1.2]), m=np.ones(8)))
-    return pd.DataFrame(dict(is_chase=0, balls_left=b, wkts_before=w, rem_runs=truth + rng.normal(0, 10, n), need=np.nan, legal=1, league_code=0)), truth
+    truth = RV.resource(
+        b,
+        w,
+        np.zeros(n, int),
+        dict(
+            z0=np.array([270, 230, 190, 160, 120, 90, 60, 40, 25, 15.0]),
+            k0=np.array([2.2, 2.2, 2.1, 2.0, 2.0, 1.9, 1.8, 1.7, 1.5, 1.2]),
+            m=np.ones(8),
+        ),
+    )
+    return pd.DataFrame(
+        dict(
+            is_chase=0,
+            balls_left=b,
+            wkts_before=w,
+            rem_runs=truth + rng.normal(0, 10, n),
+            need=np.nan,
+            legal=1,
+            league_code=0,
+        )
+    ), truth
 
 
 def test_the_fit_recovers_a_planted_resource_function():
@@ -44,7 +64,9 @@ def test_the_gamma_cap_matches_a_simulation():
     par = dict(z0=np.array([100.0] * 10), k0=np.array([1.5] * 10), m=np.ones(8), phi=4.0)
     z = RV.resource(np.array([60]), np.array([0]), np.array([0]), par)[0]
     draws = rng.gamma(z / 4.0, 4.0, 400_000)
-    assert RV.remaining(par, np.array([60]), np.array([0]), np.array([50.0]))[0] == pytest.approx(np.minimum(draws, 50).mean(), rel=0.01)
+    assert RV.remaining(par, np.array([60]), np.array([0]), np.array([50.0]))[0] == pytest.approx(
+        np.minimum(draws, 50).mean(), rel=0.01
+    )
 
 
 def test_a_permuted_wicket_column_destroys_the_value_of_a_wicket():
@@ -52,4 +74,6 @@ def test_a_permuted_wicket_column_destroys_the_value_of_a_wicket():
     d = d.assign(wkts_before=np.random.default_rng(2).permutation(d.wkts_before.values))
     par = RV.fit_remaining(d, False)
     V = RV.wicket_value(par, d, False)
-    assert V[d.wkts_before.values < 9].mean() < 0.5            # the ninth wicket is worth the whole remaining resource by construction
+    assert (
+        V[d.wkts_before.values < 9].mean() < 0.5
+    )  # the ninth wicket is worth the whole remaining resource by construction

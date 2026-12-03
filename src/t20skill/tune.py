@@ -2,6 +2,7 @@
 
 Prints the grids; penalties.json holds the chosen values and is not rewritten. The surface is flat: player effects
 improve per-delivery error by under 0.1%."""
+
 import itertools
 
 import numpy as np
@@ -27,8 +28,11 @@ def predictions(d, target, batter, bowler, half_life):
     for s in FOLDS:
         train, test = d[d.season < s], d[d.season == s]
         e = fit_effects(train, train[target], s - 1, batter, bowler, half_life)
-        out[s] = (test.phase.map(train.groupby("phase")[target].mean()).values + test.batter_pid.map(e.bat_eff).fillna(0).values
-                  - test.bowler_pid.map(e.bowl_eff).fillna(0).values)
+        out[s] = (
+            test.phase.map(train.groupby("phase")[target].mean()).values
+            + test.batter_pid.map(e.bat_eff).fillna(0).values
+            - test.bowler_pid.map(e.bowl_eff).fillna(0).values
+        )
     return out
 
 
@@ -38,10 +42,28 @@ def mse(d, target, pred):
 
 def main():
     d = burn_in(JOINT)
-    best = min((mse(d, "x", predictions(d, "x", b, w, h)), b, w, h) for b, w in itertools.product(*JOINT_GRID) for h in (1.5, 3.0, 1e9))
+    best = min(
+        (mse(d, "x", predictions(d, "x", b, w, h)), b, w, h)
+        for b, w in itertools.product(*JOINT_GRID)
+        for h in (1.5, 3.0, 1e9)
+    )
     print("joint", best)
     d = burn_in(SPLIT)
     for h in HALF_LIVES:
-        pick = {t: min(((mse(d, t, p), b, w, p) for b, w in itertools.product(grid, grid) for p in [predictions(d, t, b, w, h)]), key=lambda v: v[0])
-                for t, grid in (("xr", RUNS_GRID), ("xw", WICKET_GRID))}
-        print("split", h, {t: v[:3] for t, v in pick.items()}, mse(d, "x", {s: pick["xr"][3][s] + pick["xw"][3][s] for s in FOLDS}))
+        pick = {
+            t: min(
+                (
+                    (mse(d, t, p), b, w, p)
+                    for b, w in itertools.product(grid, grid)
+                    for p in [predictions(d, t, b, w, h)]
+                ),
+                key=lambda v: v[0],
+            )
+            for t, grid in (("xr", RUNS_GRID), ("xw", WICKET_GRID))
+        }
+        print(
+            "split",
+            h,
+            {t: v[:3] for t, v in pick.items()},
+            mse(d, "x", {s: pick["xr"][3][s] + pick["xw"][3][s] for s in FOLDS}),
+        )

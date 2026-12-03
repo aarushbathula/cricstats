@@ -4,6 +4,7 @@ Rows: player-seasons with >= 60 deliveries in the target season. Predictors: dat
 Every model for season s is fit on seasons < s. Predictors and targets are demeaned within side x season.
 Targets: y_full, the residual with its wicket term; y_runs, the runs part only (chosen as headline after looking);
 y_wk = y_full - y_runs, the wicket component (plan I02)."""
+
 import itertools
 
 import numpy as np
@@ -15,7 +16,17 @@ from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
 from . import asof, context, features, reliability, state_space
-from .config import (DERIVED, DRAWS, EVAL_FROM, FORECAST_SEASONS, MIN_TARGET_DELIVERIES, NEWCOMER_DELIVERIES, POOLED, RESULTS, SPLIT)
+from .config import (
+    DERIVED,
+    DRAWS,
+    EVAL_FROM,
+    FORECAST_SEASONS,
+    MIN_TARGET_DELIVERIES,
+    NEWCOMER_DELIVERIES,
+    POOLED,
+    RESULTS,
+    SPLIT,
+)
 from .effects import player_effects
 from . import varlog
 from .stats import bootstrap, bootstrap_two_way, demean, interval
@@ -23,19 +34,40 @@ from .stats import bootstrap, bootstrap_two_way, demean, interval
 RATE = ["runs_ipl", "runs_all", "bnd_all", "dot_all", "wk_all"]
 SIZE = ["log_prior_ipl", "log_prior_other", "log_recent"]
 BASE = ["effect_pooled", "effect_split"] + RATE + SIZE
-GRANULAR = ["ph0_xr", "ph1_xr", "ph2_xr", "ph0_share", "ph2_share", "form_season", "form_10_matches", "form_ipl_season", "career",
-            "bnd", "dot", "wk", "pos_mean", "pos_top", "log_recent_weighted"]
+GRANULAR = [
+    "ph0_xr",
+    "ph1_xr",
+    "ph2_xr",
+    "ph0_share",
+    "ph2_share",
+    "form_season",
+    "form_10_matches",
+    "form_ipl_season",
+    "career",
+    "bnd",
+    "dot",
+    "wk",
+    "pos_mean",
+    "pos_top",
+    "log_recent_weighted",
+]
 DRIFT = ["ss_mean", "ss_sd"]
 TARGETS = ["y_runs", "y_wk", "y_full"]
 BLEND = [c for c in BASE if c != "log_recent"]
 SETS = {"base": BASE, "base+granular": BASE + GRANULAR, "base+granular+drift": BASE + GRANULAR + DRIFT}
-GRID = {"ols": [None],
-        "ridge": [dict(alpha=a) for a in (0.3, 3, 30, 300, 3000)],
-        "forest": [dict(min_samples_leaf=m, max_features=f) for m, f in itertools.product((10, 30, 80), (0.3, 0.6))],
-        "boosting": [dict(max_iter=i, max_depth=d, min_samples_leaf=m) for i, d, m in itertools.product((100, 300, 700), (2, 3), (20, 60))]}
+GRID = {
+    "ols": [None],
+    "ridge": [dict(alpha=a) for a in (0.3, 3, 30, 300, 3000)],
+    "forest": [dict(min_samples_leaf=m, max_features=f) for m, f in itertools.product((10, 30, 80), (0.3, 0.6))],
+    "boosting": [
+        dict(max_iter=i, max_depth=d, min_samples_leaf=m)
+        for i, d, m in itertools.product((100, 300, 700), (2, 3), (20, 60))
+    ],
+}
 
 
 # ---- dataset ---------------------------------------------------------------------------------------------------------
+
 
 def build(seasons=FORECAST_SEASONS, shrunk=True, extras=True, centre=True):
     """One row per player-season and side, undemeaned; the halves of each target season for the noise ceiling; and the
@@ -46,10 +78,16 @@ def build(seasons=FORECAST_SEASONS, shrunk=True, extras=True, centre=True):
         t = context.frame(asof.AsOf(SPLIT, s))
         t = t[t.season == s]
         pooled = context.frame(asof.AsOf(POOLED, k))
-        effect = {"effect_split": player_effects(SPLIT, context.frame(asof.AsOf(SPLIT, k)), k), "effect_pooled": player_effects(POOLED, pooled, k)}
+        effect = {
+            "effect_split": player_effects(SPLIT, context.frame(asof.AsOf(SPLIT, k)), k),
+            "effect_pooled": player_effects(POOLED, pooled, k),
+        }
         count = lambda d: pd.concat([d.batter_pid, d.bowler_pid]).value_counts()
-        prior = {"log_prior_ipl": count(pooled[pooled.league == "ipl"]), "log_prior_other": count(pooled[pooled.league != "ipl"])}
-        h_all = pooled[pooled.season.between(k - 2, k)]               # every history read goes through AsOf (audit m3)
+        prior = {
+            "log_prior_ipl": count(pooled[pooled.league == "ipl"]),
+            "log_prior_other": count(pooled[pooled.league != "ipl"]),
+        }
+        h_all = pooled[pooled.season.between(k - 2, k)]  # every history read goes through AsOf
         h_ipl = h_all[h_all.league == "ipl"]
         d = features.demeaned(pooled) if extras else None
         for side in ("bat", "bowl"):
@@ -67,10 +105,10 @@ def build(seasons=FORECAST_SEASONS, shrunk=True, extras=True, centre=True):
                 X[c] = np.log1p(v.reindex(T.index).fillna(0))
             if extras:
                 G = features.granular(d, k, side)
-                X = X.join(G).fillna(G.mean())                       # the as-of population mean, never the selected players' mean
+                X = X.join(G).fillna(G.mean())  # the as-of population mean, never the selected players' mean
                 ss, fitted = state_space.forecast(d, side)
                 X = X.join(ss)
-                X["ss_mean"] = X.ss_mean.fillna(0.0)                 # an unseen player: the prior mean
+                X["ss_mean"] = X.ss_mean.fillna(0.0)  # an unseen player: the prior mean
                 X["ss_sd"] = X.ss_sd.fillna(np.sqrt(fitted["tau"] ** 2 + fitted["q"]))
                 drift.append(dict(season=s, side=side, **fitted))
             rows.append(T.join(X).assign(side=side, season=s).rename_axis("pid").reset_index())
@@ -94,6 +132,7 @@ def prepare(D):
 
 # ---- models ----------------------------------------------------------------------------------------------------------
 
+
 def make(name, p):
     if name == "ridge":
         return make_pipeline(StandardScaler(), Ridge(**p))
@@ -106,7 +145,7 @@ def fit_predict(name, p, train, test, cols, target):
     if name == "ols":
         A = lambda f: np.c_[np.ones(len(f)), f[cols].values]
         return A(test) @ np.linalg.lstsq(A(train), train[target].values, rcond=None)[0]
-    with threadpool_limits(1, user_api="openmp"):      # a few hundred rows: threads cost more than they save
+    with threadpool_limits(1, user_api="openmp"):  # a few hundred rows: threads cost more than they save
         return make(name, p).fit(train[cols].values, train[target].values).predict(test[cols].values)
 
 
@@ -125,7 +164,10 @@ def chained(D, name, cols, target="y_runs"):
             p = GRID[name][0]
             if len(GRID[name]) > 1:
                 folds = [(train[train.season < v], train[train.season == v]) for v in (s - 2, s - 1)]
-                score = [np.mean([skill(fit_predict(name, q, tr, va, cols, target), va[target]) for tr, va in folds]) for q in GRID[name]]
+                score = [
+                    np.mean([skill(fit_predict(name, q, tr, va, cols, target), va[target]) for tr, va in folds])
+                    for q in GRID[name]
+                ]
                 p = GRID[name][int(np.argmax(score))]
             chosen.append(dict(side=side, season=s, model=name, setting=str(p)))
             out[test.index] = fit_predict(name, p, train, test, cols, target)
@@ -133,6 +175,7 @@ def chained(D, name, cols, target="y_runs"):
 
 
 # ---- scoring ---------------------------------------------------------------------------------------------------------
+
 
 def score(E, predictors, target, reference):
     """r with the target for each predictor; two-way (player x season) 95% interval, the player-only interval beside it; the paired
@@ -142,14 +185,36 @@ def score(E, predictors, target, reference):
         corr = lambda f: {c: f[c].corr(f[target]) for c in predictors}
         cols = ["pid", "season", target] + predictors
         base = corr(g)
-        b, bp = bootstrap_two_way(g[cols], corr, draws=DRAWS), bootstrap(g[["pid", target] + predictors], corr, draws=DRAWS // 2)
+        b, bp = (
+            bootstrap_two_way(g[cols], corr, draws=DRAWS),
+            bootstrap(g[["pid", target] + predictors], corr, draws=DRAWS // 2),
+        )
         lo, hi = interval(b)
         plo, phi = interval(bp)
         dlo, dhi = interval(b.sub(b[reference], axis=0))
         for c in predictors:
-            out.append(dict(target=target, side=side, group=group, n=len(g), players=g.pid.nunique(), predictor=c, r=base[c], lo=lo[c], hi=hi[c],
-                            lo_player=plo[c], hi_player=phi[c], minus_reference=base[c] - base[reference], diff_lo=dlo[c], diff_hi=dhi[c],
-                            reference=reference, R2=1 - ((g[target] - g[c]) ** 2).sum() / (g[target] ** 2).sum() if "|" in c or c == "linear_blend" else np.nan))
+            out.append(
+                dict(
+                    target=target,
+                    side=side,
+                    group=group,
+                    n=len(g),
+                    players=g.pid.nunique(),
+                    predictor=c,
+                    r=base[c],
+                    lo=lo[c],
+                    hi=hi[c],
+                    lo_player=plo[c],
+                    hi_player=phi[c],
+                    minus_reference=base[c] - base[reference],
+                    diff_lo=dlo[c],
+                    diff_hi=dhi[c],
+                    reference=reference,
+                    R2=1 - ((g[target] - g[c]) ** 2).sum() / (g[target] ** 2).sum()
+                    if "|" in c or c == "linear_blend"
+                    else np.nan,
+                )
+            )
     return pd.DataFrame(out)
 
 
@@ -163,7 +228,7 @@ def main():
     for target in TARGETS:
         D["linear_blend"] = D[f"linear_blend_{target}"] = chained(D, "ols", BLEND, target)[0]
         stacks = []
-        if target == "y_runs":                          # the search was only ever run on the runs target
+        if target == "y_runs":  # the search was only ever run on the runs target
             for (sname, cols), name in itertools.product(SETS.items(), GRID):
                 c = f"{name} | {sname}"
                 D[c], ch = chained(D, name, cols)
@@ -176,19 +241,40 @@ def main():
     R = pd.concat(tables)
     R.round(4).to_csv(RESULTS / "forecast.csv", index=False)
     varlog.reset("CORE")
-    for _, r in R[R.group == "all"].iterrows():                          # every model scored is a variant: the log is the denominator
-        varlog.log("CORE", f"{r.target}|{r.side}|{r.predictor}", "forecast correlation, all players", r.r, r.lo, r.hi,
-                   "secondary" if r.predictor in SINGLE + ["linear_blend"] else "secondary", "one of the twelve stacks" if "|" in r.predictor else "")
+    for _, r in R[R.group == "all"].iterrows():  # every model scored is a variant: the log is the denominator
+        varlog.log(
+            "CORE",
+            f"{r.target}|{r.side}|{r.predictor}",
+            "forecast correlation, all players",
+            r.r,
+            r.lo,
+            r.hi,
+            "secondary" if r.predictor in SINGLE + ["linear_blend"] else "secondary",
+            "one of the twelve stacks" if "|" in r.predictor else "",
+        )
     pd.concat(settings).to_csv(RESULTS / "forecast_search.csv", index=False)
     drift.to_csv(RESULTS / "drift_parameters.csv", index=False)
     D = D.drop(columns="linear_blend")
     E = D[D.season >= EVAL_FROM]
-    by = pd.DataFrame([dict(side=sd, season=s, n=len(g), **{c: g[c].corr(g.y_runs) for c in ("runs_all", "effect_pooled", "ss_mean")})
-                       for (sd, s), g in E.groupby(["side", "season"])])
+    by = pd.DataFrame(
+        [
+            dict(
+                side=sd,
+                season=s,
+                n=len(g),
+                **{c: g[c].corr(g.y_runs) for c in ("runs_all", "effect_pooled", "ss_mean")},
+            )
+            for (sd, s), g in E.groupby(["side", "season"])
+        ]
+    )
     by.round(4).to_csv(RESULTS / "forecast_by_season.csv", index=False)
     C = reliability.ceiling(H[H.season >= EVAL_FROM])
-    C.round(4).to_csv(RESULTS / "noise_ceiling_published_estimator.csv", index=False)      # the odd/even estimator, for the before/after; stabilisation.py writes noise_ceiling.csv
+    C.round(4).to_csv(
+        RESULTS / "noise_ceiling_published_estimator.csv", index=False
+    )  # the odd/even estimator, for the before/after; stabilisation.py writes noise_ceiling.csv
     DERIVED.mkdir(exist_ok=True, parents=True)
     E.to_parquet(DERIVED / "forecast_rows.parquet")
-    print(R[R.group == "all"].pivot_table(index="predictor", columns=["target", "side"], values="r").round(3).to_string())
+    print(
+        R[R.group == "all"].pivot_table(index="predictor", columns=["target", "side"], values="r").round(3).to_string()
+    )
     print(C.round(3).to_string(index=False))

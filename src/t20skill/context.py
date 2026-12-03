@@ -5,6 +5,7 @@
 R = runs charged to the bowler, W = bowler-credited wicket, V = runs a wicket costs the batting side from here, taken from
 the monotone, target-aware remaining-runs model in runvalue.py. The model never sees player, team, venue or season; those
 enter later as effects. Boosted trees, fit on AsOf data. Early stopping is off, so the stated tree counts are the counts."""
+
 import hashlib
 import os
 import sys
@@ -18,9 +19,16 @@ from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostin
 from . import runvalue
 from .config import DERIVED
 
-TREES = dict(max_iter=150, learning_rate=0.08, max_leaf_nodes=24, min_samples_leaf=400, l2_regularization=1.0, random_state=0,
-             early_stopping=False)
-USE_CACHE = True                    # tests switch this off so that a "clean" and a "scrambled" run cannot share a fit
+TREES = dict(
+    max_iter=150,
+    learning_rate=0.08,
+    max_leaf_nodes=24,
+    min_samples_leaf=400,
+    l2_regularization=1.0,
+    random_state=0,
+    early_stopping=False,
+)
+USE_CACHE = True  # tests switch this off so that a "clean" and a "scrambled" run cannot share a fit
 
 
 def _categorical(cols):
@@ -30,9 +38,11 @@ def _categorical(cols):
 def fit(spec, df):
     cols = list(spec.features)
     X = df[cols].astype(float)
-    return dict(runs=HistGradientBoostingRegressor(**TREES, **_categorical(cols)).fit(X, df["R"].values),
-                wicket=HistGradientBoostingClassifier(**TREES, **_categorical(cols)).fit(X, df["W"].values),
-                remaining=runvalue.fit_remaining(df, spec.multi_league))
+    return dict(
+        runs=HistGradientBoostingRegressor(**TREES, **_categorical(cols)).fit(X, df["R"].values),
+        wicket=HistGradientBoostingClassifier(**TREES, **_categorical(cols)).fit(X, df["W"].values),
+        remaining=runvalue.fit_remaining(df, spec.multi_league),
+    )
 
 
 def predict(spec, models, df):
@@ -56,7 +66,24 @@ def code_hash():
 
 def digest(spec, df):
     """Changes whenever the data the fit would see, the specification, the code or the libraries change."""
-    cols = sorted(set(spec.features) | {"R", "W", "rem_runs", "legal", "season", "need", "is_chase", "balls_left", "wkts_before", "runs_before", "bat_won", "fit_ok"} | ({"league_code"} if spec.multi_league else set()))
+    cols = sorted(
+        set(spec.features)
+        | {
+            "R",
+            "W",
+            "rem_runs",
+            "legal",
+            "season",
+            "need",
+            "is_chase",
+            "balls_left",
+            "wkts_before",
+            "runs_before",
+            "bat_won",
+            "fit_ok",
+        }
+        | ({"league_code"} if spec.multi_league else set())
+    )
     h = hashlib.sha256(repr((spec, TREES, len(df), code_hash())).encode())
     h.update(pd.util.hash_pandas_object(df[cols], index=True).values.tobytes())
     return h.hexdigest()[:16]

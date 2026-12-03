@@ -1,6 +1,7 @@
 """Does adjusting for context make a rating steadier than raw statistics? Same players, two samples, one correlation.
 
 Adjacent seasons: >= 120 deliveries in both. Split halves (odd/even matches of a season): >= 60 in each."""
+
 import numpy as np
 import pandas as pd
 
@@ -9,11 +10,17 @@ from .config import FIRST_SEASON, JOINT, LAST_SEASON, PENALTIES, RESULTS, SPLIT
 from .effects import fit_effects, fit_split
 from .stats import bootstrap_two_way, interval, shrink
 
-METRICS = {"bat": ["strike_rate", "strike_rate_shrunk", "boundary_rate", "dot_rate", "average"],
-           "bowl": ["economy", "economy_shrunk", "wicket_rate", "dot_rate", "average"]}
+METRICS = {
+    "bat": ["strike_rate", "strike_rate_shrunk", "boundary_rate", "dot_rate", "average"],
+    "bowl": ["economy", "economy_shrunk", "wicket_rate", "dot_rate", "average"],
+}
 RATING = ["raw_net", "runs_residual", "runs_effect", "full_residual", "full_effect_unshrunk", "full_effect"]
 NOT_OUT = ("retired hurt", "retired not out")
-ADJUST = ("pooled", "season", "season_role")      # "pooled" is the original, flawed design: kept so the before/after is visible
+ADJUST = (
+    "pooled",
+    "season",
+    "season_role",
+)  # "pooled" is the original, flawed design: kept so the before/after is visible
 
 
 def dismissals(d):
@@ -41,20 +48,39 @@ def sample_stats(spec, d, k, cost=None):
     n, total = g.size(), g.runs_bat.sum()
     pos = d.drop_duplicates(["match_id", "innings", "batter_pid"]).groupby("batter_pid").bat_pos.mean().reindex(n.index)
     net = (f.R - cost * f.W).groupby(f.batter_pid).mean()
-    bat = pd.DataFrame({"n": n, "strike_rate": total / n * 100, "strike_rate_shrunk": shrink(total, n, f.runs_bat.var()) * 100,
-                        "boundary_rate": g.is_boundary.mean(), "dot_rate": -g.dot.mean(),
-                        "average": total / out.reindex(n.index).fillna(0).clip(lower=1),
-                        "raw_net": net, "runs_residual": g.xr.mean(), "full_residual": g.x.mean(),
-                        "role": pd.cut(pos, [0, 2.6, 5.5, 99], labels=["open", "mid", "low"]).astype(str)})
+    bat = pd.DataFrame(
+        {
+            "n": n,
+            "strike_rate": total / n * 100,
+            "strike_rate_shrunk": shrink(total, n, f.runs_bat.var()) * 100,
+            "boundary_rate": g.is_boundary.mean(),
+            "dot_rate": -g.dot.mean(),
+            "average": total / out.reindex(n.index).fillna(0).clip(lower=1),
+            "raw_net": net,
+            "runs_residual": g.xr.mean(),
+            "full_residual": g.x.mean(),
+            "role": pd.cut(pos, [0, 2.6, 5.5, 99], labels=["open", "mid", "low"]).astype(str),
+        }
+    )
     h = d.assign(dot=d.R == 0)
     g = h.groupby("bowler_pid")
     n, total, legal = g.size(), g.R.sum(), g.legal.sum()
     death, pp = g.phase.apply(lambda s: (s == 2).mean()), g.phase.apply(lambda s: (s == 0).mean())
     bnet = (h.R - cost * h.W).groupby(h.bowler_pid).mean()
-    bowl = pd.DataFrame({"n": n, "economy": -total / legal * 6, "economy_shrunk": -shrink(total, legal, h.R.var()) * 6,
-                         "wicket_rate": g.W.sum() / legal, "dot_rate": g.dot.mean(), "average": -total / g.W.sum().clip(lower=1),
-                         "raw_net": -bnet, "runs_residual": -g.xr.mean(), "full_residual": -g.x.mean(),
-                         "role": np.where(death >= .35, "death", np.where(pp >= .4, "pp", "mid"))})[legal > 0]
+    bowl = pd.DataFrame(
+        {
+            "n": n,
+            "economy": -total / legal * 6,
+            "economy_shrunk": -shrink(total, legal, h.R.var()) * 6,
+            "wicket_rate": g.W.sum() / legal,
+            "dot_rate": g.dot.mean(),
+            "average": -total / g.W.sum().clip(lower=1),
+            "raw_net": -bnet,
+            "runs_residual": -g.xr.mean(),
+            "full_residual": -g.x.mean(),
+            "role": np.where(death >= 0.35, "death", np.where(pp >= 0.4, "pp", "mid")),
+        }
+    )[legal > 0]
     for side, T in (("bat", bat), ("bowl", bowl)):
         for c, e in (("runs_effect", runs), ("full_effect_unshrunk", unshrunk), ("full_effect", full)):
             T[c] = e[f"{side}_eff"].reindex(T.index)
@@ -76,15 +102,28 @@ def pairs(spec, seasons=range(FIRST_SEASON, LAST_SEASON + 1)):
             a, b = A[side], B[side]
             cols = METRICS[side] + RATING
             ok = [p for p in a.index.intersection(b.index) if a.n[p] >= least and b.n[p] >= least]
-            rows.append(a.loc[ok, cols + ["role"]].add_suffix("_A").join(b.loc[ok, cols].add_suffix("_B"))
-                        .assign(design=design, side=side, season=s).rename_axis("pid").reset_index())
+            rows.append(
+                a.loc[ok, cols + ["role"]]
+                .add_suffix("_A")
+                .join(b.loc[ok, cols].add_suffix("_B"))
+                .assign(design=design, side=side, season=s)
+                .rename_axis("pid")
+                .reset_index()
+            )
+
     for s in seasons:
         d = season(spec, s, s)
         order = d.drop_duplicates("match_id").sort_values(["date", "match_id"]).match_id
         odd = d.match_id.isin(set(order.iloc[0::2]))
         add("split_half", s, sample_stats(spec, d[odd], s), sample_stats(spec, d[~odd], s), 60)
         if s + 1 in seasons:
-            add("adjacent", s, sample_stats(spec, season(spec, s + 1, s), s), sample_stats(spec, season(spec, s + 1, s + 1), s + 1), 120)
+            add(
+                "adjacent",
+                s,
+                sample_stats(spec, season(spec, s + 1, s), s),
+                sample_stats(spec, season(spec, s + 1, s + 1), s + 1),
+                120,
+            )
         print("repeatability", spec.name, s, flush=True)
     return pd.concat(rows, ignore_index=True)
 
@@ -113,12 +152,39 @@ def table(P, draws=1000):
             corr = lambda t: {c: t[f"{c}_A"].corr(t[f"{c}_B"]) for c in cols}
             r, b = corr(f), bootstrap_two_way(f[["pid", "season"] + v], corr, draws=draws)
             lo, hi = interval(b)
-            out += [dict(design=design, side=side, adjust=how, metric=c, r=r[c], lo=lo[c], hi=hi[c], pairs=len(f), players=f.pid.nunique()) for c in cols]
+            out += [
+                dict(
+                    design=design,
+                    side=side,
+                    adjust=how,
+                    metric=c,
+                    r=r[c],
+                    lo=lo[c],
+                    hi=hi[c],
+                    pairs=len(f),
+                    players=f.pid.nunique(),
+                )
+                for c in cols
+            ]
     return pd.DataFrame(out)
 
 
-COMPARE = {"bat": [("runs_residual", "strike_rate"), ("runs_effect", "strike_rate"), ("full_residual", "raw_net"), ("full_effect", "raw_net"), ("full_effect", "strike_rate")],
-           "bowl": [("runs_residual", "economy"), ("runs_effect", "economy"), ("full_residual", "raw_net"), ("full_effect", "raw_net"), ("full_effect", "economy")]}
+COMPARE = {
+    "bat": [
+        ("runs_residual", "strike_rate"),
+        ("runs_effect", "strike_rate"),
+        ("full_residual", "raw_net"),
+        ("full_effect", "raw_net"),
+        ("full_effect", "strike_rate"),
+    ],
+    "bowl": [
+        ("runs_residual", "economy"),
+        ("runs_effect", "economy"),
+        ("full_residual", "raw_net"),
+        ("full_effect", "raw_net"),
+        ("full_effect", "economy"),
+    ],
+}
 
 
 def compare(P, how="season", draws=1000):
@@ -131,7 +197,10 @@ def compare(P, how="season", draws=1000):
         diff = lambda t: {f"{a}-{b}": t[f"{a}_A"].corr(t[f"{a}_B"]) - t[f"{b}_A"].corr(t[f"{b}_B"]) for a, b in pairs_}
         d0, b = diff(f), bootstrap_two_way(f[["pid", "season"] + v], diff, draws=draws)
         lo, hi = interval(b)
-        out += [dict(design=design, side=side, adjust=how, comparison=k, diff=d0[k], lo=lo[k], hi=hi[k], pairs=len(f)) for k in d0]
+        out += [
+            dict(design=design, side=side, adjust=how, comparison=k, diff=d0[k], lo=lo[k], hi=hi[k], pairs=len(f))
+            for k in d0
+        ]
     return pd.DataFrame(out)
 
 
@@ -145,4 +214,9 @@ def main():
     T, C = pd.concat(T), pd.concat(C)
     T.round(4).to_csv(RESULTS / "repeatability.csv", index=False)
     C.round(4).to_csv(RESULTS / "repeatability_compare.csv", index=False)
-    print(T[(T.adjust == "season") & (T.design == "adjacent")].pivot_table(index=["side", "metric"], columns="rating", values="r").round(3).to_string())
+    print(
+        T[(T.adjust == "season") & (T.design == "adjacent")]
+        .pivot_table(index=["side", "metric"], columns="rating", values="r")
+        .round(3)
+        .to_string()
+    )

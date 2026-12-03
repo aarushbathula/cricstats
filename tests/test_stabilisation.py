@@ -1,4 +1,5 @@
 """Plan I37, positive control: planted skill, match and ball noise with a known ceiling."""
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -13,8 +14,9 @@ def simulate(seed, players=500, seasons=6, sd_skill=0.08, sd_match=0.10, sd_ball
     rows, truth_num, truth_den = [], [], []
     for p in range(players):
         for s in range(seasons):
-            J = int(rng.integers(5, 15)); n = rng.integers(4, 40, J)
-            ids = rng.choice(60, J, replace=False)                 # a season has 60 matches; a player appears in only some of them
+            J = int(rng.integers(5, 15))
+            n = rng.integers(4, 40, J)
+            ids = rng.choice(60, J, replace=False)  # a season has 60 matches; a player appears in only some of them
             eff = rng.normal(0, sd_match, J)
             z = n * (skill[p] + eff) + np.sqrt(n) * sd_ball * rng.normal(size=J)
             rows += [(p, 2017 + s, f"{s}-{ids[j]:03d}", z[j], n[j]) for j in range(J)]
@@ -34,7 +36,9 @@ def planted():
 
 
 def test_corrected_estimators_recover_the_planted_ceiling(planted):
-    errs = {k: [] for k in ("balanced", "cluster")}        # the plan names these two; the jackknife runs about 0.02-0.05 low in small samples
+    errs = {
+        k: [] for k in ("balanced", "cluster")
+    }  # the plan names these two; the jackknife runs about 0.02-0.05 low in small samples
     for M, truth in planted:
         est = S.all_estimates(M, reps=30)
         for k in errs:
@@ -45,7 +49,7 @@ def test_corrected_estimators_recover_the_planted_ceiling(planted):
 
 def test_the_published_odd_even_split_is_biased_low(planted):
     d = [S.all_estimates(M, reps=10)["odd_even"]["ceiling"] - truth for M, truth in planted]
-    assert np.mean(d) < -0.02                               # the audit's finding, reproduced under a known truth
+    assert np.mean(d) < -0.02  # the audit's finding, reproduced under a known truth
 
 
 def test_no_skill_gives_a_zero_ceiling():
@@ -55,7 +59,8 @@ def test_no_skill_gives_a_zero_ceiling():
 
 
 def test_noise_variance_shrinks_with_more_balls():
-    a, _ = simulate(1, sd_ball=1.5); b, _ = simulate(1, sd_ball=3.0)
+    a, _ = simulate(1, sd_ball=1.5)
+    b, _ = simulate(1, sd_ball=3.0)
     assert S.noise_and_mean(b).v.mean() > S.noise_and_mean(a).v.mean()
 
 
@@ -65,7 +70,9 @@ def test_half_reliability_point():
 
 
 def test_a_player_in_one_match_has_no_noise_estimate():
-    M = pd.DataFrame({"pid": [1, 1, 2], "season": 2017, "match_id": ["a", "b", "c"], "s": [1.0, 2.0, 3.0], "n": [40, 40, 80]})
+    M = pd.DataFrame(
+        {"pid": [1, 1, 2], "season": 2017, "match_id": ["a", "b", "c"], "s": [1.0, 2.0, 3.0], "n": [40, 40, 80]}
+    )
     assert set(S.noise_and_mean(M).pid) == {1}
 
 
@@ -83,6 +90,8 @@ def test_persistent_within_season_form_makes_the_estimators_too_high():
             form[j] = f
     Mf = M.assign(s=M.s + M.n * form)
     g = Mf.groupby(["pid", "season"])
-    skill_only_truth = 0.08 / np.sqrt((g.s.sum() / g.n.sum()).var())                      # the planted skill spread over the observed spread
+    skill_only_truth = 0.08 / np.sqrt(
+        (g.s.sum() / g.n.sum()).var()
+    )  # the planted skill spread over the observed spread
     for name in ("cluster", "balanced"):
         assert S.all_estimates(Mf, reps=10)[name]["ceiling"] > skill_only_truth + 0.04

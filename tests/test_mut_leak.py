@@ -47,17 +47,32 @@ mutant -> test (a mutant marked EQUIV is behaviourally identical to the code; it
   ao02  AsOf keeps non-fit_ok matches                       test_asof_drops_matches_that_are_not_fit_ok
   tn03  tuning prediction bowler sign                       test_tuning_prediction_credits_the_bowler_with_the_right_sign
 """
+
 import numpy as np
 import pandas as pd
 import pytest
 from pandas.testing import assert_frame_equal
 
 import synthetic
-from t20skill import asof, calibration, context, dependence, dismissal, features, forecast, marcel, persistence, repeat_fair, repeatability, stats, tune
+from t20skill import (
+    asof,
+    calibration,
+    context,
+    dependence,
+    dismissal,
+    features,
+    forecast,
+    marcel,
+    persistence,
+    repeat_fair,
+    repeatability,
+    stats,
+    tune,
+)
 from t20skill.asof import AsOf
 from t20skill.config import JOINT, MIN_TARGET_DELIVERIES, NEWCOMER_DELIVERIES, OTHER_LEAGUE_WEIGHT, POOLED, SPLIT
 from t20skill.effects import fit_effects
-from test_leakage import SCRAMBLE, serve   # noqa: F401  (serve is a fixture)
+from test_leakage import SCRAMBLE, serve  # noqa: F401  (serve is a fixture)
 
 OUTCOMES = ["R", "W", "runs_bat"]
 
@@ -73,6 +88,7 @@ def _fit_memo():
         if key not in memo:
             memo[key] = real(a, cache)
         return memo[key]
+
     mp.setattr(context, "residuals", residuals)
     yield
     mp.undo()
@@ -80,33 +96,44 @@ def _fit_memo():
 
 # ============================================================== look-ahead leaks: run on the synthetic world, scramble the future
 
+
 def test_repeatability_season_ignores_the_following_season(serve):
     """rp14: season(spec, k, s) is season s seen through the model fitted as of k; nothing dated after k may enter that fit."""
-    serve(None); a = repeatability.season(SPLIT, 2013, 2013)
-    serve(asof.cutoff(2014, False)); b = repeatability.season(SPLIT, 2013, 2013)
+    serve(None)
+    a = repeatability.season(SPLIT, 2013, 2013)
+    serve(asof.cutoff(2014, False))
+    b = repeatability.season(SPLIT, 2013, 2013)
     assert len(a) > 5000
     assert_frame_equal(a, b)
-    serve(asof.cutoff(2013, False)); c = repeatability.season(SPLIT, 2013, 2013)          # power: the model does see its own season
+    serve(asof.cutoff(2013, False))
+    c = repeatability.season(SPLIT, 2013, 2013)  # power: the model does see its own season
     assert not np.allclose(a.xr.values, c.xr.reindex(a.index).values, equal_nan=True)
 
 
 def test_repeat_fair_pairs_ignore_the_following_season(serve, monkeypatch):
     """rf16: both samples of a pair come from the model fitted as of the later season."""
-    monkeypatch.setattr(repeat_fair, "MIN_BALLS", 30)       # the synthetic world is small
-    serve(None); a = repeat_fair.build_pairs(lag=1, cost=0.3, first=2013, last=2014)
-    serve(asof.cutoff(2015, True)); b = repeat_fair.build_pairs(lag=1, cost=0.3, first=2013, last=2014)
+    monkeypatch.setattr(repeat_fair, "MIN_BALLS", 30)  # the synthetic world is small
+    serve(None)
+    a = repeat_fair.build_pairs(lag=1, cost=0.3, first=2013, last=2014)
+    serve(asof.cutoff(2015, True))
+    b = repeat_fair.build_pairs(lag=1, cost=0.3, first=2013, last=2014)
     assert len(a) > 20
     assert_frame_equal(a, b)
-    serve(asof.cutoff(2014, True)); c = repeat_fair.build_pairs(lag=1, cost=0.3, first=2013, last=2014)
-    assert not np.allclose(a.runs_residual_B.values, c.runs_residual_B.reindex(range(len(a))).values, equal_nan=True) or len(a) != len(c)
+    serve(asof.cutoff(2014, True))
+    c = repeat_fair.build_pairs(lag=1, cost=0.3, first=2013, last=2014)
+    assert not np.allclose(
+        a.runs_residual_B.values, c.runs_residual_B.reindex(range(len(a))).values, equal_nan=True
+    ) or len(a) != len(c)
 
 
 @pytest.mark.parametrize("side", ["bat", "bowl"])
 def test_persistence_panel_ignores_the_following_season(serve, side):
     """ps18: the panel at cutoff k holds seasons <= k only, built from a model fitted as of k."""
-    serve(None); y1, n1, i1 = persistence.panel_at(2014, side)
-    serve(asof.cutoff(2015, True)); y2, n2, i2 = persistence.panel_at(2014, side)
-    assert n1.shape[1] == 2014 - 2008 + 1                    # one column per season 2008..2014, none for 2015
+    serve(None)
+    y1, n1, i1 = persistence.panel_at(2014, side)
+    serve(asof.cutoff(2015, True))
+    y2, n2, i2 = persistence.panel_at(2014, side)
+    assert n1.shape[1] == 2014 - 2008 + 1  # one column per season 2008..2014, none for 2015
     np.testing.assert_array_equal(n1, n2)
     np.testing.assert_allclose(y1, y2)
     assert list(i1) == list(i2)
@@ -114,12 +141,17 @@ def test_persistence_panel_ignores_the_following_season(serve, side):
 
 def test_marcel_history_ignores_the_target_season(serve):
     """mc03: the residuals behind target season s's history come from the model fitted as of s-1."""
-    serve(None); a = marcel.history_sums([2014])
-    serve(asof.cutoff(2014, True)); b = marcel.history_sums([2014])
+    serve(None)
+    a = marcel.history_sums([2014])
+    serve(asof.cutoff(2014, True))
+    b = marcel.history_sums([2014])
     assert len(a) > 100 and a.lag.min() == 1
     assert_frame_equal(a, b)
-    serve(asof.cutoff(2013, True)); c = marcel.history_sums([2014])                      # power
-    assert not np.allclose(a.sort_values(["side", "pid", "j"]).xr.values[:50], c.sort_values(["side", "pid", "j"]).xr.values[:50]) or len(a) != len(c)
+    serve(asof.cutoff(2013, True))
+    c = marcel.history_sums([2014])  # power
+    assert not np.allclose(
+        a.sort_values(["side", "pid", "j"]).xr.values[:50], c.sort_values(["side", "pid", "j"]).xr.values[:50]
+    ) or len(a) != len(c)
 
 
 def test_marcel_history_lags_are_positive():
@@ -131,14 +163,26 @@ def test_marcel_history_lags_are_positive():
 def _fake_marcel(seed=0, n=160, seasons=range(2013, 2021)):
     """Players of very different workloads, so that different ballast values rank players differently."""
     rng = np.random.default_rng(seed)
-    skill, balls = rng.normal(0, .08, n), rng.integers(20, 700, n).astype(float)
+    skill, balls = rng.normal(0, 0.08, n), rng.integers(20, 700, n).astype(float)
     hist, tg = [], []
     for s in seasons:
         for p in range(n):
-            tg.append(dict(side="bat", season=s, pid=p, y_runs=skill[p] + rng.normal(0, .1), y_wk=0.0, y_full=0.0))
+            tg.append(dict(side="bat", season=s, pid=p, y_runs=skill[p] + rng.normal(0, 0.1), y_wk=0.0, y_full=0.0))
             for lag in (1, 2, 3):
-                w = balls[p] * rng.uniform(.5, 1.5)
-                hist.append(dict(tgt=s, side="bat", pid=p, j=s - lag, lag=lag, w=w, xr=w * (skill[p] + rng.normal(0, .3)), wk=0.0, x=0.0))
+                w = balls[p] * rng.uniform(0.5, 1.5)
+                hist.append(
+                    dict(
+                        tgt=s,
+                        side="bat",
+                        pid=p,
+                        j=s - lag,
+                        lag=lag,
+                        w=w,
+                        xr=w * (skill[p] + rng.normal(0, 0.3)),
+                        wk=0.0,
+                        x=0.0,
+                    )
+                )
     return pd.DataFrame(tg), pd.DataFrame(hist)
 
 
@@ -152,23 +196,35 @@ def test_marcel_ballast_is_chosen_on_the_two_earlier_seasons_only():
     for s in range(2015, 2021):
         other = [n for n in marcel.N0_GRID if n != base[("bat", s)]]
         for n0 in other:
-            D2 = D.copy(); m = D2.season == s
+            D2 = D.copy()
+            m = D2.season == s
             f = marcel.attach(D2, H, w, {k: n0 for k in D2.groupby(["side", "season"]).groups}, "xr")
             D2.loc[m, "y_runs"] = f[m].values
             _, c2 = marcel.marcel(D2, H, w)
             assert c2[("bat", s)] == base[("bat", s)], (s, n0)
             moved += any(c2[("bat", t)] != base[("bat", t)] for t in range(s + 1, 2021))
-    assert moved > 0                                          # power: the scored season does feed LATER choices
+    assert moved > 0  # power: the scored season does feed LATER choices
 
 
 def test_calibration_matches_a_forecast_to_the_following_season():
     """cb04: a forecast fitted as of k predicts season k+1."""
     E = pd.DataFrame(dict(side="bat", season=[2019, 2019], pid=[1, 2], y_runs=[0.1, -0.1], n=[300, 300]))
-    row = lambda k, pid, mean: dict(k=k, side="bat", pid=pid, mean=mean, level_var=0.01, tau=0.07, q=3e-4, a=2.5, gamma=1.0, b=0.0)
-    F = pd.DataFrame([row(2018, 1, 0.05), row(2018, 2, -0.05), row(2019, 1, 9.0), row(2019, 2, -9.0), row(2017, 1, 7.0), row(2017, 2, -7.0)])
+    row = lambda k, pid, mean: dict(
+        k=k, side="bat", pid=pid, mean=mean, level_var=0.01, tau=0.07, q=3e-4, a=2.5, gamma=1.0, b=0.0
+    )
+    F = pd.DataFrame(
+        [
+            row(2018, 1, 0.05),
+            row(2018, 2, -0.05),
+            row(2019, 1, 9.0),
+            row(2019, 2, -9.0),
+            row(2017, 1, 7.0),
+            row(2017, 2, -7.0),
+        ]
+    )
     M = calibration.predictive(E, F)
     assert M["mean"].tolist() == [0.05, -0.05] and M.level_var.tolist() == [0.01, 0.01]
-    assert M.mu.tolist() == [0.05, -0.05]                    # centred within the season
+    assert M.mu.tolist() == [0.05, -0.05]  # centred within the season
     assert np.isclose(M.sd.iloc[0], np.sqrt(0.01 + persistence.noise_var(300.0, 2.5, 1.0, 0.0)))
 
 
@@ -176,8 +232,10 @@ def test_dependence_pre_season_covariates_ignore_the_analysed_season(serve):
     """dp09 (and dp10): the batter effect and the boundary/dismissal rates come from seasons before the analysed one. The analysed
     season's own outcomes are scrambled (who played and the state stay put, so rows line up): the covariates must not move."""
     cols = ["beff", "bowl_eff", "bbnd", "bwk", "grp", "bf"]
-    serve(None); a = dependence.build(seasons=[2014])
-    serve(asof.cutoff(2014, True), OUTCOMES); b = dependence.build(seasons=[2014])
+    serve(None)
+    a = dependence.build(seasons=[2014])
+    serve(asof.cutoff(2014, True), OUTCOMES)
+    b = dependence.build(seasons=[2014])
     assert len(a) > 3000 and len(a) == len(b)
     assert_frame_equal(a[cols], b[cols])
     assert a.beff.abs().max() > 0 and a.bbnd.nunique() > 20  # not a vacuous comparison
@@ -191,25 +249,34 @@ def test_dismissal_predictors_ignore_the_target_season():
     for s in range(2014, 2019):
         for b in range(40):
             for i in range(120):
-                rows.append(dict(bowler_pid=b, season=s, legal=1, W=int(rng.random() < .05 + .02 * (b % 4)),
-                                 out_kind=rng.choice(["bowled", "lbw", "caught", "run out"], p=[.2, .1, .6, .1])))
+                rows.append(
+                    dict(
+                        bowler_pid=b,
+                        season=s,
+                        legal=1,
+                        W=int(rng.random() < 0.05 + 0.02 * (b % 4)),
+                        out_kind=rng.choice(["bowled", "lbw", "caught", "run out"], p=[0.2, 0.1, 0.6, 0.1]),
+                    )
+                )
     d = pd.DataFrame(rows)
     d["W"] = d.W.where(d.out_kind != "run out", 0)
     a = dismissal.forecast_panel(d, seasons=[2018])
     d2 = d.copy()
     m = d2.season == 2018
-    d2.loc[m, "W"] = 1 - d2.loc[m, "W"]                      # invert every wicket of the target season
+    d2.loc[m, "W"] = 1 - d2.loc[m, "W"]  # invert every wicket of the target season
     d2.loc[m, "out_kind"] = np.where(d2.loc[m, "out_kind"] == "caught", "bowled", "caught")
     b = dismissal.forecast_panel(d2, seasons=[2018])
     assert len(a) == 40
     assert_frame_equal(a[["pid", "season", "a", "b"]], b[["pid", "season", "a", "b"]])
     assert not np.allclose(a.y, b.y)
-    d3 = d.copy(); m = d3.season == 2017
-    d3.loc[m, "W"] = 1 - d3.loc[m, "W"]                      # power: the season before does move the predictor
+    d3 = d.copy()
+    m = d3.season == 2017
+    d3.loc[m, "W"] = 1 - d3.loc[m, "W"]  # power: the season before does move the predictor
     assert not np.allclose(a.b, dismissal.forecast_panel(d3, seasons=[2018]).b)
 
 
 # ============================================================== features: hand-built frames with hand-worked answers
+
 
 def _hist(rows):
     """rows: dicts with defaults for the columns features.history reads."""
@@ -218,22 +285,33 @@ def _hist(rows):
 
 
 def _bat(pid, runs, bnd, w, faced=1, **kw):
-    return [dict(batter_pid=pid, runs_bat=r, R=r, is_boundary=b, W=k, faced=faced, **kw) for r, b, k in zip(runs, bnd, w)]
+    return [
+        dict(batter_pid=pid, runs_bat=r, R=r, is_boundary=b, W=k, faced=faced, **kw) for r, b, k in zip(runs, bnd, w)
+    ]
 
 
 def test_history_hand_values_batting():
     """Unshrunk, uncentred: P1 faces 0,0,1,4 (the 4 is a boundary, one dismissal) and is also bowled a wide; P2 hits two sixes."""
-    h = _hist(_bat("P1", [0, 0, 1, 4], [0, 0, 0, 1], [1, 0, 0, 0]) + _bat("P1", [0], [0], [0], faced=0) + _bat("P2", [6, 6], [1, 1], [0, 0]))
+    h = _hist(
+        _bat("P1", [0, 0, 1, 4], [0, 0, 0, 1], [1, 0, 0, 0])
+        + _bat("P1", [0], [0], [0], faced=0)
+        + _bat("P2", [6, 6], [1, 1], [0, 0])
+    )
     out, n = features.history(h, "bat", shrunk=False, centre=False)
-    assert n.to_dict() == {"P1": 4, "P2": 2}                  # the wide is not a ball faced
+    assert n.to_dict() == {"P1": 4, "P2": 2}  # the wide is not a ball faced
     assert out.loc["P1"].to_dict() == pytest.approx(dict(runs=1.25, bnd=0.25, dot=-0.5, wk=-0.25))
     assert out.loc["P2"].to_dict() == pytest.approx(dict(runs=6.0, bnd=1.0, dot=0.0, wk=0.0))
 
 
 def test_history_hand_values_bowling():
     """A bowler is credited with fewer runs, boundaries conceded; more dots and wickets. B1: runs charged 0,0,0,4 and a wide (1)."""
+
     def bowl(pid, R, bnd, w):
-        return [dict(bowler_pid=pid, R=r, runs_bat=min(r, 4), is_boundary=b, W=k, faced=int(i < 4)) for i, (r, b, k) in enumerate(zip(R, bnd, w))]
+        return [
+            dict(bowler_pid=pid, R=r, runs_bat=min(r, 4), is_boundary=b, W=k, faced=int(i < 4))
+            for i, (r, b, k) in enumerate(zip(R, bnd, w))
+        ]
+
     h = _hist(bowl("B1", [0, 0, 0, 4, 1], [0, 0, 0, 1, 0], [1, 0, 0, 0, 0]) + bowl("B2", [2, 2], [0, 0], [0, 0]))
     out, n = features.history(h, "bowl", shrunk=False, centre=False)
     assert n.to_dict() == {"B1": 5, "B2": 2}
@@ -243,15 +321,25 @@ def test_history_hand_values_bowling():
 
 def test_history_centres_within_league_and_season():
     """Two leagues score at different levels in the same season: era and league level earn no credit."""
-    rows = _bat("P1", [4, 4], [0, 0], [0, 0], league="ipl") + _bat("P2", [0, 0], [0, 0], [0, 0], league="ipl") \
-        + _bat("P3", [10, 10], [0, 0], [0, 0], league="bbl") + _bat("P4", [6, 6], [0, 0], [0, 0], league="bbl")
+    rows = (
+        _bat("P1", [4, 4], [0, 0], [0, 0], league="ipl")
+        + _bat("P2", [0, 0], [0, 0], [0, 0], league="ipl")
+        + _bat("P3", [10, 10], [0, 0], [0, 0], league="bbl")
+        + _bat("P4", [6, 6], [0, 0], [0, 0], league="bbl")
+    )
     out, _ = features.history(_hist(rows), "bat", shrunk=False, centre=True)
     assert out.runs.to_dict() == pytest.approx(dict(P1=2.0, P2=-2.0, P3=2.0, P4=-2.0))
     raw, _ = features.history(_hist(rows), "bat", shrunk=False, centre=False)
     assert raw.runs.to_dict() == pytest.approx(dict(P1=4.0, P2=0.0, P3=10.0, P4=6.0))
-    later = _hist(rows + _bat("P1", [20, 20], [0, 0], [0, 0], league="ipl", season=2021) + _bat("P2", [20, 20], [0, 0], [0, 0], league="ipl", season=2021))
+    later = _hist(
+        rows
+        + _bat("P1", [20, 20], [0, 0], [0, 0], league="ipl", season=2021)
+        + _bat("P2", [20, 20], [0, 0], [0, 0], league="ipl", season=2021)
+    )
     out2, _ = features.history(later, "bat", shrunk=False, centre=True)
-    assert out2.runs["P1"] == pytest.approx((2 + 2 + 0 + 0) / 4)     # season 2021 is centred on its own mean (20): contributes 0
+    assert out2.runs["P1"] == pytest.approx(
+        (2 + 2 + 0 + 0) / 4
+    )  # season 2021 is centred on its own mean (20): contributes 0
 
 
 def test_history_shrinkage_flag():
@@ -259,28 +347,53 @@ def test_history_shrinkage_flag():
     rng = np.random.default_rng(0)
     rows = []
     for i, nb in enumerate([3, 5, 8, 20, 40, 80, 150, 300]):
-        rows += _bat(f"P{i}", rng.integers(0, 7, nb), rng.integers(0, 2, nb), rng.integers(0, 2, nb) * (rng.random(nb) < .1))
+        rows += _bat(
+            f"P{i}", rng.integers(0, 7, nb), rng.integers(0, 2, nb), rng.integers(0, 2, nb) * (rng.random(nb) < 0.1)
+        )
     h = _hist(rows)
     raw, n = features.history(h, "bat", shrunk=False, centre=False)
     shr, _ = features.history(h, "bat", shrunk=True, centre=False)
     assert raw.runs.to_dict() == pytest.approx(h.groupby("batter_pid").runs_bat.mean().to_dict())
     mu = np.average(raw.runs, weights=n)
     assert (np.abs(shr.runs - mu) < np.abs(raw.runs - mu)).all()
-    small, big = "P0", "P7"                                   # a small sample is pulled proportionally harder
+    small, big = "P0", "P7"  # a small sample is pulled proportionally harder
     assert abs(shr.runs[small] - mu) / abs(raw.runs[small] - mu) < abs(shr.runs[big] - mu) / abs(raw.runs[big] - mu)
 
 
 def test_demeaned_centres_each_league_season_phase_and_weights_deliveries():
-    d = pd.DataFrame(dict(league=["ipl"] * 4 + ["bbl"] * 4, season=2019, phase=[0, 0, 1, 1] * 2, xr=[1.0, 3.0, 10.0, 12.0, 5.0, 5.0, 0.0, 2.0]))
+    d = pd.DataFrame(
+        dict(
+            league=["ipl"] * 4 + ["bbl"] * 4,
+            season=2019,
+            phase=[0, 0, 1, 1] * 2,
+            xr=[1.0, 3.0, 10.0, 12.0, 5.0, 5.0, 0.0, 2.0],
+        )
+    )
     out = features.demeaned(d)
     assert out.xr.tolist() == pytest.approx([-1, 1, -1, 1, 0, 0, -1, 1])
     assert out.w.tolist() == [1.0] * 4 + [0.5] * 4
-    assert d.xr.tolist() == [1.0, 3.0, 10.0, 12.0, 5.0, 5.0, 0.0, 2.0]   # the input is not touched
+    assert d.xr.tolist() == [1.0, 3.0, 10.0, 12.0, 5.0, 5.0, 0.0, 2.0]  # the input is not touched
 
 
 def _gframe(rows):
-    base = dict(league="ipl", season=2020, phase=0, xr=0.0, w=1.0, faced=1, runs_bat=0, R=0, W=0, is_boundary=0, bat_pos=5, innings=1,
-                match_id=0, date=pd.Timestamp("2020-04-01"), batter_pid="x", bowler_pid="x")
+    base = dict(
+        league="ipl",
+        season=2020,
+        phase=0,
+        xr=0.0,
+        w=1.0,
+        faced=1,
+        runs_bat=0,
+        R=0,
+        W=0,
+        is_boundary=0,
+        bat_pos=5,
+        innings=1,
+        match_id=0,
+        date=pd.Timestamp("2020-04-01"),
+        batter_pid="x",
+        bowler_pid="x",
+    )
     return pd.DataFrame([{**base, **r} for r in rows])
 
 
@@ -288,8 +401,19 @@ CYC = [0, 1, 2, 0, 1, 2, 0, 1, 2, 0]
 
 
 def _player_rows(pid, season, phases, xr, n_match=1, **kw):
-    return [dict(batter_pid=pid, bowler_pid=pid, season=season, phase=p, xr=x, match_id=f"{pid}{season}{i % n_match}",
-                 date=pd.Timestamp(f"{season}-04-01") + pd.Timedelta(days=i % n_match), **kw) for i, (p, x) in enumerate(zip(phases, xr))]
+    return [
+        dict(
+            batter_pid=pid,
+            bowler_pid=pid,
+            season=season,
+            phase=p,
+            xr=x,
+            match_id=f"{pid}{season}{i % n_match}",
+            date=pd.Timestamp(f"{season}-04-01") + pd.Timedelta(days=i % n_match),
+            **kw,
+        )
+        for i, (p, x) in enumerate(zip(phases, xr))
+    ]
 
 
 @pytest.mark.parametrize("side", ["bat", "bowl"])
@@ -298,7 +422,9 @@ def test_granular_recent_window_is_three_seasons(side):
     rng = np.random.default_rng(1)
     rows = []
     for s in (2017, 2018, 2019, 2020):
-        rows += _player_rows("A", s, [0] * 4 + [1] * 2 + [2] * 4, rng.normal(size=10)) + _player_rows("Z", s, [0] * 10, rng.normal(size=10))
+        rows += _player_rows("A", s, [0] * 4 + [1] * 2 + [2] * 4, rng.normal(size=10)) + _player_rows(
+            "Z", s, [0] * 10, rng.normal(size=10)
+        )
     G = features.granular(_gframe(rows), 2020, side)
     assert G.log_recent_weighted["A"] == pytest.approx(np.log1p(30))
     assert G.log_recent_weighted["Z"] == pytest.approx(np.log1p(30))
@@ -310,11 +436,16 @@ def test_granular_phase_shares_sum_to_one(side):
     rng = np.random.default_rng(2)
     rows = []
     for s in (2018, 2019, 2020):
-        rows += _player_rows("A", s, [0] * 4 + [1] * 2 + [2] * 4, rng.normal(size=10)) + _player_rows("Z", s, [1] * 10, rng.normal(size=10))
+        rows += _player_rows("A", s, [0] * 4 + [1] * 2 + [2] * 4, rng.normal(size=10)) + _player_rows(
+            "Z", s, [1] * 10, rng.normal(size=10)
+        )
     G = features.granular(_gframe(rows), 2020, side)
-    assert G.loc["A", ["ph0_share", "ph1_share", "ph2_share"]].tolist() == pytest.approx([.4, .2, .4])
+    assert G.loc["A", ["ph0_share", "ph1_share", "ph2_share"]].tolist() == pytest.approx([0.4, 0.2, 0.4])
     assert G.loc["Z", ["ph0_share", "ph1_share", "ph2_share"]].fillna(0).tolist() == pytest.approx([0, 1, 0])
-    half = _gframe(rows).assign(league=lambda f: np.where(f.batter_pid == "A", "bbl", "ipl"), w=lambda f: np.where(f.batter_pid == "A", .5, 1.0))
+    half = _gframe(rows).assign(
+        league=lambda f: np.where(f.batter_pid == "A", "bbl", "ipl"),
+        w=lambda f: np.where(f.batter_pid == "A", 0.5, 1.0),
+    )
     H = features.granular(half, 2020, side)
     assert H.loc["A", ["ph0_share", "ph1_share", "ph2_share"]].sum() == pytest.approx(1.0)
     assert H.log_recent_weighted["A"] == pytest.approx(np.log1p(15))
@@ -338,17 +469,23 @@ def test_granular_form_10_is_the_latest_ten_matches(side, sign):
     for pid, early, late in (("A", -1.0, 1.0), ("B", 1.0, -1.0)):
         rows += _player_rows(pid, 2020, CYC * 2, [early] * 5 + [late] * 10, n_match=15)
     G = features.granular(_gframe(rows), 2020, side)
-    assert sign * G.form_10_matches["A"] > .5 and sign * G.form_10_matches["B"] < -.5
+    assert sign * G.form_10_matches["A"] > 0.5 and sign * G.form_10_matches["B"] < -0.5
 
 
 def test_granular_batting_position_features():
     rows = []
     for i, pos in enumerate([1, 2, 3, 4]):
-        rows += [dict(batter_pid="A", bowler_pid="y", match_id=f"m{i}", bat_pos=pos, phase=ph, xr=0.1 * i) for ph in (0, 1, 2)]
-    rows += [dict(batter_pid="A", bowler_pid="y", match_id="old", bat_pos=10, season=2016, phase=ph, xr=0.0) for ph in (0, 1, 2)]   # outside the window
+        rows += [
+            dict(batter_pid="A", bowler_pid="y", match_id=f"m{i}", bat_pos=pos, phase=ph, xr=0.1 * i)
+            for ph in (0, 1, 2)
+        ]
+    rows += [
+        dict(batter_pid="A", bowler_pid="y", match_id="old", bat_pos=10, season=2016, phase=ph, xr=0.0)
+        for ph in (0, 1, 2)
+    ]  # outside the window
     rows += [dict(batter_pid="B", bowler_pid="y", match_id="b", bat_pos=8, phase=ph, xr=-0.1) for ph in (0, 1, 2)]
     G = features.granular(_gframe(rows), 2020, "bat")
-    assert G.pos_mean["A"] == pytest.approx(2.5) and G.pos_top["A"] == pytest.approx(0.75)    # 1, 2, 3 are the top three
+    assert G.pos_mean["A"] == pytest.approx(2.5) and G.pos_top["A"] == pytest.approx(0.75)  # 1, 2, 3 are the top three
     assert G.pos_mean["B"] == 8 and G.pos_top["B"] == 0.0
 
 
@@ -363,11 +500,24 @@ def _planted(side, n=60, seed=3, seasons=(2018, 2019, 2020)):
         for s in seasons:
             for j in range(40):
                 r = rng.random()
-                bnd = int(rng.random() < .15 + .08 * qq)
-                runs = 0 if rng.random() < .4 - .15 * qq else int(rng.integers(1, 7))
-                rows.append(dict(batter_pid=f"P{i}", bowler_pid=f"P{i}", season=s, phase=j % 3, xr=.5 * qq + rng.normal(0, 1), is_boundary=bnd,
-                                 runs_bat=runs, R=runs, W=int(rng.random() < .06 - .03 * qq), match_id=f"{i}-{s}-{j // 4}",
-                                 date=pd.Timestamp(f"{s}-04-01") + pd.Timedelta(days=j // 4), bat_pos=int(rng.integers(1, 11))))
+                bnd = int(rng.random() < 0.15 + 0.08 * qq)
+                runs = 0 if rng.random() < 0.4 - 0.15 * qq else int(rng.integers(1, 7))
+                rows.append(
+                    dict(
+                        batter_pid=f"P{i}",
+                        bowler_pid=f"P{i}",
+                        season=s,
+                        phase=j % 3,
+                        xr=0.5 * qq + rng.normal(0, 1),
+                        is_boundary=bnd,
+                        runs_bat=runs,
+                        R=runs,
+                        W=int(rng.random() < 0.06 - 0.03 * qq),
+                        match_id=f"{i}-{s}-{j // 4}",
+                        date=pd.Timestamp(f"{s}-04-01") + pd.Timedelta(days=j // 4),
+                        bat_pos=int(rng.integers(1, 11)),
+                    )
+                )
     return _gframe(rows), np.array([1 if i % 2 == 0 else -1 for i in range(n)])
 
 
@@ -376,30 +526,54 @@ def test_granular_good_players_score_positive_for_both_sides(side):
     """Planted truth: every granular rate is signed so that + is good for the player, batter or bowler."""
     d, q = _planted(side)
     G = features.granular(d, 2020, side).reindex([f"P{i}" for i in range(len(q))])
-    for c in ["ph0_xr", "ph1_xr", "ph2_xr", "form_season", "form_ipl_season", "career", "form_10_matches", "bnd", "dot", "wk"]:
+    for c in [
+        "ph0_xr",
+        "ph1_xr",
+        "ph2_xr",
+        "form_season",
+        "form_ipl_season",
+        "career",
+        "form_10_matches",
+        "bnd",
+        "dot",
+        "wk",
+    ]:
         assert G[c][q > 0].mean() > G[c][q < 0].mean(), c
-        assert np.corrcoef(G[c], q)[0, 1] > .3, c
+        assert np.corrcoef(G[c], q)[0, 1] > 0.3, c
 
 
 def test_granular_noise_variance_is_delivery_weighted():
     """A (IPL, weight 1) outperforms; B (other league, weight .5) underperforms with larger residuals."""
-    rows = _player_rows("A", 2020, CYC, [1.0] * 10) + _player_rows("B", 2020, CYC, [-3.0] * 10, league="bbl", w=.5)
+    rows = _player_rows("A", 2020, CYC, [1.0] * 10) + _player_rows("B", 2020, CYC, [-3.0] * 10, league="bbl", w=0.5)
     d = _gframe(rows)
-    s2 = (10 * 1.0 + 10 * 9.0 * .5) / (10 + 10 * .5)                       # delivery-weighted mean square
+    s2 = (10 * 1.0 + 10 * 9.0 * 0.5) / (10 + 10 * 0.5)  # delivery-weighted mean square
     G = features.granular(d, 2020, "bat")
     total, n = pd.Series({"A": 10.0, "B": -15.0}), pd.Series({"A": 10.0, "B": 5.0})
     assert G.career.tolist() == pytest.approx(stats.shrink(total, n, s2).tolist())
 
 
 def test_targets_by_hand():
-    t = pd.DataFrame(dict(batter_pid=["A", "A", "A"], bowler_pid=["B", "B", "B"], faced=[1, 1, 0], xr=[1.0, 3.0, 100.0], x=[2.0, 5.0, 100.0]))
+    t = pd.DataFrame(
+        dict(
+            batter_pid=["A", "A", "A"],
+            bowler_pid=["B", "B", "B"],
+            faced=[1, 1, 0],
+            xr=[1.0, 3.0, 100.0],
+            x=[2.0, 5.0, 100.0],
+        )
+    )
     bat = features.targets(t, "bat")
-    assert bat.loc["A"].to_dict() == pytest.approx(dict(n=2, y_runs=2.0, y_full=3.5, y_wk=1.5))     # the wide is not a ball faced
+    assert bat.loc["A"].to_dict() == pytest.approx(
+        dict(n=2, y_runs=2.0, y_full=3.5, y_wk=1.5)
+    )  # the wide is not a ball faced
     bowl = features.targets(t.iloc[:2], "bowl")
-    assert bowl.loc["B"].to_dict() == pytest.approx(dict(n=2, y_runs=-2.0, y_full=-3.5, y_wk=-1.5))  # fewer dismissals than expected = positive wk part
+    assert bowl.loc["B"].to_dict() == pytest.approx(
+        dict(n=2, y_runs=-2.0, y_full=-3.5, y_wk=-1.5)
+    )  # fewer dismissals than expected = positive wk part
 
 
 # ============================================================== forecast: prepare, models, search
+
 
 def test_prepare_centres_targets_not_predictors():
     """Targets are centred within side x season; the as-of predictors keep their values (fc01: no centring; fc02: predictors centred)."""
@@ -411,7 +585,7 @@ def test_prepare_centres_targets_not_predictors():
     assert np.allclose(out.groupby(["side", "season"])[forecast.TARGETS].mean(), 0, atol=1e-12)
     for c in forecast.RATE + ["effect_pooled"]:
         pd.testing.assert_series_equal(out[c], D[c])
-    assert out.runs_all.mean() > 0.3                          # predictors keep their level
+    assert out.runs_all.mean() > 0.3  # predictors keep their level
 
 
 def test_ols_has_an_intercept():
@@ -430,14 +604,14 @@ def test_search_picks_a_well_penalised_ridge_on_a_strong_signal():
     rows = []
     for s in range(2012, 2020):
         f0 = rng.normal(size=200)
-        f1 = f0 + rng.normal(0, .2, 200)
-        rows.append(pd.DataFrame(dict(side="bat", season=s, f0=f0, f1=f1, y_runs=f0 - f1 + rng.normal(0, .02, 200))))
+        f1 = f0 + rng.normal(0, 0.2, 200)
+        rows.append(pd.DataFrame(dict(side="bat", season=s, f0=f0, f1=f1, y_runs=f0 - f1 + rng.normal(0, 0.02, 200))))
     D = pd.concat(rows, ignore_index=True)
     out, chosen = forecast.chained(D, "ridge", ["f0", "f1"])
     alphas = [eval(v)["alpha"] for v in chosen.setting]
     assert len(alphas) == 3 and max(alphas) <= 3
     ev = D.season >= 2017
-    assert np.corrcoef(out[ev], D.y_runs[ev])[0, 1] > .95
+    assert np.corrcoef(out[ev], D.y_runs[ev])[0, 1] > 0.95
 
 
 # ============================================================== forecast.build on the synthetic world (one build, shared)
@@ -449,6 +623,7 @@ S_BUILD, K_BUILD = 2012, 2011
 def built(root):
     """forecast.build([2016]) once, with the history and granular frames it computed recorded for the checks below."""
     import os
+
     mp, cwd, rec = pytest.MonkeyPatch(), os.getcwd(), dict(hist=[], gran=[])
     os.chdir(root)
     mp.setattr(context, "USE_CACHE", False)
@@ -464,12 +639,15 @@ def built(root):
         out = real_g(d, k, side)
         rec["gran"].append((side, out))
         return out
+
     mp.setattr(features, "history", history)
     mp.setattr(features, "granular", granular)
     try:
         D, H, drift = forecast.build([S_BUILD])
     finally:
-        mp.undo(); os.chdir(cwd); asof.table.cache_clear()
+        mp.undo()
+        os.chdir(cwd)
+        asof.table.cache_clear()
     rec["asof"] = None
     yield dict(D=D, H=H, drift=drift, rec=rec, root=root)
 
@@ -485,7 +663,7 @@ def test_dataset_target_is_the_target_season_only(built):
     count = {"bat": ipl[ipl.faced == 1].batter_pid.value_counts(), "bowl": ipl.bowler_pid.value_counts()}
     for side in ("bat", "bowl"):
         g = D[D.side == side].set_index("pid")
-        assert (count[side] < 60).any()                      # there are players the floor must drop
+        assert (count[side] < 60).any()  # there are players the floor must drop
         assert set(g.index) == set(count[side][count[side] >= 60].index)
         assert (g.n == count[side].reindex(g.index)).all()
     assert D.n.min() >= 60 and (D.season == S_BUILD).all()
@@ -504,7 +682,7 @@ def test_dataset_history_window_is_the_last_three_seasons(built):
     older = AsOf(POOLED, K_BUILD).df
     older = older[older.season == K_BUILD - 3].batter_pid.value_counts()
     thin = D[(D.side == "bat") & D.pid.isin(older.index) & ~D.pid.isin(count["bat"].index)]
-    assert (thin.log_recent == 0).all()                      # a player seen only before the window has no recent history
+    assert (thin.log_recent == 0).all()  # a player seen only before the window has no recent history
 
 
 def test_dataset_groups_follow_prior_ipl_deliveries(built):
@@ -529,9 +707,9 @@ def test_dataset_newcomers_get_neutral_values(built):
     assert (new.effect_pooled == 0).all() and (new.effect_split == 0).all() and (new.ss_mean == 0).all()
     for side, g in new.groupby("side"):
         p = drift[(drift.side == side) & (drift.season == S_BUILD)].iloc[0]
-        np.testing.assert_allclose(g.ss_sd.values, np.sqrt(p.tau ** 2 + p.q))
+        np.testing.assert_allclose(g.ss_sd.values, np.sqrt(p.tau**2 + p.q))
     other_only = D[(D.log_prior_ipl == 0) & (D.log_prior_other > 0)]
-    assert (other_only.effect_split == 0).all()               # no IPL history: no IPL-only rating
+    assert (other_only.effect_split == 0).all()  # no IPL history: no IPL-only rating
 
 
 def test_dataset_unseen_players_get_the_asof_mean_history(built):
@@ -552,12 +730,13 @@ def test_forecast_fills_missing_granular_with_the_asof_population_mean(built):
     for side, G in rec["gran"]:
         g = D[D.side == side]
         expected = G.reindex(g.pid.values).fillna(G.mean())
-        assert G.reindex(g.pid.values).isna().any().any()    # there is something to fill
+        assert G.reindex(g.pid.values).isna().any().any()  # there is something to fill
         for c in G.columns:
             np.testing.assert_allclose(g[c].values, expected[c].values, err_msg=c)
 
 
 # ============================================================== asof and tune
+
 
 @pytest.mark.parametrize("spec", [SPLIT, POOLED], ids=["split", "pooled"])
 def test_asof_drops_matches_that_are_not_fit_ok(spec):
@@ -581,4 +760,4 @@ def test_tuning_prediction_credits_the_bowler_with_the_right_sign():
     pred = tune.predictions(d, "z", 800, 400, 3.0)
     for s in tune.FOLDS:
         test = d[d.season == s]
-        assert np.corrcoef(pred[s], test.z.values)[0, 1] > .3, s
+        assert np.corrcoef(pred[s], test.z.values)[0, 1] > 0.3, s

@@ -1,4 +1,5 @@
 """Plan I03: recover planted drift, size under the fitted noise, and the permutation control."""
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -15,9 +16,10 @@ def panel(seed=0, players=600, T=10, q=3e-4, a=2.5, gamma=0.85, b=0.004, tau=0.0
 
 def test_the_filter_matches_the_old_one_when_the_noise_is_one_over_n():
     from t20skill import state_space
+
     y, n = panel(1, 80, 6)
-    m1, P1, ll1 = P.kalman(y, n, .07 ** 2, 3e-4, 2.5, 1.0, 0.0)
-    m2, P2, ll2 = state_space.kalman(y, n, 2.5, .07 ** 2, 3e-4)
+    m1, P1, ll1 = P.kalman(y, n, 0.07**2, 3e-4, 2.5, 1.0, 0.0)
+    m2, P2, ll2 = state_space.kalman(y, n, 2.5, 0.07**2, 3e-4)
     assert np.allclose(m1, m2) and ll1 == pytest.approx(ll2, rel=1e-9)
 
 
@@ -44,7 +46,7 @@ def test_size_is_controlled_under_heteroskedastic_noise_with_the_fitted_model():
     for s in range(20):
         y, n = panel(10 + s, 300, q=0.0)
         rej += P.lr_test(y, n, boot=0)["lr"] > 2.71
-    assert rej <= 4                                         # nominal 5%; allow Monte Carlo noise in 20 draws
+    assert rej <= 4  # nominal 5%; allow Monte Carlo noise in 20 draws
 
 
 def test_a_constant_noise_multiplier_that_is_wrong_gives_false_drift_but_the_fitted_noise_does_not():
@@ -60,7 +62,8 @@ def test_permuting_season_order_within_player_removes_drift():
     rng = np.random.default_rng(0)
     yp, npm = y.copy(), n.copy()
     for i in range(len(y)):
-        cols = np.flatnonzero(n[i] > 0); sh = rng.permutation(cols)
+        cols = np.flatnonzero(n[i] > 0)
+        sh = rng.permutation(cols)
         yp[i, cols], npm[i, cols] = y[i, sh], n[i, sh]
     # permuting the order destroys the time structure: q drops sharply
     assert P.fit(yp, npm, False)[0][1] < P.fit(y, n, False)[0][1] - 0.5

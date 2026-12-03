@@ -4,7 +4,7 @@ A player-season mean = skill + match-level noise + ball-level noise. Five ways t
 sqrt(reliability) are compared; they differ in how they treat the structure of matches:
 
   odd_even   the published one: odd versus even matches of the season, Spearman-Brown. Halves are unequal for most players
-             (audit C4) and the split is one arbitrary draw.
+             and the split is one arbitrary draw.
   random     mean over random splits of the season's matches into two halves.
   balanced   each player's own matches split into two halves of nearly equal balls (random order, greedy), mean over splits.
   cluster    variance components: noise variance of a player-season mean from the spread of its match totals, leverage-corrected
@@ -12,7 +12,8 @@ sqrt(reliability) are compared; they differ in how they treat the structure of m
   jackknife  the same noise variance from deleting one match at a time.
 
 The simulation in tests/test_stabilisation.py plants a known skill spread, match effect and ball noise. Persistent within-season
-form would make every estimator too high; nothing here can detect that (plan I37, audit C4)."""
+form would make every estimator too high; nothing here can detect that (plan I37)."""
+
 import numpy as np
 import pandas as pd
 
@@ -30,8 +31,12 @@ def match_table(frame, side, col="xr", minimum=MIN_TARGET_DELIVERIES):
     key = features.KEY[side]
     f = frame[frame.faced == 1] if side == "bat" else frame
     z = f[col] * features.SIGN[side]
-    M = (pd.DataFrame({"pid": f[key].values, "season": f.season.values, "match_id": f.match_id.values, "z": z.values})
-         .groupby(["pid", "season", "match_id"]).z.agg(s="sum", n="size").reset_index())
+    M = (
+        pd.DataFrame({"pid": f[key].values, "season": f.season.values, "match_id": f.match_id.values, "z": z.values})
+        .groupby(["pid", "season", "match_id"])
+        .z.agg(s="sum", n="size")
+        .reset_index()
+    )
     tot = M.groupby(["pid", "season"]).n.transform("sum")
     return M[tot >= minimum].reset_index(drop=True)
 
@@ -51,7 +56,16 @@ def _from_halves(H):
 
 
 def _half_means(M, in_a):
-    g = M.assign(sa=np.where(in_a, M.s, 0.0), na=np.where(in_a, M.n, 0), sb=np.where(in_a, 0.0, M.s), nb=np.where(in_a, 0, M.n)).groupby(["pid", "season"])[["sa", "na", "sb", "nb"]].sum()
+    g = (
+        M.assign(
+            sa=np.where(in_a, M.s, 0.0),
+            na=np.where(in_a, M.n, 0),
+            sb=np.where(in_a, 0.0, M.s),
+            nb=np.where(in_a, 0, M.n),
+        )
+        .groupby(["pid", "season"])[["sa", "na", "sb", "nb"]]
+        .sum()
+    )
     return pd.DataFrame({"a": g.sa / g.na.where(g.na > 0), "b": g.sb / g.nb.where(g.nb > 0)}).reset_index()
 
 
@@ -92,17 +106,21 @@ def noise_and_mean(M, how="cluster"):
     N, S, J = g.n.transform("sum"), g.s.transform("sum"), g.n.transform("size")
     ybar = S / N
     if how in ("cluster", "cluster_hc0"):
-        lev = (1 - M.n / N).clip(lower=1e-9) if how == "cluster" else 1.0          # leverage (HC2) correction; hc0 is the uncorrected sensitivity row
+        lev = (
+            (1 - M.n / N).clip(lower=1e-9) if how == "cluster" else 1.0
+        )  # leverage (HC2) correction; hc0 is the uncorrected sensitivity row
         resid2 = (M.s - M.n * ybar) ** 2 / lev
         v = resid2.groupby([M.pid, M.season]).sum() / (N.groupby([M.pid, M.season]).first() ** 2)
         v = v.where(J.groupby([M.pid, M.season]).first() > 1)
     else:
-        loo = (S - M.s) / (N - M.n).clip(lower=1)                                    # mean without match j
+        loo = (S - M.s) / (N - M.n).clip(lower=1)  # mean without match j
         dev = (loo - loo.groupby([M.pid, M.season]).transform("mean")) ** 2
         Jf = J.groupby([M.pid, M.season]).first()
         v = dev.groupby([M.pid, M.season]).sum() * (Jf - 1) / Jf
         v = v.where(Jf > 1)
-    out = pd.DataFrame({"ybar": ybar.groupby([M.pid, M.season]).first(), "v": v, "n": N.groupby([M.pid, M.season]).first()}).reset_index()
+    out = pd.DataFrame(
+        {"ybar": ybar.groupby([M.pid, M.season]).first(), "v": v, "n": N.groupby([M.pid, M.season]).first()}
+    ).reset_index()
     return out.dropna(subset=["v"])
 
 
@@ -119,9 +137,15 @@ def all_estimates(M, reps=100, seed=SEED):
     out = {"odd_even": dict(reliability=rel, ceiling=c, split_half=r)}
     for name, fn in (("random", random_split), ("balanced", balanced_split)):
         rs = np.array([fn(M, rng)[0] for _ in range(reps)])
-        rr = rs.mean(); rl = 2 * rr / (1 + rr)
-        out[name] = dict(reliability=rl, ceiling=float(np.sqrt(max(rl, 0))), split_half=rr, ceiling_lo=float(np.sqrt(max(2 * np.quantile(rs, .025) / (1 + np.quantile(rs, .025)), 0))),
-                         ceiling_hi=float(np.sqrt(max(2 * np.quantile(rs, .975) / (1 + np.quantile(rs, .975)), 0))))
+        rr = rs.mean()
+        rl = 2 * rr / (1 + rr)
+        out[name] = dict(
+            reliability=rl,
+            ceiling=float(np.sqrt(max(rl, 0))),
+            split_half=rr,
+            ceiling_lo=float(np.sqrt(max(2 * np.quantile(rs, 0.025) / (1 + np.quantile(rs, 0.025)), 0))),
+            ceiling_hi=float(np.sqrt(max(2 * np.quantile(rs, 0.975) / (1 + np.quantile(rs, 0.975)), 0))),
+        )
     for name in ("cluster", "cluster_hc0", "jackknife"):
         out[name] = ceiling_from_rows(noise_and_mean(M, name))
     return out
@@ -139,8 +163,26 @@ def half_reliability_point(rel, n_bar):
     return float(n_bar * (1 - rel) / rel) if rel > 0 else float("nan")
 
 
-STATS = {"bat": {"runs_residual": "xr", "wicket_component": "wk", "runs_per_ball": "runs_bat", "boundary_rate": "is_boundary", "dot_rate": "dot", "wicket_rate": "W", "bowled_or_lbw_rate": "ctrl"},
-         "bowl": {"runs_residual": "xr", "wicket_component": "wk", "runs_per_ball": "R", "boundary_rate": "is_boundary", "dot_rate": "dot", "wicket_rate": "W", "bowled_or_lbw_rate": "ctrl"}}
+STATS = {
+    "bat": {
+        "runs_residual": "xr",
+        "wicket_component": "wk",
+        "runs_per_ball": "runs_bat",
+        "boundary_rate": "is_boundary",
+        "dot_rate": "dot",
+        "wicket_rate": "W",
+        "bowled_or_lbw_rate": "ctrl",
+    },
+    "bowl": {
+        "runs_residual": "xr",
+        "wicket_component": "wk",
+        "runs_per_ball": "R",
+        "boundary_rate": "is_boundary",
+        "dot_rate": "dot",
+        "wicket_rate": "W",
+        "bowled_or_lbw_rate": "ctrl",
+    },
+}
 
 
 def target_frame(seasons=range(EVAL_FROM, LAST_SEASON + 1)):
@@ -148,8 +190,13 @@ def target_frame(seasons=range(EVAL_FROM, LAST_SEASON + 1)):
     out = []
     for s in seasons:
         t = context.frame(asof.AsOf(SPLIT, s))
-        out.append(t[t.season == s].assign(wk=lambda d: d.x - d.xr, dot=lambda d: (d.runs_bat == 0).astype(float),
-                                           ctrl=lambda d: d.out_kind.isin(["bowled", "lbw"]).astype(float)))
+        out.append(
+            t[t.season == s].assign(
+                wk=lambda d: d.x - d.xr,
+                dot=lambda d: (d.runs_bat == 0).astype(float),
+                ctrl=lambda d: d.out_kind.isin(["bowled", "lbw"]).astype(float),
+            )
+        )
     return pd.concat(out, ignore_index=True)
 
 
@@ -163,22 +210,51 @@ def main():
             M = match_table(T, side, col)
             est = all_estimates(M)
             for name, e in est.items():
-                row = dict(side=side, statistic=stat, estimator=name, players=M.pid.nunique(), player_seasons=M.groupby(["pid", "season"]).ngroups, **e)
+                row = dict(
+                    side=side,
+                    statistic=stat,
+                    estimator=name,
+                    players=M.pid.nunique(),
+                    player_seasons=M.groupby(["pid", "season"]).ngroups,
+                    **e,
+                )
                 if name in ("cluster", "jackknife"):
                     row["ceiling_lo"], row["ceiling_hi"] = interval_for(M, name)
                 ceil.append(row)
-                varlog.log("I37", f"{side}|{stat}|{name}", "ceiling", e["ceiling"], row.get("ceiling_lo"), row.get("ceiling_hi"), "secondary")
+                varlog.log(
+                    "I37",
+                    f"{side}|{stat}|{name}",
+                    "ceiling",
+                    e["ceiling"],
+                    row.get("ceiling_lo"),
+                    row.get("ceiling_hi"),
+                    "secondary",
+                )
             nbar = M.groupby(["pid", "season"]).n.sum().mean()
             for name in ("cluster", "balanced"):
-                stab.append(dict(side=side, statistic=stat, estimator=name, mean_balls=nbar, reliability=est[name]["reliability"],
-                                 half_reliability_balls=half_reliability_point(est[name]["reliability"], nbar)))
+                stab.append(
+                    dict(
+                        side=side,
+                        statistic=stat,
+                        estimator=name,
+                        mean_balls=nbar,
+                        reliability=est[name]["reliability"],
+                        half_reliability_balls=half_reliability_point(est[name]["reliability"], nbar),
+                    )
+                )
             print(side, stat, {k: round(v["ceiling"], 3) for k, v in est.items()}, flush=True)
-    for side in ("bat", "bowl"):                                       # minimum-ball thresholds (plan I37 variants)
+    for side in ("bat", "bowl"):  # minimum-ball thresholds (plan I37 variants)
         for minimum in (120, 240):
             M = match_table(T, side, "xr", minimum)
             e = {k: v for k, v in all_estimates(M, reps=40).items() if k in ("balanced", "cluster")}
             for name, v in e.items():
-                varlog.log("I37", f"variant|{side}|runs_residual|min {minimum} balls|{name}", f"ceiling with at least {minimum} balls", v["ceiling"], status="secondary")
+                varlog.log(
+                    "I37",
+                    f"variant|{side}|runs_residual|min {minimum} balls|{name}",
+                    f"ceiling with at least {minimum} balls",
+                    v["ceiling"],
+                    status="secondary",
+                )
     C = pd.DataFrame(ceil)
     C.round(4).to_csv(RESULTS / "noise_ceiling.csv", index=False)
     pd.DataFrame(stab).round(3).to_csv(RESULTS / "stabilisation.csv", index=False)
@@ -186,4 +262,11 @@ def main():
     runs = C[C.statistic == "runs_residual"].set_index(["side", "estimator"]).ceiling
     for side in ("bat", "bowl"):
         gap = abs(runs[side, "balanced"] - runs[side, "cluster"])
-        varlog.log("I37", f"{side}|agreement", "|balanced - cluster| ceiling gap (rule: <= 0.08)", gap, status="primary", note="number may be stated" if gap <= 0.08 else "state a range")
+        varlog.log(
+            "I37",
+            f"{side}|agreement",
+            "|balanced - cluster| ceiling gap (rule: <= 0.08)",
+            gap,
+            status="primary",
+            note="number may be stated" if gap <= 0.08 else "state a range",
+        )
