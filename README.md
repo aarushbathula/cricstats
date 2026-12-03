@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/aarushbathula/cricstats/actions/workflows/tests.yml/badge.svg)](https://github.com/aarushbathula/cricstats/actions/workflows/tests.yml)
 
-I rate every player in eight men's T20 competitions, 2008–2026 (1,295,748 deliveries), ball by ball against what the match situation predicts, and ask how well one season forecasts the next. Each forecast uses only data from before that season's IPL auction.
+I rate every player in eight men's T20 competitions, 2008–2026 (1,295,748 deliveries), ball by ball against what the match situation predicts, and ask how well one season forecasts the next. Each forecast uses only data from before that season began.
 
 ## Findings
 
@@ -33,8 +33,7 @@ make all          # needs the raw data; writes results/v2/ and figures/v2/
 
 Python 3.9; versions are pinned in `requirements-lock.txt`.
 
-## Data, licence and AI use
+## Data and licence
 
 - **Data:** [Cricsheet](https://cricsheet.org/) JSON under the [ODC Attribution License](https://opendatacommons.org/licenses/by/1.0/), not redistributed here. Put the IPL files in `data/raw/cricsheet_json/` and the `bbl bpl cpl ntb psl sat sma` archives in `data/raw/<league>_male_json.zip`.
 - **Licence:** code is [MIT](LICENSE). It does not cover the data or tables derived from them.
-- **AI use:** Claude (Anthropic) wrote the code, tests and analyses under my direction. They were reviewed by AI agents, not by people.
