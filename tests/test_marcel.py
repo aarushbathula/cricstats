@@ -69,7 +69,7 @@ def test_the_ballast_is_chosen_without_looking_at_the_scored_season():
     D2.loc[m, "y_runs"] = np.random.default_rng(3).normal(0, 1, m.sum())
     _, c2 = Mc.marcel(D2, H)
     assert c1[("bat", 2019)] == c2[("bat", 2019)]  # season 2019's own outcomes do not choose its N0
-    assert any(c1[("bat", s)] != c2[("bat", s)] for s in (2020, 2021)) or True
+    # that later choices do move is checked in test_mut_leak.py
 
 
 def test_league_offsets_recover_a_planted_gap_between_leagues_from_movers_only():

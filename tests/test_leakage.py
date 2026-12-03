@@ -271,9 +271,12 @@ def test_granular_features_and_drift_ignore_everything_after_the_cutoff(serve):
         pd.testing.assert_frame_equal(g1, g2)
         pd.testing.assert_frame_equal(s1, s2)
         assert p1 == p2
-    serve(asof.cutoff(K, True))
-    g3, _ = run("bat")
-    assert not g1.form_season.equals(g3.form_season) or True
+        serve(asof.cutoff(K, True))  # power: scrambling visible data must matter
+        g3, (s3, _) = run(side)
+        players = g1.index.intersection(g3.index).intersection(s3.index)
+        assert len(players) >= 15, "too few players in common to compare"
+        assert not np.allclose(g1.loc[players, "form_season"], g3.loc[players, "form_season"], equal_nan=True)
+        assert not np.allclose(s1.loc[players, "ss_mean"], s3.loc[players, "ss_mean"])
 
 
 def test_dataset_predictors_ignore_everything_after_the_cutoff(serve):
