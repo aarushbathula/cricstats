@@ -1,4 +1,4 @@
-"""Plan I03: how persistent is skill, with the noise model fitted rather than assumed?
+"""How persistent is skill, with the noise model fitted rather than assumed?
 
 Local-level state space per player: theta_t = theta_{t-1} + eta, eta ~ N(0, q); the season mean y_t = theta_t + eps_t with
 Var(eps_t) = a * n_t^-gamma + b, where n_t is the weighted ball count. a, gamma and b are fitted (gamma = 1, b = 0 is the earlier
@@ -187,7 +187,7 @@ def forecast_panel(k, side):
 
 def main():
     RESULTS.mkdir(parents=True, exist_ok=True)
-    varlog.reset("I03")
+    varlog.reset("persistence")
     context.USE_CACHE = True
     rows, fcs, prim = [], [], []
     for side in ("bat", "bowl"):
@@ -205,7 +205,13 @@ def main():
         LT.assign(side=side).round(6).to_csv(RESULTS / f"lag_decay_{side}.csv", index=False)
         for _, r in LT.iterrows():
             varlog.log(
-                "I03", f"lag|{side}|{r.statistic}", "model-free lag covariance", r.covariance, r.lo, r.hi, "secondary"
+                "persistence",
+                f"lag|{side}|{r.statistic}",
+                "model-free lag covariance",
+                r.covariance,
+                r.lo,
+                r.hi,
+                "secondary",
             )
     P = pd.DataFrame(prim)
     P["p_holm"], _ = holm(P.p_boot.values)
@@ -217,7 +223,7 @@ def main():
     )
     for _, r in P.iterrows():
         varlog.log(
-            "I03",
+            "persistence",
             f"primary|{r.side}",
             f"q>0 supported={r.supported}",
             r.q,
@@ -238,7 +244,7 @@ def variants():
             y, n, _ = panel_at(2025, side, **kw)
             t = lr_test(y, n, boot=0)
             varlog.log(
-                "I03",
+                "persistence",
                 f"variant|{side}|{label}",
                 label,
                 t["q"],
@@ -253,7 +259,7 @@ def variants():
             from scipy.stats import chi2
 
             varlog.log(
-                "I03",
+                "persistence",
                 f"variant|{side}|{label}",
                 label,
                 float(np.exp(x1[1])),
@@ -264,7 +270,7 @@ def variants():
             x1, l1 = fit(y, n, False)
             x0, l0 = fit(y, n, True, start=np.r_[x1[0], x1[2:]])
             varlog.log(
-                "I03",
+                "persistence",
                 f"variant|{side}|{label}",
                 label,
                 float(np.exp(x1[1])),
@@ -272,14 +278,14 @@ def variants():
                 note="free a and gamma; b free as in the primary (a b = 0 fit not separately run)",
             )
     varlog.log(
-        "I03",
+        "persistence",
         "variant|student-t innovations",
         "Student-t innovations",
         status="dropped",
         note="not run: no closed-form filter; the lag-covariance table is the robustness check instead",
     )
     varlog.log(
-        "I03",
+        "persistence",
         "variant|prior mean by log n",
         "prior mean as a function of log n",
         status="dropped",

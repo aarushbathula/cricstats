@@ -129,7 +129,7 @@ def predict_winprob(models, df, multi_league):
     return p
 
 
-# ---- plan I36: evaluation ----------------------------------------------------------------------------------------------
+# ---- evaluation ----------------------------------------------------------------------------------------------
 
 
 def _baseline_remaining(df, multi_league):
@@ -164,7 +164,7 @@ def main():
     from sklearn.linear_model import LogisticRegression
 
     RESULTS.mkdir(parents=True, exist_ok=True)
-    varlog.reset("I36")
+    varlog.reset("runvalue")
     d = asof.deliveries(True)
     d = d[d.fit_ok & d.bat_won.notna()]
     rows, props = [], []
@@ -260,6 +260,6 @@ def main():
         ("b_mse_non_inferior_within_1pct", ok_b, mse.relative_difference.to_dict()),
         ("c_winprob_calibrated_and_brier", ok_c, ""),
     ):
-        varlog.log("I36", k, "success rule", float(ok), status="primary", note=str(note))
+        varlog.log("runvalue", k, "success rule", float(ok), status="primary", note=str(note))
     print(mse.round(4).to_string())
     print(pd.Series(summary).round(4).to_string())

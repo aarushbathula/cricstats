@@ -68,7 +68,7 @@ def values():
             )
     W = _t("wicket_forecast.csv").set_index("side")
     for s in ("bat", "bowl"):
-        v[f"wk_{s}"], v[f"wk_{s}_lo"], v[f"wk_{s}_hi"], v[f"wk_{s}_marcel"] = W.loc[s, ["r_m2", "lo", "hi", "r_m1"]]
+        v[f"wk_{s}"], v[f"wk_{s}_lo"], v[f"wk_{s}_hi"], v[f"wk_{s}_marcel"] = W.loc[s, ["r", "lo", "hi", "r_own"]]
     P = _t("persistence.csv").set_index("side")
     for s in ("bat", "bowl"):
         v[f"q_{s}"], v[f"q_{s}_p"], v[f"gamma_{s}"] = P.loc[s, ["q", "p_boot", "gamma"]]

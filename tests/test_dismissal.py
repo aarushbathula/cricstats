@@ -1,4 +1,4 @@
-"""PLAN_I06 estimator and controls on simulated Poisson data with planted truth."""
+"""Estimator and controls on simulated Poisson data with planted truth."""
 
 import numpy as np
 import pandas as pd

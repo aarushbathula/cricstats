@@ -1,4 +1,4 @@
-"""Plan I37: how noisy is one season? Reliability, the ceiling on a one-season forecast correlation, and stabilisation points.
+"""How noisy is one season? Reliability, the ceiling on a one-season forecast correlation, and stabilisation points.
 
 A player-season mean = skill + match-level noise + ball-level noise. Five ways to estimate reliability and the ceiling
 sqrt(reliability) are compared; they differ in how they treat the structure of matches:
@@ -12,7 +12,7 @@ sqrt(reliability) are compared; they differ in how they treat the structure of m
   jackknife  the same noise variance from deleting one match at a time.
 
 The simulation in tests/test_stabilisation.py plants a known skill spread, match effect and ball noise. Persistent within-season
-form would make every estimator too high; nothing here can detect that (plan I37)."""
+form would make every estimator too high; nothing here can detect that."""
 
 import numpy as np
 import pandas as pd
@@ -202,7 +202,7 @@ def target_frame(seasons=range(EVAL_FROM, LAST_SEASON + 1)):
 
 def main():
     RESULTS.mkdir(parents=True, exist_ok=True)
-    varlog.reset("I37")
+    varlog.reset("stabilisation")
     T = target_frame()
     ceil, stab = [], []
     for side in ("bat", "bowl"):
@@ -222,7 +222,7 @@ def main():
                     row["ceiling_lo"], row["ceiling_hi"] = interval_for(M, name)
                 ceil.append(row)
                 varlog.log(
-                    "I37",
+                    "stabilisation",
                     f"{side}|{stat}|{name}",
                     "ceiling",
                     e["ceiling"],
@@ -243,13 +243,13 @@ def main():
                     )
                 )
             print(side, stat, {k: round(v["ceiling"], 3) for k, v in est.items()}, flush=True)
-    for side in ("bat", "bowl"):  # minimum-ball thresholds (plan I37 variants)
+    for side in ("bat", "bowl"):  # minimum-ball thresholds (variants)
         for minimum in (120, 240):
             M = match_table(T, side, "xr", minimum)
             e = {k: v for k, v in all_estimates(M, reps=40).items() if k in ("balanced", "cluster")}
             for name, v in e.items():
                 varlog.log(
-                    "I37",
+                    "stabilisation",
                     f"variant|{side}|runs_residual|min {minimum} balls|{name}",
                     f"ceiling with at least {minimum} balls",
                     v["ceiling"],
@@ -258,12 +258,12 @@ def main():
     C = pd.DataFrame(ceil)
     C.round(4).to_csv(RESULTS / "noise_ceiling.csv", index=False)
     pd.DataFrame(stab).round(3).to_csv(RESULTS / "stabilisation.csv", index=False)
-    # plan I37 success rule: a ceiling is stated as a number only if the corrected estimators agree within 0.08
+    # success rule: a ceiling is stated as a number only if the corrected estimators agree within 0.08
     runs = C[C.statistic == "runs_residual"].set_index(["side", "estimator"]).ceiling
     for side in ("bat", "bowl"):
         gap = abs(runs[side, "balanced"] - runs[side, "cluster"])
         varlog.log(
-            "I37",
+            "stabilisation",
             f"{side}|agreement",
             "|balanced - cluster| ceiling gap (rule: <= 0.08)",
             gap,

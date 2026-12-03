@@ -1,4 +1,4 @@
-"""Plan I19: calibration measures, on data where the truth is known."""
+"""Calibration measures, on data where the truth is known."""
 
 import numpy as np
 import pandas as pd

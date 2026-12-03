@@ -3,7 +3,7 @@
 Rows: player-seasons with >= 60 deliveries in the target season. Predictors: dated before that season's cutoff.
 Every model for season s is fit on seasons < s. Predictors and targets are demeaned within side x season.
 Targets: y_full, the residual with its wicket term; y_runs, the runs part only (chosen as headline after looking);
-y_wk = y_full - y_runs, the wicket component (plan I02)."""
+y_wk = y_full - y_runs, the wicket component."""
 
 import itertools
 
@@ -240,10 +240,10 @@ def main():
     RESULTS.mkdir(parents=True, exist_ok=True)
     R = pd.concat(tables)
     R.round(4).to_csv(RESULTS / "forecast.csv", index=False)
-    varlog.reset("CORE")
+    varlog.reset("forecast")
     for _, r in R[R.group == "all"].iterrows():  # every model scored is a variant: the log is the denominator
         varlog.log(
-            "CORE",
+            "forecast",
             f"{r.target}|{r.side}|{r.predictor}",
             "forecast correlation, all players",
             r.r,

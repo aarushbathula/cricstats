@@ -1,4 +1,4 @@
-"""Planted-truth tests for toss.py (PLAN_I08): simulated matches with a known venue SD and a known decision rule."""
+"""Planted-truth tests for toss.py: simulated matches with a known venue SD and a known decision rule."""
 
 import numpy as np
 import pandas as pd

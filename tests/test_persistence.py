@@ -1,4 +1,4 @@
-"""Plan I03: recover planted drift, size under the fitted noise, and the permutation control."""
+"""Recover planted drift, size under the fitted noise, and the permutation control."""
 
 import numpy as np
 import pandas as pd

@@ -1,4 +1,4 @@
-"""Plan I05: the axes, the rotation control and the trade-off statistic."""
+"""The axes, the rotation control and the trade-off statistic."""
 
 import numpy as np
 import pandas as pd

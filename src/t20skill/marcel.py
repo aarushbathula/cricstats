@@ -1,4 +1,4 @@
-"""Plan I33: a Marcel-style baseline. Is anything in the project better than a recency-weighted average with regression to the mean?
+"""A Marcel-style baseline. Is anything in the project better than a recency-weighted average with regression to the mean?
 
 For target season s the forecast of player i is
     m_i = sum_j a_j * S_ij / (sum_j a_j * W_ij + N0)
@@ -134,7 +134,7 @@ def marcel(D, H, weights=WEIGHTS["5/4/3"], target="y_runs", n0=None, comp=None):
 
 def main():
     RESULTS.mkdir(parents=True, exist_ok=True)
-    varlog.reset("I33")
+    varlog.reset("baseline")
     D, H = targets(), history_sums()
     E = pd.read_parquet(__import__("t20skill.config", fromlist=["DERIVED"]).DERIVED / "forecast_rows.parquet")
     eval_ = D[D.season >= EVAL_FROM].reset_index(drop=True)
@@ -195,7 +195,7 @@ def main():
                         )
                     )
     R = pd.DataFrame(rows)
-    # primary family (plan I33): {linear blend, drift} x {bat, bowl} on y_runs, Holm
+    # primary family: {linear blend, drift} x {bat, bowl} on y_runs, Holm
     prim = R[(R.target == "y_runs") & R.model.isin(["linear_blend", "drift"])].copy()
     prim["p_holm"], prim["reject"] = holm(prim.p_one_sided.values)
     prim["justified"] = prim.reject & (prim.diff_vs_marcel >= 0.03) & (prim.diff_lo > 0)
@@ -204,7 +204,7 @@ def main():
     for _, r in R[R.model != "marcel"].iterrows():
         status = "primary" if (r.target == "y_runs" and r.model in ("linear_blend", "drift")) else "secondary"
         varlog.log(
-            "I33",
+            "baseline",
             f"{r.target}|{r.side}|{r.model}",
             "paired difference in r versus Marcel",
             r.diff_vs_marcel,
@@ -222,7 +222,7 @@ def main():
 
 
 def variants(D, H, E):
-    """Plan I33 variants: other weights, fixed N0, IPL-only history. Each is logged with its r on y_runs and the controls."""
+    """Variants: other weights, fixed N0, IPL-only history. Each is logged with its r on y_runs and the controls."""
     key = ["side", "season", "pid"]
     for name, w in WEIGHTS.items():
         if name == "5/4/3":
@@ -235,7 +235,7 @@ def variants(D, H, E):
     _log_variant(E, D.assign(marcel=pred), key, "IPL-only history")
     translated = {"y_runs": "xr" + OFFSET}
     pred_lo, _ = marcel_component(D, H, "y_runs", "xr" + OFFSET)
-    _log_variant(E, D.assign(marcel=pred_lo), key, "league offsets from movers (audit M8)")
+    _log_variant(E, D.assign(marcel=pred_lo), key, "league offsets from movers")
     base = E.merge(D.assign(marcel=pred)[key + ["marcel"]], on=key)
     both = E.merge(D.assign(marcel=pred_lo)[key + ["marcel"]], on=key)
     new = E.assign(newcomer=E.group.eq("newcomer")) if "group" in E else E.assign(newcomer=False)
@@ -243,7 +243,7 @@ def variants(D, H, E):
         m = (both.side == side) & (new.newcomer)
         if m.sum() > 30:
             varlog.log(
-                "I33",
+                "baseline",
                 f"variant|{side}|league offsets, newcomers only",
                 "r on newcomers: standard Marcel vs league-translated",
                 float(both[m].marcel.corr(both[m].y_runs) - base[m].marcel.corr(base[m].y_runs)),
@@ -262,4 +262,4 @@ def variants(D, H, E):
 def _log_variant(E, Dm, key, label, status="secondary"):
     M = E.merge(Dm[key + ["marcel"]], on=key, how="left")
     for side, g in M.groupby("side"):
-        varlog.log("I33", f"variant|{side}|{label}", label, g.marcel.corr(g.y_runs), status=status)
+        varlog.log("baseline", f"variant|{side}|{label}", label, g.marcel.corr(g.y_runs), status=status)

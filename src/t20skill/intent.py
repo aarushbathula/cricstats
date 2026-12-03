@@ -1,8 +1,8 @@
-"""Plan I05: intent versus ability. UNDERPOWERED as a forecasting test (minimum detectable gain about 0.07); the rules are about measurement.
+"""Intent versus ability. UNDERPOWERED as a forecasting test (minimum detectable gain about 0.07); the rules are about measurement.
 
 R = the runs part and K = the wicket part of a player's value per ball (positive is good for them; K positive = fewer dismissals than
 expected). ability A = R + K (their value per ball) and intent I = R - K (more runs bought with more dismissals: higher I). Both use the
-corrected wicket value of plan I36.
+corrected wicket value in runvalue.py.
   H1  I is a stable trait: adjacent-season r (season-centred) >= 0.25 with the two-way 95% lower bound >= 0.15, batting.
   H2  conditioning on their past intent shrinks the runs/wicket forecast trade-off (correlation of the runs forecast with the wicket
       component outcome) by at least half, batting: |partial| / |raw| <= 0.5 and the reduction's 95% lower bound > 0.
@@ -96,7 +96,7 @@ def tradeoff(E, hist, draws=DRAWS):
 
 def main():
     RESULTS.mkdir(parents=True, exist_ok=True)
-    varlog.reset("I05")
+    varlog.reset("intent")
     P = components(
         pd.read_parquet(DERIVED / "repeat_pairs.parquet")
         if (DERIVED / "repeat_pairs.parquet").exists()
@@ -111,7 +111,7 @@ def main():
                     h1_draws = draws_
                 rows.append(dict(side=side, sample=label, axis=name, r=r, lo=lo, hi=hi, pairs=len(Q)))
                 varlog.log(
-                    "I05",
+                    "intent",
                     f"reliability|{side}|{label}|{name}",
                     f"adjacent-season r of {name}",
                     r,
@@ -125,7 +125,7 @@ def main():
         r, lo, hi, _ = reliability(rotated(Q, ang), "axis", draws=200)
         rows.append(dict(side="bat", sample="rotation", axis=f"{ang} deg", r=r, lo=lo, hi=hi, pairs=len(Q)))
         varlog.log(
-            "I05",
+            "intent",
             f"control|rotation {ang}",
             "reliability of the axis at this angle in the (runs, wicket) plane",
             r,
@@ -138,7 +138,9 @@ def main():
     for x in "AB":
         S[f"intent_{x}"] = rng.permutation(S[f"intent_{x}"].values)
     r, lo, hi, _ = reliability(S, "intent", draws=200)
-    varlog.log("I05", "control|shuffled players", "intent with players shuffled between samples", r, lo, hi, "control")
+    varlog.log(
+        "intent", "control|shuffled players", "intent with players shuffled between samples", r, lo, hi, "control"
+    )
     R = pd.DataFrame(rows)
     R.round(4).to_csv(RESULTS / "intent.csv", index=False)
     # H2 and the forecast gain use the forecast rows
@@ -167,7 +169,7 @@ def main():
     pd.Series(out).to_csv(RESULTS / "intent_hypotheses.csv", header=["value"])
     for k in ("H1_holds", "H2_holds", "success"):
         varlog.log(
-            "I05",
+            "intent",
             f"primary|{k}",
             "pre-specified rule",
             float(out[k]),

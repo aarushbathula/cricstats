@@ -1,4 +1,4 @@
-"""Plan I34: the statistic, its permutation null and its controls."""
+"""The statistic, its permutation null and its controls."""
 
 import numpy as np
 import pandas as pd

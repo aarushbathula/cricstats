@@ -1,4 +1,4 @@
-"""PLAN_I06: dismissal types (the DIPS analogue). Do bowled+lbw carry more bowler-specific skill than caught dismissals?
+"""Dismissal types (the DIPS analogue). Do bowled+lbw carry more bowler-specific skill than caught dismissals?
 
 Definitions chosen where the plan leaves room (all literal readings; alternatives are logged as variants):
 - Controllable = bowled + lbw. Shared = caught (NOT caught and bowled). Excluded from both: run out, stumped, hit wicket,
@@ -42,7 +42,7 @@ from . import varlog
 from .config import DERIVED, RESULTS, SEED
 from .stats import bootstrap, bootstrap_two_way, holm, p_two_sided, shrink
 
-PLAN = "I06"
+ANALYSIS = "dismissal"
 CONTROL, SHARED, CNB = ("bowled", "lbw"), ("caught",), "caught and bowled"
 H1_MARGIN, H2_MARGIN = 0.05, 0.03
 DRAWS = 2000
@@ -189,14 +189,14 @@ def _ci(a):
 
 
 def main():
-    varlog.reset(PLAN)
+    varlog.reset(ANALYSIS)
     RESULTS.mkdir(parents=True, exist_ok=True)
     d = pd.read_parquet(DERIVED / "all_leagues.parquet")
     d = d[d.fit_ok].reset_index(drop=True)
     rows = []
 
     def rec(vid, desc, est, lo, hi, status, note="", **extra):
-        varlog.log(PLAN, vid, desc, est, lo, hi, status, note)
+        varlog.log(ANALYSIS, vid, desc, est, lo, hi, status, note)
         rows.append(dict(variant=vid, description=desc, estimate=est, lo=lo, hi=hi, status=status, note=note, **extra))
 
     # ---- primaries

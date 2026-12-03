@@ -1,52 +1,4 @@
-"""Mutation-killing tests, group "leak": look-ahead leaks first, then the survivors in forecast, features, asof and tune.
-
-mutant -> test (a mutant marked EQUIV is behaviourally identical to the code; its test, if any, only pins the invariant)
-  rp14  repeatability.season fitted one season late        test_repeatability_season_ignores_the_following_season
-  rf16  repeat_fair pairs from the model one season later  test_repeat_fair_pairs_ignore_the_following_season
-  ps18  persistence panel one season ahead                 test_persistence_panel_ignores_the_following_season
-  mc03  marcel context model fitted through target season  test_marcel_history_ignores_the_target_season
-  mc02  marcel history window includes target season       EQUIV (history_sums reads an as-of-(s-1) frame); test_marcel_history_lags_are_positive
-  mc07  marcel ballast scored on the scored season         test_marcel_ballast_is_chosen_on_the_two_earlier_seasons_only
-  cb04  calibration forecast matched to its own season      test_calibration_matches_a_forecast_to_the_following_season
-  dp09  dependence batter effect fitted on the season       test_dependence_pre_season_covariates_ignore_the_analysed_season
-  dp10  dependence boundary rate window includes season     EQUIV (frame is as of s-1, which has no season s)
-  ds11  dismissal H2 predictor includes target season       test_dismissal_predictors_ignore_the_target_season
-  fc10  granular fill = mean of selected players            test_forecast_fills_missing_granular_with_the_asof_population_mean
-  fc11  forecast history window includes a future season    EQUIV (pooled is the as-of-k frame; no season k+1 rows exist)
-  ft01  history centred by season only                      test_history_centres_within_league_and_season
-  ft02  history centring off                                test_history_centres_within_league_and_season
-  ft03  bowler sign flipped in features                     test_history_signs_a_good_bowler_positive
-  ft04  dot sign                                            test_history_hand_values_batting / _bowling
-  ft05  wicket sign                                         test_history_hand_values_batting / _bowling
-  ft06  wides counted as balls faced                        test_history_hand_values_batting
-  ft07  shrunk flag inverted                                test_history_shrinkage_flag
-  ft08  demeaned no-op                                      test_demeaned_centres_each_league_season_phase_and_weights_deliveries
-  ft09  demeaned drops phase                                same
-  ft10  delivery weight ignores league                      same
-  ft11, ft12  recent window 4 / 2 seasons                   test_granular_recent_window_is_three_seasons
-  ft13  form_season is the season before                    test_granular_form_season_is_the_cutoff_season
-  ft14  last 10 matches become the first 10                 test_granular_form_10_is_the_latest_ten_matches
-  ft15, ft22, ft23  sign of career / phase / dot            test_granular_good_players_score_positive_for_both_sides
-  ft16  pos_top counts 4                                    test_granular_batting_position_features
-  ft17, ft18, ft19  targets sign / y_wk / wides             test_targets_by_hand
-  ft20  granular noise variance unweighted                  test_granular_noise_variance_is_delivery_weighted
-  ft21  phase share not normalised                          test_granular_phase_shares_sum_to_one
-  ft24  dot = single                                        test_history_hand_values_batting / _bowling
-  fc01, fc02  prepare demeans targets only                  test_prepare_centres_targets_not_predictors
-  fc05  worst setting chosen                                test_search_picks_a_well_penalised_ridge_on_a_strong_signal
-  fc06  search folds from all seasons                       EQUIV (v < s, so train[season<v] == g[season<v])
-  fc08  effect fill = max                                   test_dataset_newcomers_get_neutral_values
-  fc09  unseen fill zero                                    test_dataset_unseen_players_get_the_asof_mean_history
-  fc12  history window of two seasons                       test_dataset_history_window_is_the_last_three_seasons
-  fc14  targets include the previous season                 test_dataset_target_is_the_target_season_only
-  fc15  eligibility floor removed                           test_dataset_target_is_the_target_season_only
-  fc17  group labels swapped                                test_dataset_groups_follow_prior_ipl_deliveries
-  fc18  ss_mean fill = max                                  test_dataset_newcomers_get_neutral_values
-  fc20  OLS without intercept                               test_ols_has_an_intercept
-  fc22  halves alignment                                    EQUIV
-  ao02  AsOf keeps non-fit_ok matches                       test_asof_drops_matches_that_are_not_fit_ok
-  tn03  tuning prediction bowler sign                       test_tuning_prediction_credits_the_bowler_with_the_right_sign
-"""
+"""Mutation-killing tests, group "leak": look-ahead leaks first, then the survivors in forecast, features, asof and tune."""
 
 import numpy as np
 import pandas as pd
@@ -98,7 +50,7 @@ def _fit_memo():
 
 
 def test_repeatability_season_ignores_the_following_season(serve):
-    """rp14: season(spec, k, s) is season s seen through the model fitted as of k; nothing dated after k may enter that fit."""
+    """Season(spec, k, s) is season s seen through the model fitted as of k; nothing dated after k may enter that fit."""
     serve(None)
     a = repeatability.season(SPLIT, 2013, 2013)
     serve(asof.cutoff(2014, False))
@@ -111,7 +63,7 @@ def test_repeatability_season_ignores_the_following_season(serve):
 
 
 def test_repeat_fair_pairs_ignore_the_following_season(serve, monkeypatch):
-    """rf16: both samples of a pair come from the model fitted as of the later season."""
+    """Both samples of a pair come from the model fitted as of the later season."""
     monkeypatch.setattr(repeat_fair, "MIN_BALLS", 30)  # the synthetic world is small
     serve(None)
     a = repeat_fair.build_pairs(lag=1, cost=0.3, first=2013, last=2014)
@@ -128,7 +80,7 @@ def test_repeat_fair_pairs_ignore_the_following_season(serve, monkeypatch):
 
 @pytest.mark.parametrize("side", ["bat", "bowl"])
 def test_persistence_panel_ignores_the_following_season(serve, side):
-    """ps18: the panel at cutoff k holds seasons <= k only, built from a model fitted as of k."""
+    """The panel at cutoff k holds seasons <= k only, built from a model fitted as of k."""
     serve(None)
     y1, n1, i1 = persistence.panel_at(2014, side)
     serve(asof.cutoff(2015, True))
@@ -140,7 +92,7 @@ def test_persistence_panel_ignores_the_following_season(serve, side):
 
 
 def test_marcel_history_ignores_the_target_season(serve):
-    """mc03: the residuals behind target season s's history come from the model fitted as of s-1."""
+    """The residuals behind target season s's history come from the model fitted as of s-1."""
     serve(None)
     a = marcel.history_sums([2014])
     serve(asof.cutoff(2014, True))
@@ -155,7 +107,7 @@ def test_marcel_history_ignores_the_target_season(serve):
 
 
 def test_marcel_history_lags_are_positive():
-    """mc02 (equivalent mutant) invariant: only seasons strictly before the target enter the history."""
+    """Invariant: only seasons strictly before the target enter the history."""
     H = marcel.history_sums([2014, 2015], back=3)
     assert (H.j < H.tgt).all() and H.lag.between(1, 3).all()
 
@@ -187,7 +139,7 @@ def _fake_marcel(seed=0, n=160, seasons=range(2013, 2021)):
 
 
 def test_marcel_ballast_is_chosen_on_the_two_earlier_seasons_only():
-    """mc07: N0 for season s is picked on seasons s-2 and s-1. Hand the scored season a y that is exactly the forecast of a
+    """N0 for season s is picked on seasons s-2 and s-1. Hand the scored season a y that is exactly the forecast of a
     different N0 (so that N0 would win if season s were consulted); the choice must not move."""
     D, H = _fake_marcel()
     w = marcel.WEIGHTS["5/4/3"]
@@ -207,7 +159,7 @@ def test_marcel_ballast_is_chosen_on_the_two_earlier_seasons_only():
 
 
 def test_calibration_matches_a_forecast_to_the_following_season():
-    """cb04: a forecast fitted as of k predicts season k+1."""
+    """A forecast fitted as of k predicts season k+1."""
     E = pd.DataFrame(dict(side="bat", season=[2019, 2019], pid=[1, 2], y_runs=[0.1, -0.1], n=[300, 300]))
     row = lambda k, pid, mean: dict(
         k=k, side="bat", pid=pid, mean=mean, level_var=0.01, tau=0.07, q=3e-4, a=2.5, gamma=1.0, b=0.0
@@ -229,7 +181,7 @@ def test_calibration_matches_a_forecast_to_the_following_season():
 
 
 def test_dependence_pre_season_covariates_ignore_the_analysed_season(serve):
-    """dp09 (and dp10): the batter effect and the boundary/dismissal rates come from seasons before the analysed one. The analysed
+    """The batter effect and the boundary/dismissal rates come from seasons before the analysed one. The analysed
     season's own outcomes are scrambled (who played and the state stay put, so rows line up): the covariates must not move."""
     cols = ["beff", "bowl_eff", "bbnd", "bwk", "grp", "bf"]
     serve(None)
@@ -243,7 +195,7 @@ def test_dependence_pre_season_covariates_ignore_the_analysed_season(serve):
 
 
 def test_dismissal_predictors_ignore_the_target_season():
-    """ds11: predictors for season s use s-3..s-1; the target season's wickets move y but never a or b."""
+    """Predictors for season s use s-3..s-1; the target season's wickets move y but never a or b."""
     rng = np.random.default_rng(0)
     rows = []
     for s in range(2014, 2019):
@@ -418,7 +370,7 @@ def _player_rows(pid, season, phases, xr, n_match=1, **kw):
 
 @pytest.mark.parametrize("side", ["bat", "bowl"])
 def test_granular_recent_window_is_three_seasons(side):
-    """k-2..k: 10 balls a season for four seasons leave 30 recent balls (ft11 -> 40, ft12 -> 20)."""
+    """k-2..k: 10 balls a season for four seasons leave 30 recent balls."""
     rng = np.random.default_rng(1)
     rows = []
     for s in (2017, 2018, 2019, 2020):
@@ -453,7 +405,7 @@ def test_granular_phase_shares_sum_to_one(side):
 
 @pytest.mark.parametrize("side,sign", [("bat", 1), ("bowl", -1)])
 def test_granular_form_season_is_the_cutoff_season(side, sign):
-    """A scores above par in season k and below in k-1; B the reverse. form_season is the season k form (ft13 reads k-1)."""
+    """A scores above par in season k and below in k-1; B the reverse. form_season is the season k form."""
     rows = []
     for pid, (now, before) in (("A", (1.0, -1.0)), ("B", (-1.0, 1.0))):
         rows += _player_rows(pid, 2020, CYC, [now] * 10) + _player_rows(pid, 2019, CYC, [before] * 10)
@@ -576,7 +528,7 @@ def test_targets_by_hand():
 
 
 def test_prepare_centres_targets_not_predictors():
-    """Targets are centred within side x season; the as-of predictors keep their values (fc01: no centring; fc02: predictors centred)."""
+    """Targets are centred within side x season; the as-of predictors keep their values."""
     rng = np.random.default_rng(0)
     D = pd.DataFrame(dict(side=np.repeat(["bat", "bowl"], 60), season=np.tile(np.repeat([2018, 2019, 2020], 20), 2)))
     for c in forecast.TARGETS + forecast.RATE + ["effect_pooled"]:
@@ -599,7 +551,7 @@ def test_ols_has_an_intercept():
 
 def test_search_picks_a_well_penalised_ridge_on_a_strong_signal():
     """The target is the difference of two near-collinear predictors: only a weak penalty can recover it, a heavy one cannot.
-    The nested search must choose a weak penalty in every scored season (fc05 picks the worst)."""
+    The nested search must choose a weak penalty in every scored season."""
     rng = np.random.default_rng(2)
     rows = []
     for s in range(2012, 2020):
@@ -657,7 +609,7 @@ def _raw(root, name):
 
 
 def test_dataset_target_is_the_target_season_only(built):
-    """fc14, fc15: a player's target row counts their deliveries in season s alone, and only players with >= 60 of them are rows."""
+    """A player's target row counts their deliveries in season s alone, and only players with >= 60 of them are rows."""
     D, ipl = built["D"], _raw(built["root"], "ipl")
     ipl = ipl[(ipl.season == S_BUILD) & ipl.fit_ok]
     count = {"bat": ipl[ipl.faced == 1].batter_pid.value_counts(), "bowl": ipl.bowler_pid.value_counts()}
@@ -670,7 +622,7 @@ def test_dataset_target_is_the_target_season_only(built):
 
 
 def test_dataset_history_window_is_the_last_three_seasons(built):
-    """fc12: log_recent counts a player's as-of deliveries in seasons k-2..k, no more and no fewer."""
+    """Log_recent counts a player's as-of deliveries in seasons k-2..k, no more and no fewer."""
     D = built["D"]
     a = AsOf(POOLED, K_BUILD).df
     a = a[a.season.between(K_BUILD - 2, K_BUILD)]
@@ -686,7 +638,7 @@ def test_dataset_history_window_is_the_last_three_seasons(built):
 
 
 def test_dataset_groups_follow_prior_ipl_deliveries(built):
-    """fc17: established = at least 120 prior IPL deliveries (batting or bowling), newcomer = fewer."""
+    """Established = at least 120 prior IPL deliveries (batting or bowling), newcomer = fewer."""
     D = built["D"]
     a = AsOf(POOLED, K_BUILD).df
     prior = pd.concat([a[a.league == "ipl"].batter_pid, a[a.league == "ipl"].bowler_pid]).value_counts()
@@ -700,7 +652,7 @@ def _unseen(D):
 
 
 def test_dataset_newcomers_get_neutral_values(built):
-    """fc08, fc18: a player with no history at all gets effect 0, drift mean 0 and the prior drift sd (never a maximum over players)."""
+    """A player with no history at all gets effect 0, drift mean 0 and the prior drift sd (never a maximum over players)."""
     D, drift = built["D"], built["drift"]
     new = _unseen(D)
     assert len(new) >= 3
@@ -713,7 +665,7 @@ def test_dataset_newcomers_get_neutral_values(built):
 
 
 def test_dataset_unseen_players_get_the_asof_mean_history(built):
-    """fc09: a player absent from the history window gets the mean of the history rates over the players in it (not 0)."""
+    """A player absent from the history window gets the mean of the history rates over the players in it (not 0)."""
     D, rec = built["D"], built["rec"]
     for side, (_, h, (fa, na)) in zip(("bat", "bowl"), [r for r in rec["hist"] if r[1].league.nunique() > 1]):
         g = D[(D.side == side) & (D.log_recent == 0)]
@@ -724,7 +676,7 @@ def test_dataset_unseen_players_get_the_asof_mean_history(built):
 
 
 def test_forecast_fills_missing_granular_with_the_asof_population_mean(built):
-    """fc10: a missing granular predictor is the mean over every as-of player, not over the players being forecast."""
+    """A missing granular predictor is the mean over every as-of player, not over the players being forecast."""
     D, rec = built["D"], built["rec"]
     assert [s for s, _ in rec["gran"]] == ["bat", "bowl"]
     for side, G in rec["gran"]:

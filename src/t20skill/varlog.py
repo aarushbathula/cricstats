@@ -1,13 +1,13 @@
-"""Append-only log of every variant that is run, including failures (PLAN_COMMON). Written by code, never by hand.
+"""Append-only log of every variant that is run, including failures. Written by code, never by hand.
 
-Each plan's module calls reset(plan) once at the start of its run, then log(...) for every variant; a rerun therefore replaces
-that plan's rows rather than duplicating them, and no other plan's rows are touched."""
+Each analysis module calls reset(analysis) once at the start of its run, then log(...) for every variant; a rerun therefore replaces
+that analysis's rows rather than duplicating them, and no other analysis's rows are touched."""
 
 import pandas as pd
 
 from .config import RESULTS
 
-COLUMNS = ["plan", "variant", "description", "estimate", "lo", "hi", "status", "note"]
+COLUMNS = ["analysis", "variant", "description", "estimate", "lo", "hi", "status", "note"]
 STATUS = {"primary", "secondary", "failed", "dropped", "control"}
 
 
@@ -19,19 +19,19 @@ def read():
     return pd.read_csv(_path()) if _path().exists() else pd.DataFrame(columns=COLUMNS)
 
 
-def reset(plan):
+def reset(analysis):
     RESULTS.mkdir(parents=True, exist_ok=True)
     old = read()
-    old[old.plan != plan].to_csv(_path(), index=False)
+    old[old.analysis != analysis].to_csv(_path(), index=False)
 
 
-def log(plan, variant, description, estimate=None, lo=None, hi=None, status="secondary", note=""):
+def log(analysis, variant, description, estimate=None, lo=None, hi=None, status="secondary", note=""):
     assert status in STATUS, status
     RESULTS.mkdir(parents=True, exist_ok=True)
     row = pd.DataFrame(
         [
             dict(
-                plan=plan,
+                analysis=analysis,
                 variant=variant,
                 description=description,
                 estimate=estimate,

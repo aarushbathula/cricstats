@@ -1,4 +1,4 @@
-"""Plan I33: the baseline's mechanics and its leak controls."""
+"""The baseline's mechanics and its leak controls."""
 
 import numpy as np
 import pandas as pd

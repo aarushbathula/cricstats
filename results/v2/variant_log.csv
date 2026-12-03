@@ -1,494 +1,494 @@
-plan,variant,description,estimate,lo,hi,status,note
-I08,primary,"min 15 matches/venue, league FE, LOSO empirical-Bayes advantage (H2 slope in estimate column)",7.571225042036885,-3.0482915721735364,20.632821804231764,primary,"n=4620 venues=90 sigma=0.034 lrt_p=0.4594 H2 slope=7.571 [-3.048,20.633] p=0.1555 H3 gain=0.0342 [0.0276,0.0439]"
-I08,H1,"venue SD sigma_v (logit), boundary LRT",0.0336720648340923,,,primary,lrt_p=0.4594 holm_p=0.4594 hold=False
-I08,H2,slope of chose_field on LOSO venue advantage,7.571225042036885,-3.0482915721735364,20.632821804231764,primary,p=0.1555 holm_p=0.311 hold=False
-I08,H3,mean win-probability gain from following the venue advantage,0.0341899985065374,0.0275584728208651,0.0438565601459742,primary,p=0.0004998 holm_p=0.001499 p_vs_margin=0.0004998 hold=True
-I08,gain_league,H3 baseline: follow league-only chase edge,0.0344018066868556,,,secondary,
-I08,gain_always,"H3 baseline: always field, gain vs venue-optimal",0.0150482411933958,,,secondary,
-I08,gain_coin,"H3 baseline: coin-flip, gain vs venue-optimal",0.0449395374389978,,,secondary,
-I08,placebo,slope of chose_field on the NEXT match's LOSO venue advantage,3.208715871509135,-5.731429699920856,13.28974899198906,control,p=0.4505
-I08,negctrl,toss winner's win rate (mean of fielders' and batters' rates) minus 0.5,0.004835739929254,-0.0230009578243309,0.0302098710896674,control,p=0.7225
-I08,perm_venue,"venue labels shuffled within league, 200 reps: null sigma_v (mean)",0.017099506456863,0.0,0.1298143388947517,control,null LRT rejection rate at 5% = 0.015; share null sigma>=0.20 = 0.000; perm p of observed sigma = 0.2090
-I08,min10,minimum 10 matches per venue,7.068402503330062,-2.8368611444009644,17.51915707192653,secondary,"n=4853 venues=110 sigma=0.044 lrt_p=0.4311 H2 slope=7.068 [-2.837,17.519] p=0.1365 H3 gain=0.0330 [0.0278,0.0397]"
-I08,min20,minimum 20 matches per venue,7.4725536293257555,-3.2534631452515788,23.9459768295832,secondary,"n=4449 venues=80 sigma=0.030 lrt_p=0.467 H2 slope=7.473 [-3.253,23.946] p=0.1735 H3 gain=0.0337 [0.0280,0.0416]"
-I08,min1,minimum 1 matches per venue,6.8963945007937735,-0.3456300767509885,15.20879436279832,secondary,"n=5169 venues=174 sigma=0.062 lrt_p=0.3664 H2 slope=6.896 [-0.346,15.209] p=0.0655 H3 gain=0.0322 [0.0260,0.0395]"
-I08,league_bbl,"bbl only, min 15",1.114732807466057,-29.250914119001113,21.342565275245175,secondary,"n=540 venues=11 sigma=0.000 lrt_p=1 H2 slope=1.115 [-29.251,21.343] p=0.9705 H3 gain=0.0320 [0.0207,0.0457]"
-I08,league_bpl,"bpl only, min 15",,,,failed,infeasible: n=449 venues=3 seasons=10
-I08,league_cpl,"cpl only, min 15",0.0,0.0,0.0,secondary,"n=377 venues=8 sigma=0.000 lrt_p=1 H2 slope=0.000 [0.000,0.000] p=1 H3 gain=0.0257 [0.0138,0.0403]"
-I08,league_ipl,"ipl only, min 15",0.0,0.0,0.0,secondary,"n=1073 venues=19 sigma=0.000 lrt_p=1 H2 slope=0.000 [0.000,0.000] p=1 H3 gain=0.0256 [0.0178,0.0345]"
-I08,league_ntb,"ntb only, min 15",5.116473094521418,1.1244961354671914,8.608463070892038,secondary,"n=1321 venues=18 sigma=0.143 lrt_p=0.1573 H2 slope=5.116 [1.124,8.608] p=0.0095 H3 gain=0.0262 [0.0193,0.0330]"
-I06,H1,"CV(bowled+lbw) - CV(caught), bowler careers >= 600 balls, eight leagues",0.0854496001208985,0.0058551544028856,0.1591762159435099,primary,n=568 bowlers; CV ctrl=0.300 shared=0.215; p(vs margin)=0.5195 p(vs 0)=0.0275 Holm p=0.5195; holds=False; verdict=INCONCLUSIVE
-I06,H2,"forecast r(controllable rate) - r(all-wicket rate), targets 2017-2026, 3 prior seasons",-0.0897735397326988,-0.1522067624715401,-0.0296562462974857,primary,n=3600 bowler-seasons; r_ctrl=0.024 r_all=0.114; p(vs margin)=0.0015 p(vs 0)=0.0075 Holm p=0.0030; holds=False; verdict=INCONCLUSIVE
-I06,ALT_reading,Decision with Holm on p-values against 0 instead of against the margins,1.0,,,secondary,H1 holds=True (Holm p=0.0275); H2 holds=False (Holm p=0.0150); verdict=FAILURE
-I06,H1_cv_ctrl,CV of controllable (bowled+lbw),0.3004790321604982,0.2167625388483182,0.3829704712390746,secondary,
-I06,H1_cv_shared,CV of shared (caught),0.2150294320395996,0.1888566255482975,0.2381376010774589,secondary,
-I06,H2_r_ctrl,"forecast r, controllable predictor",0.023977562111523,-0.0198463809838098,0.0706958044419717,secondary,
-I06,H2_r_all,"forecast r, all-wicket predictor",0.1137511018442219,0.0541637368039922,0.1719726547257108,secondary,
-I08,league_psl,"psl only, min 15",2.205807257208879,-2.572318972197276,8.934287289193879,secondary,"n=339 venues=8 sigma=0.225 lrt_p=0.1941 H2 slope=2.206 [-2.572,8.934] p=0.2775 H3 gain=0.0348 [0.0165,0.0553]"
-I06,H2_player_only,H2 with a player-only bootstrap (stats.bootstrap),-0.0897735397326988,-0.1264675299385225,-0.0534195953942759,secondary,
-I08,league_sat,"sat only, min 15",0.0,0.0,0.0,secondary,"n=117 venues=6 sigma=0.000 lrt_p=1 H2 slope=0.000 [0.000,0.000] p=1 H3 gain=0.0477 [0.0050,0.0853]"
-I06,H1_min300,H1 with careers >= 300 balls,0.0909571705265367,0.0109455193033263,0.1706156633222104,secondary,n=883; CV ctrl=0.306 shared=0.215; p(vs margin)=0.4295 p(vs 0)=0.0125
-I08,league_sma,"sma only, min 15",0.4349268719087446,-1.7805091019589825,8.13632719515779,secondary,"n=404 venues=17 sigma=0.259 lrt_p=0.1506 H2 slope=0.435 [-1.781,8.136] p=0.4215 H3 gain=0.1033 [0.0576,0.1289]"
-I06,H1_min1000,H1 with careers >= 1000 balls,0.0781060548321726,0.0016276728583353,0.1513692377073613,secondary,n=373; CV ctrl=0.293 shared=0.215; p(vs margin)=0.6355 p(vs 0)=0.0445
-I06,H1_ipl,"H1, IPL only (careers >= 600 IPL balls, IPL league-season rates)",0.0974484430161941,-0.011486064566073,0.1812858830808157,secondary,n=137; CV ctrl=0.295 shared=0.198; p(vs margin)=0.3875 p(vs 0)=0.0855
-I06,H1_cnb,H1 with caught-and-bowled added to controllable,0.0467434163120986,-0.0203587011556556,0.1082741684411971,secondary,n=568; CV ctrl=0.262 shared=0.215; p(vs margin)=0.8155 p(vs 0)=0.2145
-I06,H1_batters,"Batters' dismissals (exposure = balls faced), careers >= 600 balls faced",0.00855931768358,-0.0271630269852381,0.0446402475774715,secondary,n=534; CV bowled+lbw=0.191 caught=0.183; p(vs margin)=0.0275 p(vs 0)=0.6735
-I06,H2_target120,H2 with target >= 120 balls,-0.1271685796560349,-0.2127094584300396,-0.0489884622387492,secondary,n=2449; r_ctrl=0.010 r_all=0.137; p(vs margin)=0.0005
-I06,H2_target240,H2 with target >= 240 balls,-0.1803876855253264,-0.3245488846676329,-0.0423420887579207,secondary,n=1094; r_ctrl=-0.016 r_all=0.164; p(vs margin)=0.0035
-I06,H2_prior60,H2 requiring >= 60 prior balls,-0.1103909864539415,-0.1754487775453123,-0.0484958066914678,secondary,n=3285; r_ctrl=0.032 r_all=0.142; p(vs margin)=0.0015
-I08,no_ipl,"excluding the IPL, min 15",6.439601466061608,2.023532191356952,11.25666870756251,secondary,"n=3547 venues=71 sigma=0.097 lrt_p=0.2395 H2 slope=6.440 [2.024,11.257] p=0.0045 H3 gain=0.0362 [0.0273,0.0476]"
-I06,H2_no_stumped,H2 with all-wicket baseline and target excluding stumped and hit wicket,-0.1476286971694975,-0.2116122369214436,-0.0851176756180966,secondary,n=3600; r_ctrl=0.018 r_all=0.166; p(vs margin)=0.0005
-I06,H2_pred_demeaned,H2 with predictors demeaned within season too,-0.1167753660969557,-0.1755401623243981,-0.0551848171865947,secondary,n=3600; r_ctrl=0.024 r_all=0.141; p(vs margin)=0.0005
-I08,first_half,"seasons <= 2019, min 15",2.061283855089497,-8.096214142025245,21.438327626953516,secondary,"n=2107 venues=57 sigma=0.000 lrt_p=1 H2 slope=2.061 [-8.096,21.438] p=0.4705 H3 gain=0.0398 [0.0279,0.0572]"
-I08,second_half,"seasons > 2019, min 15",21.684791056325775,-3.08101269984056,106.19728218351776,secondary,"n=2203 venues=65 sigma=0.000 lrt_p=1 H2 slope=21.685 [-3.081,106.197] p=0.0685 H3 gain=0.0299 [0.0225,0.0373]"
-I08,season_fe,"season fixed effects added (H3 not computed), min 15",8.024206662266447,-2.9172806546210115,21.34253279141456,secondary,"n=4620 venues=90 sigma=0.039 lrt_p=0.4446 H2 slope=8.024 [-2.917,21.343] p=0.1465"
-I06,C_perm_strata,Permutation null of CV difference: ctrl/shared labels shuffled within league x season strata (2000 draws),-0.002715121065276,-0.0331611941868221,0.0268045045620874,control,null sd=0.0154; observed 0.0854; share of null >= observed=0.0000
-I06,C_perm_bowler_season,"Literal permutation within bowler-season preserving counts: counts unchanged, statistic = observed",0.0854496001208985,,,control,identity by construction; reported for completeness
-I06,C_equal_cv_size,"Equal-CV simulation (true CV 0.3 both kinds, real exposures, 300 sims, 200 boot draws): share declaring H1",0.0166666666666666,,,control,mean estimated diff=-0.0008
-I36,a_monotone_positive_V,success rule,1.0,,,primary,"{'v_min': np.float64(0.0), 'v_nine_down_min': np.float64(6.277289802291878), 'v_zero_share': np.float64(0.006203741394403823), 'brier_new': np.float64(0.1781845260809267), 'brier_logistic': np.float64(0.18068333246081061), 'calibration_slope': np.float64(1.0516175160338412)}"
-I36,b_mse_non_inferior_within_1pct,success rule,0.0,,,primary,"{'all': -0.0037281989495955292, 'chases': -0.20920642866706185, 'first innings': 0.14505628517559388}"
-I36,c_winprob_calibrated_and_brier,success rule,1.0,,,primary,
-CORE,y_runs|bat|runs_ipl,"forecast correlation, all players",0.1914144156500182,0.0521295451788243,0.3332119852888797,secondary,
-CORE,y_runs|bat|runs_all,"forecast correlation, all players",0.2423276475504441,0.0954887780562007,0.371768304551875,secondary,
-CORE,y_runs|bat|effect_split,"forecast correlation, all players",0.0730116316719588,-0.0669897149730303,0.2000639652857987,secondary,
-CORE,y_runs|bat|effect_pooled,"forecast correlation, all players",0.2975437451210997,0.1693498256289553,0.4205450127143115,secondary,
-CORE,y_runs|bat|ss_mean,"forecast correlation, all players",0.3226841320246937,0.1930495813655915,0.4445531018427604,secondary,
-CORE,y_runs|bat|linear_blend,"forecast correlation, all players",0.3253459681587327,0.1760086627053444,0.4578960221553765,secondary,
-CORE,y_runs|bat|ols | base,"forecast correlation, all players",0.3164503427095915,0.1724941664612784,0.4426569680987054,secondary,one of the twelve stacks
-CORE,y_runs|bat|ridge | base,"forecast correlation, all players",0.3262187031982468,0.2065329148679797,0.4304302485030623,secondary,one of the twelve stacks
-CORE,y_runs|bat|forest | base,"forecast correlation, all players",0.3086934390691099,0.1705695627968191,0.4351512182097468,secondary,one of the twelve stacks
-CORE,y_runs|bat|boosting | base,"forecast correlation, all players",0.3312821477540762,0.1925728023520875,0.4560560270572929,secondary,one of the twelve stacks
-CORE,y_runs|bat|ols | base+granular,"forecast correlation, all players",0.2831065940458854,0.1452382853541299,0.4152328245748803,secondary,one of the twelve stacks
-CORE,y_runs|bat|ridge | base+granular,"forecast correlation, all players",0.333908665484133,0.2189991383092987,0.443179172636895,secondary,one of the twelve stacks
-CORE,y_runs|bat|forest | base+granular,"forecast correlation, all players",0.3524811950682233,0.2334027960528297,0.4660833930722698,secondary,one of the twelve stacks
-CORE,y_runs|bat|boosting | base+granular,"forecast correlation, all players",0.3185548270384095,0.2034889282306343,0.4236701256811095,secondary,one of the twelve stacks
-CORE,y_runs|bat|ols | base+granular+drift,"forecast correlation, all players",0.2818422094565764,0.1458103127008444,0.4139197414714817,secondary,one of the twelve stacks
-CORE,y_runs|bat|ridge | base+granular+drift,"forecast correlation, all players",0.3351028654258217,0.2221451570779941,0.4448515583381487,secondary,one of the twelve stacks
-CORE,y_runs|bat|forest | base+granular+drift,"forecast correlation, all players",0.3551304867026389,0.2333943151551729,0.4674945129212176,secondary,one of the twelve stacks
-CORE,y_runs|bat|boosting | base+granular+drift,"forecast correlation, all players",0.3089976353349026,0.183533880912305,0.4189870446564634,secondary,one of the twelve stacks
-CORE,y_runs|bowl|runs_ipl,"forecast correlation, all players",0.2266862575277907,0.0985516665658671,0.3374781516329955,secondary,
-CORE,y_runs|bowl|runs_all,"forecast correlation, all players",0.2151465570320536,0.0828619995388346,0.3345572185505386,secondary,
-CORE,y_runs|bowl|effect_split,"forecast correlation, all players",0.1872387966717114,0.0210958803787319,0.3353450623001791,secondary,
-CORE,y_runs|bowl|effect_pooled,"forecast correlation, all players",0.2609504545529679,0.08956842191011,0.4003552976203324,secondary,
-CORE,y_runs|bowl|ss_mean,"forecast correlation, all players",0.3015513531395439,0.1509973381203074,0.4202645289877661,secondary,
-CORE,y_runs|bowl|linear_blend,"forecast correlation, all players",0.2514685702654513,0.0983402666159269,0.377206091776643,secondary,
-CORE,y_runs|bowl|ols | base,"forecast correlation, all players",0.2395123658151501,0.0832374395952623,0.3742264164637541,secondary,one of the twelve stacks
-CORE,y_runs|bowl|ridge | base,"forecast correlation, all players",0.2433212562108586,0.1026414261403187,0.3642809061581674,secondary,one of the twelve stacks
-CORE,y_runs|bowl|forest | base,"forecast correlation, all players",0.246152483565453,0.1015364029447189,0.3766526552810561,secondary,one of the twelve stacks
-CORE,y_runs|bowl|boosting | base,"forecast correlation, all players",0.2660154320395748,0.115738198904868,0.3930462335759441,secondary,one of the twelve stacks
-CORE,y_runs|bowl|ols | base+granular,"forecast correlation, all players",0.2516108472442037,0.0907968306587327,0.3810462012389967,secondary,one of the twelve stacks
-CORE,y_runs|bowl|ridge | base+granular,"forecast correlation, all players",0.248541994357463,0.098735533451468,0.3712373705664787,secondary,one of the twelve stacks
-CORE,y_runs|bowl|forest | base+granular,"forecast correlation, all players",0.2631548357890506,0.1151456328491369,0.3898701524927961,secondary,one of the twelve stacks
-CORE,y_runs|bowl|boosting | base+granular,"forecast correlation, all players",0.2528016550526339,0.0986649741494869,0.383419764236998,secondary,one of the twelve stacks
-CORE,y_runs|bowl|ols | base+granular+drift,"forecast correlation, all players",0.2390434200522248,0.0773077226609356,0.3678045878428251,secondary,one of the twelve stacks
-CORE,y_runs|bowl|ridge | base+granular+drift,"forecast correlation, all players",0.257099070934926,0.1054593806685597,0.3780946162188026,secondary,one of the twelve stacks
-CORE,y_runs|bowl|forest | base+granular+drift,"forecast correlation, all players",0.2594273324073743,0.1131380988103826,0.3883660283652944,secondary,one of the twelve stacks
-CORE,y_runs|bowl|boosting | base+granular+drift,"forecast correlation, all players",0.2427311123667664,0.0888383794377848,0.3719232476651155,secondary,one of the twelve stacks
-CORE,y_wk|bat|runs_ipl,"forecast correlation, all players",-0.0719839788766824,-0.2238588914337862,0.0710602489834561,secondary,
-CORE,y_wk|bat|runs_all,"forecast correlation, all players",-0.0826630024784931,-0.2170117803741765,0.0478967362825968,secondary,
-CORE,y_wk|bat|effect_split,"forecast correlation, all players",0.0031629368376835,-0.1535979044967258,0.1587823708313255,secondary,
-CORE,y_wk|bat|effect_pooled,"forecast correlation, all players",-0.1466802704630666,-0.285364140713594,-0.0087091298255069,secondary,
-CORE,y_wk|bat|ss_mean,"forecast correlation, all players",-0.1574740947840741,-0.2959207562506213,-0.0180717992136645,secondary,
-CORE,y_wk|bat|linear_blend,"forecast correlation, all players",0.2341571448253,0.0835740380195041,0.3862894328667002,secondary,
-CORE,y_wk|bowl|runs_ipl,"forecast correlation, all players",-0.0218196216182604,-0.1321315161871215,0.0894572221561933,secondary,
-CORE,y_wk|bowl|runs_all,"forecast correlation, all players",0.0024111349782354,-0.1097465509071625,0.1259966284320139,secondary,
-CORE,y_wk|bowl|effect_split,"forecast correlation, all players",-0.0187283120888567,-0.1441344275948787,0.0975969169938648,secondary,
-CORE,y_wk|bowl|effect_pooled,"forecast correlation, all players",-0.0388840813161197,-0.1702145240221717,0.0895512595062238,secondary,
-CORE,y_wk|bowl|ss_mean,"forecast correlation, all players",-0.0169677922076236,-0.1242093132164534,0.0967063845005607,secondary,
-CORE,y_wk|bowl|linear_blend,"forecast correlation, all players",-0.0819297342735363,-0.2040145032433794,0.0468708868171855,secondary,
-CORE,y_full|bat|runs_ipl,"forecast correlation, all players",0.1246885257013908,-0.0026909148045734,0.2617106130517284,secondary,
-CORE,y_full|bat|runs_all,"forecast correlation, all players",0.1621668396079866,0.0321241443289655,0.2932919431700346,secondary,
-CORE,y_full|bat|effect_split,"forecast correlation, all players",0.0631570695813421,-0.0744722305883518,0.1875468412722899,secondary,
-CORE,y_full|bat|effect_pooled,"forecast correlation, all players",0.1761034692105482,0.0487848725952351,0.3063237916956378,secondary,
-CORE,y_full|bat|ss_mean,"forecast correlation, all players",0.191797801869081,0.0634527973000683,0.3230830282492289,secondary,
-CORE,y_full|bat|linear_blend,"forecast correlation, all players",0.1249415293390242,-0.0184450961918575,0.2617650663976231,secondary,
-CORE,y_full|bowl|runs_ipl,"forecast correlation, all players",0.1659842628368823,0.0442782259471839,0.2790605069233332,secondary,
-CORE,y_full|bowl|runs_all,"forecast correlation, all players",0.16954584985299,0.0516222298236388,0.2848334268781936,secondary,
-CORE,y_full|bowl|effect_split,"forecast correlation, all players",0.1367334146250467,-0.0262004366078633,0.2829899113368847,secondary,
-CORE,y_full|bowl|effect_pooled,"forecast correlation, all players",0.1839213643926151,0.0327738979111692,0.3135996311752346,secondary,
-CORE,y_full|bowl|ss_mean,"forecast correlation, all players",0.2270662857126466,0.0885188916135665,0.3394617006976201,secondary,
-CORE,y_full|bowl|linear_blend,"forecast correlation, all players",0.1579152026662451,0.0234790603559637,0.2718268664870547,secondary,
-I01,primary|bat|runs_residual-strike_rate,"non-IPL leagues, EQUIVALENT",0.0047071779646112,-0.0454640712150349,0.0543016995351865,primary,Holm TOST p=0.002
-I01,primary|bowl|runs_residual-economy,"non-IPL leagues, WORSE",-0.1232392442065272,-0.1886670650134294,-0.0603043790480619,primary,Holm TOST p=0.207
-I01,primary|bat|full_residual-raw_net,"non-IPL leagues, EQUIVALENT",-0.0040500127983646,-0.0622731386287945,0.054306511574265,primary,Holm TOST p=0.002
-I01,primary|bowl|full_residual-raw_net,"non-IPL leagues, EQUIVALENT",-0.029070243596753,-0.0781204311579175,0.0202260628568568,primary,Holm TOST p=0.002
-I01,success_rule,tests 1 and 2 both EQUIVALENT or BETTER (Holm),0.0,,,primary,
-I01,variant|IPL only|bat|runs_residual-strike_rate,IPL only: INCONCLUSIVE,0.0535778233449098,-0.0808532507897963,0.1726136203782824,secondary,
-I01,variant|IPL only|bowl|runs_residual-economy,IPL only: INCONCLUSIVE,-0.0343101356973035,-0.1790407732175626,0.0811808937089729,secondary,
-I01,variant|IPL only|bat|full_residual-raw_net,IPL only: EQUIVALENT,-0.0123033378719786,-0.1357529644539662,0.1045378629367713,secondary,
-I01,variant|IPL only|bowl|full_residual-raw_net,IPL only: EQUIVALENT,0.0103005845869298,-0.0918558337578188,0.101745895672411,secondary,
-I01,variant|all leagues|bat|runs_residual-strike_rate,all leagues: EQUIVALENT,0.0177994089808651,-0.0249928184413886,0.0600839543280336,secondary,
-I01,variant|all leagues|bowl|runs_residual-economy,all leagues: WORSE,-0.1036679212485645,-0.156696819450805,-0.0467282867194548,secondary,
-I01,variant|all leagues|bat|full_residual-raw_net,all leagues: EQUIVALENT,-0.0066774770901129,-0.052744680948914,0.0417168541661196,secondary,
-I01,variant|all leagues|bowl|full_residual-raw_net,all leagues: EQUIVALENT,-0.021028568209468,-0.0619787018050319,0.0199842946539825,secondary,
-I01,variant|league bbl|bat|runs_residual-strike_rate,league bbl: EQUIVALENT,0.0048890063757043,-0.0947539037583909,0.1221160328352048,secondary,
-I01,variant|league bbl|bowl|runs_residual-economy,league bbl: INCONCLUSIVE,-0.092945295816945,-0.2337130190373551,0.0593952566378629,secondary,
-I01,variant|league bbl|bat|full_residual-raw_net,league bbl: EQUIVALENT,0.0094228926140577,-0.1215586176044829,0.1299934522873515,secondary,
-I01,variant|league bbl|bowl|full_residual-raw_net,league bbl: INCONCLUSIVE,-0.0777718188773867,-0.2162060089307867,0.0550734880595868,secondary,
-I01,variant|league bpl|bat|runs_residual-strike_rate,league bpl: INCONCLUSIVE,0.0433694667402854,-0.1482614887499082,0.2087523018099748,secondary,
-I01,variant|league bpl|bowl|runs_residual-economy,league bpl: INCONCLUSIVE,-0.0351728485301833,-0.1975370864940991,0.1145650234869545,secondary,
-I01,variant|league bpl|bat|full_residual-raw_net,league bpl: INCONCLUSIVE,0.0821295833129661,-0.1928156242401139,0.3385296559640269,secondary,
-I01,variant|league bpl|bowl|full_residual-raw_net,league bpl: INCONCLUSIVE,-0.0020578604482089,-0.1631709428944328,0.1761125490020045,secondary,
-I01,variant|league cpl|bat|runs_residual-strike_rate,league cpl: INCONCLUSIVE,-0.0447969205934789,-0.1803451056503002,0.0786711177906115,secondary,
-I01,variant|league cpl|bowl|runs_residual-economy,league cpl: WORSE,-0.1254828270900378,-0.3373260655147659,-0.0196021417095735,secondary,
-I01,variant|league cpl|bat|full_residual-raw_net,league cpl: INCONCLUSIVE,0.0110319380547139,-0.119396336866124,0.1547545961295659,secondary,
-I01,variant|league cpl|bowl|full_residual-raw_net,league cpl: INCONCLUSIVE,-0.0095878813590596,-0.1502596305258494,0.1116879763201382,secondary,
-I01,variant|league ipl|bat|runs_residual-strike_rate,league ipl: INCONCLUSIVE,0.0535778233449098,-0.0808532507897963,0.1726136203782824,secondary,
-I01,variant|league ipl|bowl|runs_residual-economy,league ipl: INCONCLUSIVE,-0.0343101356973035,-0.1790407732175626,0.0811808937089729,secondary,
-I01,variant|league ipl|bat|full_residual-raw_net,league ipl: EQUIVALENT,-0.0123033378719786,-0.1357529644539662,0.1045378629367713,secondary,
-I01,variant|league ipl|bowl|full_residual-raw_net,league ipl: EQUIVALENT,0.0103005845869298,-0.0918558337578188,0.101745895672411,secondary,
-I01,variant|league ntb|bat|runs_residual-strike_rate,league ntb: EQUIVALENT,-0.0067964419500591,-0.0707713895946632,0.0538714103613759,secondary,
-I01,variant|league ntb|bowl|runs_residual-economy,league ntb: WORSE,-0.1338465446424529,-0.217201008243134,-0.0531963665608428,secondary,
-I01,variant|league ntb|bat|full_residual-raw_net,league ntb: EQUIVALENT,-0.0253834605387682,-0.1037100547383947,0.0451045152735996,secondary,
-I01,variant|league ntb|bowl|full_residual-raw_net,league ntb: EQUIVALENT,-0.0412990994796949,-0.108832641952686,0.0255877934317546,secondary,
-I01,variant|league psl|bat|runs_residual-strike_rate,league psl: INCONCLUSIVE,0.0864581824570777,-0.1401016451920434,0.2309248955084349,secondary,
-I01,variant|league psl|bowl|runs_residual-economy,league psl: INCONCLUSIVE,-0.0620678551019564,-0.3131223218417724,0.1880323594822598,secondary,
-I01,variant|league psl|bat|full_residual-raw_net,league psl: INCONCLUSIVE,-0.0290659246300435,-0.2847578551451914,0.1467082708019988,secondary,
-I01,variant|league psl|bowl|full_residual-raw_net,league psl: INCONCLUSIVE,0.0414169332284778,-0.1500324260858628,0.2524034234161708,secondary,
-I01,variant|league sat|bat|runs_residual-strike_rate,league sat: INCONCLUSIVE,0.075540731914703,-0.2403894305097617,0.2137889720616855,secondary,
-I01,variant|league sat|bowl|runs_residual-economy,league sat: INCONCLUSIVE,-0.1800560416674084,-0.4531659860053138,0.1543451642215482,secondary,
-I01,variant|league sat|bat|full_residual-raw_net,league sat: INCONCLUSIVE,0.0249635087177793,-0.2236210711348712,0.1854089356662787,secondary,
-I01,variant|league sat|bowl|full_residual-raw_net,league sat: INCONCLUSIVE,-0.10760315400218,-0.3703643581087728,0.3152847710011784,secondary,
-I01,variant|league sma,too few pairs,,,,dropped,63 pairs
-I01,variant|non-IPL excluding 2020-21|bat|runs_residual-strike_rate,non-IPL excluding 2020-21: EQUIVALENT,0.0008437188060492,-0.0558209056717079,0.0507093352664596,secondary,
-I01,variant|non-IPL excluding 2020-21|bowl|runs_residual-economy,non-IPL excluding 2020-21: WORSE,-0.1131810319822463,-0.1767213351295822,-0.0443988966249465,secondary,
-I01,variant|non-IPL excluding 2020-21|bat|full_residual-raw_net,non-IPL excluding 2020-21: EQUIVALENT,-0.0053773901375185,-0.0690086183306287,0.0584118506242917,secondary,
-I01,variant|non-IPL excluding 2020-21|bowl|full_residual-raw_net,non-IPL excluding 2020-21: EQUIVALENT,-0.0267294691514274,-0.0764823049438449,0.0253614900226991,secondary,
-I01,"variant|non-IPL, at least 60 balls|bat|runs_residual-strike_rate","non-IPL, at least 60 balls: EQUIVALENT",0.0047071779646112,-0.041311688067572,0.055235165738296,secondary,
-I01,"variant|non-IPL, at least 60 balls|bowl|runs_residual-economy","non-IPL, at least 60 balls: WORSE",-0.1232392442065272,-0.1890135291664634,-0.0618002719629738,secondary,
-I01,"variant|non-IPL, at least 60 balls|bat|full_residual-raw_net","non-IPL, at least 60 balls: EQUIVALENT",-0.0040500127983646,-0.0626308821357491,0.0523194377594335,secondary,
-I01,"variant|non-IPL, at least 60 balls|bowl|full_residual-raw_net","non-IPL, at least 60 balls: EQUIVALENT",-0.029070243596753,-0.0816359610461931,0.0162130049346208,secondary,
-I01,"variant|non-IPL, at least 240 balls|bat|runs_residual-strike_rate","non-IPL, at least 240 balls: INCONCLUSIVE",0.0122367995883212,-0.1195439732336615,0.1734454660368216,secondary,
-I01,"variant|non-IPL, at least 240 balls|bowl|runs_residual-economy","non-IPL, at least 240 balls: WORSE",-0.1716558707893649,-0.3056951495896274,-0.0574463350214251,secondary,
-I01,"variant|non-IPL, at least 240 balls|bat|full_residual-raw_net","non-IPL, at least 240 balls: INCONCLUSIVE",0.0112613808073959,-0.1280924001385529,0.1682705932014211,secondary,
-I01,"variant|non-IPL, at least 240 balls|bowl|full_residual-raw_net","non-IPL, at least 240 balls: INCONCLUSIVE",-0.0592313176064858,-0.20548862416539,0.0772036552260274,secondary,
-I01,variant|season x role|bat|runs_residual-strike_rate,centred within league x season x role,0.0138942000555956,-0.0307764935805934,0.0568034490075846,secondary,
-I01,variant|spearman|bat|runs_residual-strike_rate,rank correlation,-0.0116936260348034,-0.0583523492940712,0.0400466624411915,secondary,
-I01,variant|season x role|bowl|runs_residual-economy,centred within league x season x role,-0.0823213952364537,-0.1477958996428409,-0.026700694577305,secondary,
-I01,variant|spearman|bowl|runs_residual-economy,rank correlation,-0.1539895150000056,-0.2218830956782557,-0.0912613485416389,secondary,
-I01,variant|season x role|bat|full_residual-raw_net,centred within league x season x role,0.0060016905857912,-0.0506161671406493,0.0619575962884837,secondary,
-I01,variant|spearman|bat|full_residual-raw_net,rank correlation,-0.0147745216307606,-0.0684914902157577,0.0395604643172693,secondary,
-I01,variant|season x role|bowl|full_residual-raw_net,centred within league x season x role,-0.0182526236263095,-0.0673269290275059,0.0317589601542683,secondary,
-I01,variant|spearman|bowl|full_residual-raw_net,rank correlation,-0.0291556646909332,-0.0765054963109364,0.0159387817502823,secondary,
-I01,control|lag1|bat|runs_residual,placebo: repeatability by distance (must fall with lag),0.2948492506571296,,,control,
-I01,control|lag1|bat|strike_rate,placebo: repeatability by distance (must fall with lag),0.2901420726925184,,,control,
-I01,control|lag1|bowl|runs_residual,placebo: repeatability by distance (must fall with lag),0.293030529071867,,,control,
-I01,control|lag1|bowl|economy,placebo: repeatability by distance (must fall with lag),0.4162697732783942,,,control,
-I01,control|lag2|bat|runs_residual,placebo: repeatability by distance (must fall with lag),0.1635257314461552,,,control,
-I01,control|lag2|bat|strike_rate,placebo: repeatability by distance (must fall with lag),0.1818812464803179,,,control,
-I01,control|lag2|bowl|runs_residual,placebo: repeatability by distance (must fall with lag),0.2526949584862096,,,control,
-I01,control|lag2|bowl|economy,placebo: repeatability by distance (must fall with lag),0.3803501001183608,,,control,
-I01,control|shuffled|bat|runs_residual,players shuffled within league x season,0.0277538164430253,,,control,
-I01,control|shuffled|bat|strike_rate,players shuffled within league x season,0.0176860426401887,,,control,
-I01,control|shuffled|bowl|runs_residual,players shuffled within league x season,-0.0308037922361335,,,control,
-I01,control|shuffled|bowl|economy,players shuffled within league x season,-0.0031142276308902,,,control,
-I01,variant|cost 0.0|bat|full_residual-raw_net,wicket cost 0.0 runs,-0.1062567537925328,-0.183543508730016,-0.0331831853035,secondary,
-I01,variant|cost 0.0|bowl|full_residual-raw_net,wicket cost 0.0 runs,-0.1880950146603057,-0.2603518889641812,-0.1120482709121305,secondary,
-I01,variant|cost 2.0|bat|full_residual-raw_net,wicket cost 2.0 runs,-0.0655999409952767,-0.1313693815710465,0.0006162612443438,secondary,
-I01,variant|cost 2.0|bowl|full_residual-raw_net,wicket cost 2.0 runs,-0.1226609089590242,-0.1840343725463382,-0.0604981284969104,secondary,
-I01,variant|cost 4.0|bat|full_residual-raw_net,wicket cost 4.0 runs,-0.0269936191211626,-0.0853298969578221,0.0304069086335277,secondary,
-I01,variant|cost 4.0|bowl|full_residual-raw_net,wicket cost 4.0 runs,-0.0622639923264706,-0.115811530366607,-0.0088091825825641,secondary,
-I01,variant|cost 4.7|bat|full_residual-raw_net,wicket cost 4.7 runs,-0.0146990472195059,-0.0730134085297495,0.0406732005050716,secondary,
-I01,variant|cost 4.7|bowl|full_residual-raw_net,wicket cost 4.7 runs,-0.0441568591780107,-0.0973479767116849,0.0058018782455495,secondary,
-I01,variant|cost 6.0|bat|full_residual-raw_net,wicket cost 6.0 runs,0.0059661454282381,-0.0537640645812258,0.0634799610406953,secondary,
-I01,variant|cost 6.0|bowl|full_residual-raw_net,wicket cost 6.0 runs,-0.0154487449523058,-0.0673589685407203,0.0320765339808199,secondary,
-I01,variant|cost 9.0|bat|full_residual-raw_net,wicket cost 9.0 runs,0.0422084668633654,-0.0205859756138401,0.1068974500119184,secondary,
-I01,variant|cost 9.0|bowl|full_residual-raw_net,wicket cost 9.0 runs,0.0283389335421317,-0.0286353973230854,0.0770123966571795,secondary,
-I01,variant|IPL joint|bat|runs_residual-strike_rate,"IPL, joint specification",0.0316,-0.0672,0.1333,secondary,
-I01,variant|IPL joint|bat|runs_effect-strike_rate,"IPL, joint specification",-0.0071,-0.2108,0.1635,secondary,
-I01,variant|IPL joint|bat|full_residual-raw_net,"IPL, joint specification",-0.0377,-0.1487,0.0801,secondary,
-I01,variant|IPL joint|bat|full_effect-raw_net,"IPL, joint specification",-0.112,-0.3013,0.0701,secondary,
-I01,variant|IPL joint|bat|full_effect-strike_rate,"IPL, joint specification",-0.2337,-0.4535,-0.0462,secondary,
-I01,variant|IPL joint|bowl|runs_residual-economy,"IPL, joint specification",-0.0194,-0.1419,0.0911,secondary,
-I01,variant|IPL joint|bowl|runs_effect-economy,"IPL, joint specification",-0.0111,-0.2099,0.1538,secondary,
-I01,variant|IPL joint|bowl|full_residual-raw_net,"IPL, joint specification",0.0103,-0.0818,0.0948,secondary,
-I01,variant|IPL joint|bowl|full_effect-raw_net,"IPL, joint specification",0.0284,-0.1476,0.1843,secondary,
-I01,variant|IPL joint|bowl|full_effect-economy,"IPL, joint specification",-0.1652,-0.3745,0.0271,secondary,
-I01,variant|IPL split|bat|runs_residual-strike_rate,"IPL, split specification",0.0473,-0.0483,0.1504,secondary,
-I01,variant|IPL split|bat|runs_effect-strike_rate,"IPL, split specification",-0.0149,-0.2102,0.1472,secondary,
-I01,variant|IPL split|bat|full_residual-raw_net,"IPL, split specification",-0.0333,-0.1378,0.0764,secondary,
-I01,variant|IPL split|bat|full_effect-raw_net,"IPL, split specification",-0.0823,-0.2762,0.1045,secondary,
-I01,variant|IPL split|bat|full_effect-strike_rate,"IPL, split specification",-0.204,-0.4156,-0.0147,secondary,
-I01,variant|IPL split|bowl|runs_residual-economy,"IPL, split specification",-0.0298,-0.1525,0.0791,secondary,
-I01,variant|IPL split|bowl|runs_effect-economy,"IPL, split specification",-0.0073,-0.1824,0.1451,secondary,
-I01,variant|IPL split|bowl|full_residual-raw_net,"IPL, split specification",0.0054,-0.0778,0.0824,secondary,
-I01,variant|IPL split|bowl|full_effect-raw_net,"IPL, split specification",0.0995,-0.0612,0.2375,secondary,
-I01,variant|IPL split|bowl|full_effect-economy,"IPL, split specification",-0.0942,-0.2828,0.0687,secondary,
-I05,reliability|bat|all leagues|ability,adjacent-season r of ability,0.188256587713068,0.1031447476000878,0.2719473399531996,secondary,
-I05,reliability|bat|all leagues|intent,adjacent-season r of intent,0.3943110791069794,0.3054808474451737,0.4748967278051066,primary,
-I05,reliability|bat|IPL|ability,adjacent-season r of ability,0.2002080235378296,0.043145620889404,0.3461137192920142,secondary,
-I05,reliability|bat|IPL|intent,adjacent-season r of intent,0.4811154134009943,0.3243371342962195,0.6087271087934073,secondary,
-I05,reliability|bowl|all leagues|ability,adjacent-season r of ability,0.189217699738605,0.0985669124542118,0.2805695853413249,secondary,
-I05,reliability|bowl|all leagues|intent,adjacent-season r of intent,0.2795557629647586,0.1890917649872434,0.3656018026230768,secondary,
-I05,reliability|bowl|IPL|ability,adjacent-season r of ability,0.2096798866836464,0.0042763658232178,0.3679297289498183,secondary,
-I05,reliability|bowl|IPL|intent,adjacent-season r of intent,0.3635771127178661,0.1476972240180183,0.5211970838274239,secondary,
-I05,control|rotation -90,"reliability of the axis at this angle in the (runs, wicket) plane",0.1793993541851193,0.0878951185204975,0.2637870715713042,control,
-I05,control|rotation -75,"reliability of the axis at this angle in the (runs, wicket) plane",0.3187262926920141,0.2271081313693028,0.3968206521109694,control,
-I05,control|rotation -60,"reliability of the axis at this angle in the (runs, wicket) plane",0.3873740101875001,0.2950119132079573,0.4579240212272863,control,
-I05,control|rotation -45,"reliability of the axis at this angle in the (runs, wicket) plane",0.3943110791069794,0.3084754790870312,0.4656727979261997,control,
-I05,control|rotation -30,"reliability of the axis at this angle in the (runs, wicket) plane",0.3767855468154417,0.2928885724822285,0.4494355652152614,control,
-I05,control|rotation -15,"reliability of the axis at this angle in the (runs, wicket) plane",0.3502167850795856,0.2745541466362715,0.4258771040632344,control,
-I05,control|rotation 0,"reliability of the axis at this angle in the (runs, wicket) plane",0.3187974796376812,0.2433540488438497,0.3946083738326564,control,
-I05,control|rotation 15,"reliability of the axis at this angle in the (runs, wicket) plane",0.2825386988076598,0.2185823539486884,0.3621012146097003,control,
-I05,control|rotation 30,"reliability of the axis at this angle in the (runs, wicket) plane",0.2396806581362766,0.1791624626342113,0.3158893974225547,control,
-I05,control|rotation 45,"reliability of the axis at this angle in the (runs, wicket) plane",0.1882565880771806,0.1152046390427463,0.2715783242454087,control,
-I05,control|rotation 60,"reliability of the axis at this angle in the (runs, wicket) plane",0.1319070479247918,0.0492059620289856,0.2293997713504982,control,
-I05,control|rotation 75,"reliability of the axis at this angle in the (runs, wicket) plane",0.1031579379329324,0.0220756364985594,0.2025276060782844,control,
-I05,control|rotation 90,"reliability of the axis at this angle in the (runs, wicket) plane",0.1793993541851192,0.0878951185204974,0.2637870715713042,control,
-I05,control|shuffled players,intent with players shuffled between samples,0.0079413340413415,-0.0726515534152772,0.0820700834880405,control,
-I05,primary|H1_holds,pre-specified rule,1.0,,,primary,"{'H1_r': np.float64(0.3943110791069794), 'H1_lo': np.float64(0.30548084744517373), 'raw_tradeoff': np.float64(-0.15747409478407418), 'partial': np.float64(0.06827559197483232), 'reduction': np.float64(0.5664328658726334), 'reduction_lo': -3.4629154406069254, 'reduction_hi': 0.98462974585817, 'p_holm_h1': np.float64(0.0009995002498750624), 'p_holm_h2': np.float64(0.19299975012493753)}"
-I05,primary|H2_holds,pre-specified rule,0.0,,,primary,"{'H1_r': np.float64(0.3943110791069794), 'H1_lo': np.float64(0.30548084744517373), 'raw_tradeoff': np.float64(-0.15747409478407418), 'partial': np.float64(0.06827559197483232), 'reduction': np.float64(0.5664328658726334), 'reduction_lo': -3.4629154406069254, 'reduction_hi': 0.98462974585817, 'p_holm_h1': np.float64(0.0009995002498750624), 'p_holm_h2': np.float64(0.19299975012493753)}"
-I05,primary|success,pre-specified rule,0.0,,,primary,"{'H1_r': np.float64(0.3943110791069794), 'H1_lo': np.float64(0.30548084744517373), 'raw_tradeoff': np.float64(-0.15747409478407418), 'partial': np.float64(0.06827559197483232), 'reduction': np.float64(0.5664328658726334), 'reduction_lo': -3.4629154406069254, 'reduction_hi': 0.98462974585817, 'p_holm_h1': np.float64(0.0009995002498750624), 'p_holm_h2': np.float64(0.19299975012493753)}"
-I03,lag|bat|lag1,model-free lag covariance,0.0089566296753404,0.0070360853348234,0.0112418444556358,secondary,
-I03,lag|bat|lag2,model-free lag covariance,0.0057806631752922,0.0038090532588017,0.0078569651048693,secondary,
-I03,lag|bat|lag3,model-free lag covariance,0.0066581826484898,0.0047108652870714,0.0089878484023648,secondary,
-I03,lag|bat|lag4,model-free lag covariance,0.0053653759835502,0.0032568466501565,0.0076722889710893,secondary,
-I03,lag|bat|lag5,model-free lag covariance,0.0066472916544426,0.0043855336987707,0.0088603778795587,secondary,
-I03,lag|bat|lag1_minus_lag45,model-free lag covariance,0.0030281064582016,0.0014622812752396,0.004751963866692,secondary,
-I03,lag|bowl|lag1,model-free lag covariance,0.0048184080297931,0.0034629784600142,0.0063481004881901,secondary,
-I03,lag|bowl|lag2,model-free lag covariance,0.0042326474113553,0.0028697685058827,0.0056148707311354,secondary,
-I03,lag|bowl|lag3,model-free lag covariance,0.0042324426833527,0.0026209476930827,0.0059190914576196,secondary,
-I03,lag|bowl|lag4,model-free lag covariance,0.0035418506351813,0.0019766743708502,0.0052567562379269,secondary,
-I03,lag|bowl|lag5,model-free lag covariance,0.0046632037698409,0.0027881712522042,0.0067386681283377,secondary,
-I03,lag|bowl|lag1_minus_lag45,model-free lag covariance,0.000791883082187,-0.00021993079149,0.0018729057797396,secondary,
-I03,primary|bat,q>0 supported=True,0.0006896420225222,,,primary,"bootstrap p=0.0020, Holm 0.0040, asymptotic p=1.88e-09, gamma=0.79"
-I03,primary|bowl,q>0 supported=True,0.0003603886963302,,,primary,"bootstrap p=0.0020, Holm 0.0040, asymptotic p=3.152e-07, gamma=1.07"
-I03,variant|bat|IPL only,IPL only,0.0008661114173209,,,secondary,"asymptotic p=0.0006653, gamma=0.85"
-I03,variant|bat|minimum 30 weighted balls,minimum 30 weighted balls,0.0004070360714995,,,secondary,"asymptotic p=9.859e-05, gamma=0.62"
-I03,variant|bat|minimum 60 weighted balls,minimum 60 weighted balls,0.0002586358559326,,,secondary,"asymptotic p=0.012, gamma=0.50"
-I03,"variant|bat|noise: constant multiplier (gamma 1, b 0)","noise: constant multiplier (gamma 1, b 0)",0.0007684249942609,,,secondary,asymptotic p=5.041e-18
-I03,variant|bat|noise: power law without match effect,noise: power law without match effect,0.0006896420225222,,,secondary,free a and gamma; b free as in the primary (a b = 0 fit not separately run)
-I03,variant|bowl|IPL only,IPL only,0.0003924943394108,,,secondary,"asymptotic p=0.008424, gamma=1.19"
-I03,variant|bowl|minimum 30 weighted balls,minimum 30 weighted balls,0.0002389394081319,,,secondary,"asymptotic p=0.0007557, gamma=0.84"
-I03,variant|bowl|minimum 60 weighted balls,minimum 60 weighted balls,0.0001881527483338,,,secondary,"asymptotic p=0.008979, gamma=0.66"
-I03,"variant|bowl|noise: constant multiplier (gamma 1, b 0)","noise: constant multiplier (gamma 1, b 0)",0.0001226003622021,,,secondary,asymptotic p=0.02752
-I03,variant|bowl|noise: power law without match effect,noise: power law without match effect,0.0003603886963302,,,secondary,free a and gamma; b free as in the primary (a b = 0 fit not separately run)
-I03,variant|student-t innovations,Student-t innovations,,,,dropped,not run: no closed-form filter; the lag-covariance table is the robustness check instead
-I03,variant|prior mean by log n,prior mean as a function of log n,,,,dropped,"not run in the primary pass; deferred, see research log"
-I19,primary|bat,"80% interval coverage within [0.75, 0.85] and CI covering 0.80: False",0.731974921630094,0.6708041843739785,0.7893124527783502,primary,
-I19,primary|bowl,"80% interval coverage within [0.75, 0.85] and CI covering 0.80: False",0.6597938144329897,0.5997302232648013,0.7117480663220668,primary,
-I19,recalibration|bat,walk-forward scale factor; kept=False,0.0490580762190515,-0.0046575439374603,0.125981245660374,primary,complexity rule: >= 0.01 nat with interval above 0
-I19,crps|bat,"mean CRPS, uncalibrated Gaussian",0.1027871682450782,,,secondary,
-I19,crps|bat|constant variance,baseline: constant sd = rms of past errors,0.1031125451657228,,,secondary,
-I19,variant|bat|student t5,"log score, Student-t(5) predictive minus Gaussian",0.0090565444708942,,,secondary,
-I19,variant|bat|short target (balls below median),80% coverage,0.7084639498432602,,,secondary,
-I19,variant|bat|long target (balls above median),80% coverage,0.7554858934169278,,,secondary,
-I19,control|bat|permuted forecasts,80% coverage of intervals centred on permuted forecasts (must be far below 0.80),0.6363636363636364,,,control,
-I19,recalibration|bowl,walk-forward scale factor; kept=True,0.1042855923724823,0.0407680803667674,0.179673370136502,primary,complexity rule: >= 0.01 nat with interval above 0
-I19,crps|bowl,"mean CRPS, uncalibrated Gaussian",0.0962740941173643,,,secondary,
-I19,crps|bowl|constant variance,baseline: constant sd = rms of past errors,0.0955926079177796,,,secondary,
-I19,variant|bowl|student t5,"log score, Student-t(5) predictive minus Gaussian",-0.0285107524474089,,,secondary,
-I19,variant|bowl|short target (balls below median),80% coverage,0.6902654867256637,,,secondary,
-I19,variant|bowl|long target (balls above median),80% coverage,0.6294117647058823,,,secondary,
-I19,control|bowl|permuted forecasts,80% coverage of intervals centred on permuted forecasts (must be far below 0.80),0.6185567010309279,,,control,
-I19,ranking|bat,share of the top 10 whose 95% rank interval lies in the top half,1.0,,,secondary,3237 players
-I19,ranking|bowl,share of the top 10 whose 95% rank interval lies in the top half,0.9,,,secondary,2447 players
-I34,first_run|runs,"runs residual, first run",0.00415,,,secondary,"raw rho 0.01638, permutation p 0.001; excess below the 0.006 margin"
-I34,first_run|boundary,boundary residual WITHOUT state adjustment,0.01286,,,failed,raw rho 0.03023; phase clustering mistaken for streakiness; discarded and redone with state
-I34,first_run|dismissal_after_dot,H3 with within-innings permutation,-0.02502,,,failed,the null moved dismissals to places they cannot be (a dismissal ends the sequence); replaced by a cluster-robust regression
-I34,primary|runs,supported=False,0.0041509261108167,0.0017135651349042,0.0065882870867292,primary,"raw rho=0.01638; permutation p=0.0010, Holm 0.0020"
-I34,primary|boundary,supported=False,0.0015222182615886,-0.0008437077497031,0.0038881442728805,primary,"raw rho=0.01012; permutation p=0.1820, Holm 0.1820"
-I34,primary|dismissal_after_dot,supported=True,0.0073473763790901,0.0051714876311731,0.0095232651270072,primary,"raw rho=0.00735; permutation p=0.0000, Holm 0.0000"
-I34,variant|lag 2,"runs residual, lag 2",0.0146240908102206,0.012149726965447,0.0170984546549942,secondary,
-I34,variant|lag 3,"runs residual, lag 3",0.0133529031650617,0.0108039945902245,0.0159018117398989,secondary,
-I34,variant|balls faced 1-6,"runs residual, later ball balls faced 1-6",0.0211806359662345,0.0168824032275655,0.0254788687049035,secondary,
-I34,variant|balls faced 7-15,"runs residual, later ball balls faced 7-15",0.010916233099667,0.006740300079184,0.0150921661201501,secondary,
-I34,variant|balls faced 16+,"runs residual, later ball balls faced 16+",0.0179655437953792,0.0138852077303753,0.0220458798603831,secondary,
-I34,variant|excluding the first three balls,later ball is at least the fourth,0.0152735776312168,0.0127159167686207,0.0178312384938129,secondary,
-I34,variant|league bbl,"runs residual, bbl",0.0146834634388644,0.0074138865999169,0.0219530402778119,secondary,
-I34,variant|league bpl,"runs residual, bpl",0.0171239839555439,0.0090107524669043,0.0252372154441835,secondary,
-I34,variant|league cpl,"runs residual, cpl",0.0311993196748993,0.0225080748461431,0.0398905645036554,secondary,
-I34,variant|league ipl,"runs residual, ipl",0.0144130012581771,0.0084751648436556,0.0203508376726987,secondary,
-I34,variant|league ntb,"runs residual, ntb",0.0097353680997537,0.0052779652773515,0.0141927709221558,secondary,
-I34,variant|league psl,"runs residual, psl",0.0191027351480913,0.0107057780928012,0.0274996922033814,secondary,
-I34,variant|league sat,"runs residual, sat",0.0208272957475169,0.0063259400798714,0.0353286514151624,secondary,
-I34,variant|league sma,"runs residual, sma",0.0215247395153871,0.0151387983008756,0.0279106807298986,secondary,
-I34,variant|innings 1,"runs residual, innings 1",0.015633304265932,0.0122421085886239,0.0190244999432401,secondary,
-I34,variant|innings 2,"runs residual, innings 2",0.0171852870137708,0.013680045729845,0.0206905282976966,secondary,
-I34,variant|previous ball a boundary,runs residual vs previous-ball boundary indicator,0.0142513846588768,,,secondary,
-I34,variant|bowler effect removed,runs residual also adjusted for the as-of bowler effect,0.0160396628711583,0.0136034766180331,0.0184758491242836,secondary,
-I34,variant|runs|same over (same bowler),"runs residual, pairs same over (same bowler)",0.022129390078572,0.0191701567440866,0.0250886234130573,secondary,
-I34,variant|runs|across an over boundary,"runs residual, pairs across an over boundary",-0.0022788569258736,-0.0063965831651437,0.0018388693133964,secondary,
-I34,variant|boundary|same over (same bowler),"boundary residual, pairs same over (same bowler)",0.0148296919210737,0.0119689187423464,0.0176904650998009,secondary,
-I34,variant|boundary|across an over boundary,"boundary residual, pairs across an over boundary",-0.0044532378537272,-0.0085329627031955,-0.000373513004259,secondary,
-I34,variant|dismissal after dot|same over (same bowler),"dismissal residual on previous dot, pairs same over (same bowler)",0.0085671136966077,0.005954530241287,0.0111796971519284,secondary,
-I34,variant|dismissal after dot|across an over boundary,"dismissal residual on previous dot, pairs across an over boundary",0.0043365566962307,0.0004047017374846,0.0082684116549768,secondary,
-I34,control|shuffled across a batter's balls,"order destroyed, batter kept",0.0058052202629728,,,control,
-I34,control|shuffled across batters,all balls shuffled,0.0009903555067185,,,control,
-I34,control|independent simulated balls,"same grouping, independent noise",0.0003926502267601,,,control,
-I33,y_runs|bat|linear_blend,paired difference in r versus Marcel,0.0257696885490226,-0.0738147926936349,0.1346015060861429,primary,
-I33,y_runs|bat|drift,paired difference in r versus Marcel,0.0231078524149835,-0.0318085323021354,0.0697846823856015,primary,
-I33,y_runs|bat|ols|base,paired difference in r versus Marcel,0.0168740630998813,-0.0799541722088625,0.1211648503390122,secondary,
-I33,y_runs|bat|ridge|base,paired difference in r versus Marcel,0.0266424235885367,-0.0889859640991497,0.1442223114713889,secondary,
-I33,y_runs|bat|forest|base,paired difference in r versus Marcel,0.0091171594593998,-0.0631794341392163,0.0800702997423669,secondary,
-I33,y_runs|bat|boosting|base,paired difference in r versus Marcel,0.0317058681443661,-0.0581195958548394,0.1188620614951115,secondary,
-I33,y_runs|bat|ols|base+granular,paired difference in r versus Marcel,-0.0164696855638247,-0.1416015552272255,0.0998527475930527,secondary,
-I33,y_runs|bat|ridge|base+granular,paired difference in r versus Marcel,0.0343323858744228,-0.0657323799459801,0.1319411704609879,secondary,
-I33,y_runs|bat|forest|base+granular,paired difference in r versus Marcel,0.0529049154585132,-0.0270714796267443,0.1314106570980544,secondary,
-I33,y_runs|bat|boosting|base+granular,paired difference in r versus Marcel,0.0189785474286993,-0.077152015109447,0.1139143713540269,secondary,
-I33,y_runs|bat|ols|base+granular+drift,paired difference in r versus Marcel,-0.0177340701531337,-0.1399829460824788,0.0955460613892813,secondary,
-I33,y_runs|bat|ridge|base+granular+drift,paired difference in r versus Marcel,0.0355265858161115,-0.0610382791727727,0.1332587367106288,secondary,
-I33,y_runs|bat|forest|base+granular+drift,paired difference in r versus Marcel,0.0555542070929288,-0.0296136082582314,0.1364430051623584,secondary,
-I33,y_runs|bat|boosting|base+granular+drift,paired difference in r versus Marcel,0.0094213557251925,-0.0902199379626332,0.1136554034575295,secondary,
-I33,y_runs|bowl|linear_blend,paired difference in r versus Marcel,-0.0085806700078753,-0.0805051245132451,0.067930447214415,primary,
-I33,y_runs|bowl|drift,paired difference in r versus Marcel,0.0415021128662173,-0.0217309239956019,0.1061755400868293,primary,
-I33,y_runs|bowl|ols|base,paired difference in r versus Marcel,-0.0205368744581765,-0.1111971717804039,0.0669742997090074,secondary,
-I33,y_runs|bowl|ridge|base,paired difference in r versus Marcel,-0.0167279840624679,-0.0883880059516661,0.0653607337598495,secondary,
-I33,y_runs|bowl|forest|base,paired difference in r versus Marcel,-0.0138967567078736,-0.0911298602517752,0.0745377413111724,secondary,
-I33,y_runs|bowl|boosting|base,paired difference in r versus Marcel,0.0059661917662481,-0.0804047747822225,0.0904217689673372,secondary,
-I33,y_runs|bowl|ols|base+granular,paired difference in r versus Marcel,-0.0084383930291229,-0.0977457788630444,0.0731213130370661,secondary,
-I33,y_runs|bowl|ridge|base+granular,paired difference in r versus Marcel,-0.0115072459158636,-0.0860913460881317,0.0538586639703319,secondary,
-I33,y_runs|bowl|forest|base+granular,paired difference in r versus Marcel,0.0031055955157239,-0.0767296220760671,0.0942221523722829,secondary,
-I33,y_runs|bowl|boosting|base+granular,paired difference in r versus Marcel,-0.0072475852206927,-0.1065740370276838,0.0878876793808731,secondary,
-I33,y_runs|bowl|ols|base+granular+drift,paired difference in r versus Marcel,-0.0210058202211018,-0.1258306266822643,0.0685765232640473,secondary,
-I33,y_runs|bowl|ridge|base+granular+drift,paired difference in r versus Marcel,-0.0029501693384006,-0.0779464515844659,0.0627485678138564,secondary,
-I33,y_runs|bowl|forest|base+granular+drift,paired difference in r versus Marcel,-0.0006219078659523,-0.0755417233868049,0.0843826016835878,secondary,
-I33,y_runs|bowl|boosting|base+granular+drift,paired difference in r versus Marcel,-0.0173181279065602,-0.110612527459205,0.0745285347712289,secondary,
-I33,y_wk|bat|linear_blend,paired difference in r versus Marcel,0.0600910407088963,-0.0550737165261345,0.1617413991993538,secondary,
-I33,y_wk|bat|drift,paired difference in r versus Marcel,-0.3315401989004779,-0.5902979289336518,-0.1000475451547027,secondary,
-I33,y_wk|bowl|linear_blend,paired difference in r versus Marcel,-0.0828536396757652,-0.2490006583273115,0.0810240252478336,secondary,
-I33,y_wk|bowl|drift,paired difference in r versus Marcel,-0.0178916976098525,-0.1944472843142854,0.1469661639396882,secondary,
-I33,y_full|bat|linear_blend,paired difference in r versus Marcel,-0.0102748033966754,-0.1482118726650051,0.1367096469485721,secondary,
-I33,y_full|bat|drift,paired difference in r versus Marcel,0.0565814691333813,-0.0305334367803718,0.1527060806522758,secondary,
-I33,y_full|bowl|linear_blend,paired difference in r versus Marcel,0.0047906192347669,-0.0804067620561409,0.0914605131993834,secondary,
-I33,y_full|bowl|drift,paired difference in r versus Marcel,0.0739417022811684,-0.0053743043703818,0.1612185774438964,secondary,
-I33,variant|bat|weights 1/1/1,weights 1/1/1,0.2743409507008356,,,secondary,
-I33,variant|bowl|weights 1/1/1,weights 1/1/1,0.2229474944491366,,,secondary,
-I33,variant|bat|weights 3/2/1,weights 3/2/1,0.2886074731213922,,,secondary,
-I33,variant|bowl|weights 3/2/1,weights 3/2/1,0.2667473844365107,,,secondary,
-I33,variant|bat|weights 2 seasons,weights 2 seasons,0.2731931052129025,,,secondary,
-I33,variant|bowl|weights 2 seasons,weights 2 seasons,0.2361432466686533,,,secondary,
-I33,variant|bat|weights 4 seasons,weights 4 seasons,0.3041116045205391,,,secondary,
-I33,variant|bowl|weights 4 seasons,weights 4 seasons,0.2531913972210305,,,secondary,
-I33,variant|bat|N0 fixed at 400,N0 fixed at 400,0.3126886378734894,,,secondary,
-I33,variant|bowl|N0 fixed at 400,N0 fixed at 400,0.2359920883765076,,,secondary,
-I33,variant|bat|IPL-only history,IPL-only history,0.218039662786095,,,secondary,
-I33,variant|bowl|IPL-only history,IPL-only history,0.2691618674978094,,,secondary,
-I33,variant|bat|league offsets from movers (audit M8),league offsets from movers (audit M8),0.2995888044615694,,,secondary,
-I33,variant|bowl|league offsets from movers (audit M8),league offsets from movers (audit M8),0.2553257284647141,,,secondary,
-I33,"variant|bat|league offsets, newcomers only",r on newcomers: standard Marcel vs league-translated,0.0958650503467269,,,secondary,103 newcomers; difference in r (translated minus standard)
-I33,"variant|bowl|league offsets, newcomers only",r on newcomers: standard Marcel vs league-translated,0.0467009217175972,,,secondary,121 newcomers; difference in r (translated minus standard)
-I33,variant|bat|control: forecasts shuffled across players within season,control: forecasts shuffled across players within season,-0.0416498034706504,,,control,
-I33,variant|bowl|control: forecasts shuffled across players within season,control: forecasts shuffled across players within season,0.043156024751993,,,control,
-I33,variant|bat|control: target season as 'history' (must score ~1),control: target season as 'history' (must score ~1),1.0,,,control,
-I33,variant|bowl|control: target season as 'history' (must score ~1),control: target season as 'history' (must score ~1),1.0,,,control,
-I37,bat|runs_residual|odd_even,ceiling,0.5563489979541211,,,secondary,
-I37,bat|runs_residual|random,ceiling,0.5553254907849762,0.483324829056569,0.617632830940157,secondary,
-I37,bat|runs_residual|balanced,ceiling,0.5794635369318687,0.516469225425776,0.6369851593883026,secondary,
-I37,bat|runs_residual|cluster,ceiling,0.5822531047963659,0.3894217028178155,0.6780417654559465,secondary,
-I37,bat|runs_residual|cluster_hc0,ceiling,0.6897254789758301,,,secondary,
-I37,bat|runs_residual|jackknife,ceiling,0.5000382738124755,0.1564004127095077,0.6287432008101099,secondary,
-I37,bat|wicket_component|odd_even,ceiling,0.0,,,secondary,
-I37,bat|wicket_component|random,ceiling,0.0,0.0,0.0,secondary,
-I37,bat|wicket_component|balanced,ceiling,0.0,0.0,0.0,secondary,
-I37,bat|wicket_component|cluster,ceiling,0.0,0.0,0.0,secondary,
-I37,bat|wicket_component|cluster_hc0,ceiling,0.0,,,secondary,
-I37,bat|wicket_component|jackknife,ceiling,0.0,0.0,0.0,secondary,
-I37,bat|runs_per_ball|odd_even,ceiling,0.5463241623785954,,,secondary,
-I37,bat|runs_per_ball|random,ceiling,0.5360638743398229,0.4507549629772946,0.6031778509663849,secondary,
-I37,bat|runs_per_ball|balanced,ceiling,0.5585344094854001,0.4929844526362176,0.613210559929335,secondary,
-I37,bat|runs_per_ball|cluster,ceiling,0.5569733724261416,0.3601700235718892,0.6549521864886236,secondary,
-I37,bat|runs_per_ball|cluster_hc0,ceiling,0.6724822326179681,,,secondary,
-I37,bat|runs_per_ball|jackknife,ceiling,0.4669762873521013,0.0,0.5991088863442721,secondary,
-I37,bat|boundary_rate|odd_even,ceiling,0.6440764069895597,,,secondary,
-I37,bat|boundary_rate|random,ceiling,0.6383856016090391,0.5760070955893944,0.6820400193471249,secondary,
-I37,bat|boundary_rate|balanced,ceiling,0.6694358787466625,0.6202254330818893,0.707024195435707,secondary,
-I37,bat|boundary_rate|cluster,ceiling,0.6721310101121882,0.5380849116649778,0.7485179832703059,secondary,
-I37,bat|boundary_rate|cluster_hc0,ceiling,0.7483330780799998,,,secondary,
-I37,bat|boundary_rate|jackknife,ceiling,0.622471267634715,0.4461092254280709,0.7159398775654632,secondary,
-I37,bat|dot_rate|odd_even,ceiling,0.5303574824355279,,,secondary,
-I37,bat|dot_rate|random,ceiling,0.5238427693769873,0.4526285932888069,0.5864513282186083,secondary,
-I37,bat|dot_rate|balanced,ceiling,0.5362938018296545,0.4691134929743829,0.6002285902612697,secondary,
-I37,bat|dot_rate|cluster,ceiling,0.5151795487929973,0.1387598317413917,0.6437113522326952,secondary,
-I37,bat|dot_rate|cluster_hc0,ceiling,0.6545824466755495,,,secondary,
-I37,bat|dot_rate|jackknife,ceiling,0.3918138407522611,0.0,0.5786540501929761,secondary,
-I37,bat|wicket_rate|odd_even,ceiling,0.1062395490130986,,,secondary,
-I37,bat|wicket_rate|random,ceiling,0.1281683279501884,0.0,0.3146222616411784,secondary,
-I37,bat|wicket_rate|balanced,ceiling,0.3256239391103919,0.1427803489052061,0.4434295827265606,secondary,
-I37,bat|wicket_rate|cluster,ceiling,0.0554044223899157,0.0,0.4545358578788883,secondary,
-I37,bat|wicket_rate|cluster_hc0,ceiling,0.4805356636235566,,,secondary,
-I37,bat|wicket_rate|jackknife,ceiling,0.0,0.0,0.2963816027717506,secondary,
-I37,bat|bowled_or_lbw_rate|odd_even,ceiling,0.183564465229823,,,secondary,
-I37,bat|bowled_or_lbw_rate|random,ceiling,0.0,0.0,0.2346192367795046,secondary,
-I37,bat|bowled_or_lbw_rate|balanced,ceiling,0.0,0.0,0.1243549717263991,secondary,
-I37,bat|bowled_or_lbw_rate|cluster,ceiling,0.0,0.0,0.0,secondary,
-I37,bat|bowled_or_lbw_rate|cluster_hc0,ceiling,0.0,,,secondary,
-I37,bat|bowled_or_lbw_rate|jackknife,ceiling,0.0,0.0,0.0,secondary,
-I37,bowl|runs_residual|odd_even,ceiling,0.3711430053594857,,,secondary,
-I37,bowl|runs_residual|random,ceiling,0.4805056366859985,0.3968144118169014,0.5573100200606016,secondary,
-I37,bowl|runs_residual|balanced,ceiling,0.4782322206183644,0.4009229225094743,0.5468651023048171,secondary,
-I37,bowl|runs_residual|cluster,ceiling,0.4859358689989951,0.2262688198410868,0.6074579724325005,secondary,
-I37,bowl|runs_residual|cluster_hc0,ceiling,0.621268958748515,,,secondary,
-I37,bowl|runs_residual|jackknife,ceiling,0.4692401764546406,0.1696128666707793,0.598736788002323,secondary,
-I37,bowl|wicket_component|odd_even,ceiling,0.3690019586014001,,,secondary,
-I37,bowl|wicket_component|random,ceiling,0.294272729006427,0.0,0.4158328521450504,secondary,
-I37,bowl|wicket_component|balanced,ceiling,0.2853363111770514,0.0,0.3855819579065124,secondary,
-I37,bowl|wicket_component|cluster,ceiling,0.2858315044624915,0.0,0.5032044772771981,secondary,
-I37,bowl|wicket_component|cluster_hc0,ceiling,0.501053174674735,,,secondary,
-I37,bowl|wicket_component|jackknife,ceiling,0.2475761896988465,0.0,0.4865009383630133,secondary,
-I37,bowl|runs_per_ball|odd_even,ceiling,0.3324341441902263,,,secondary,
-I37,bowl|runs_per_ball|random,ceiling,0.4646459220800722,0.3625351583288302,0.5469704264833861,secondary,
-I37,bowl|runs_per_ball|balanced,ceiling,0.4677978592861666,0.3864710223995562,0.5347612346654371,secondary,
-I37,bowl|runs_per_ball|cluster,ceiling,0.4748986331139678,0.195382097741279,0.5945464420564167,secondary,
-I37,bowl|runs_per_ball|cluster_hc0,ceiling,0.6140341940421368,,,secondary,
-I37,bowl|runs_per_ball|jackknife,ceiling,0.4576364904447214,0.1392318600248305,0.5842801007904496,secondary,
-I37,bowl|boundary_rate|odd_even,ceiling,0.5027424151385145,,,secondary,
-I37,bowl|boundary_rate|random,ceiling,0.5871879606853955,0.5215846812436339,0.6458155402761675,secondary,
-I37,bowl|boundary_rate|balanced,ceiling,0.6136715843277202,0.565827595118139,0.6583969763604937,secondary,
-I37,bowl|boundary_rate|cluster,ceiling,0.6124065209679207,0.4771557064803322,0.6846120022966485,secondary,
-I37,bowl|boundary_rate|cluster_hc0,ceiling,0.7041997791553173,,,secondary,
-I37,bowl|boundary_rate|jackknife,ceiling,0.603641308645862,0.4614451615270422,0.6780855604081284,secondary,
-I37,bowl|dot_rate|odd_even,ceiling,0.6581359486785787,,,secondary,
-I37,bowl|dot_rate|random,ceiling,0.7008429633569102,0.6550520581404237,0.7394095744774706,secondary,
-I37,bowl|dot_rate|balanced,ceiling,0.707257123885487,0.6743425579576666,0.7365947025168607,secondary,
-I37,bowl|dot_rate|cluster,ceiling,0.713950783083397,0.6219617242502224,0.7713668449291694,secondary,
-I37,bowl|dot_rate|cluster_hc0,ceiling,0.7761800019158546,,,secondary,
-I37,bowl|dot_rate|jackknife,ceiling,0.7069564717147993,0.6122938764335317,0.7662514570471616,secondary,
-I37,bowl|wicket_rate|odd_even,ceiling,0.5009823043363022,,,secondary,
-I37,bowl|wicket_rate|random,ceiling,0.4305623296516695,0.3001865981743107,0.4965811710812136,secondary,
-I37,bowl|wicket_rate|balanced,ceiling,0.4366021860112011,0.3533292450037242,0.5124436378302828,secondary,
-I37,bowl|wicket_rate|cluster,ceiling,0.4408285649993819,0.0,0.5813139838356342,secondary,
-I37,bowl|wicket_rate|cluster_hc0,ceiling,0.5845896087582504,,,secondary,
-I37,bowl|wicket_rate|jackknife,ceiling,0.4200951042202119,0.0,0.5686563919653057,secondary,
-I37,bowl|bowled_or_lbw_rate|odd_even,ceiling,0.4110194076029166,,,secondary,
-I37,bowl|bowled_or_lbw_rate|random,ceiling,0.397393489336596,0.2328476349232581,0.5000893820056542,secondary,
-I37,bowl|bowled_or_lbw_rate|balanced,ceiling,0.3926854572242759,0.3042953993781211,0.4625666937155323,secondary,
-I37,bowl|bowled_or_lbw_rate|cluster,ceiling,0.3940918340359849,0.0,0.5524087167708404,secondary,
-I37,bowl|bowled_or_lbw_rate|cluster_hc0,ceiling,0.560789484531203,,,secondary,
-I37,bowl|bowled_or_lbw_rate|jackknife,ceiling,0.3693472828712593,0.0,0.5404033686609597,secondary,
-I37,variant|bat|runs_residual|min 120 balls|balanced,ceiling with at least 120 balls,0.6992462190833194,,,secondary,
-I37,variant|bat|runs_residual|min 120 balls|cluster,ceiling with at least 120 balls,0.6982270337068847,,,secondary,
-I37,variant|bat|runs_residual|min 240 balls|balanced,ceiling with at least 240 balls,0.7808100389809304,,,secondary,
-I37,variant|bat|runs_residual|min 240 balls|cluster,ceiling with at least 240 balls,0.7654008196575067,,,secondary,
-I37,variant|bowl|runs_residual|min 120 balls|balanced,ceiling with at least 120 balls,0.587346881400704,,,secondary,
-I37,variant|bowl|runs_residual|min 120 balls|cluster,ceiling with at least 120 balls,0.5625898851566478,,,secondary,
-I37,variant|bowl|runs_residual|min 240 balls|balanced,ceiling with at least 240 balls,0.5973456227696947,,,secondary,
-I37,variant|bowl|runs_residual|min 240 balls|cluster,ceiling with at least 240 balls,0.5714551270036076,,,secondary,
-I37,bat|agreement,|balanced - cluster| ceiling gap (rule: <= 0.08),0.0027895678644972,,,primary,number may be stated
-I37,bowl|agreement,|balanced - cluster| ceiling gap (rule: <= 0.08),0.0077036483806307,,,primary,number may be stated
-I02,primary|bat|M2,supported=True,0.23415714482530006,0.08357403801950407,0.3862894328667002,primary,"perm p=0.0005, Holm 0.0010; M2-M1 +0.060 [-0.055,+0.162]"
-I02,primary|bowl|M2,supported=False,-0.08192973427353636,-0.20401450324337947,0.04687088681718551,primary,"perm p=0.9905, Holm 0.9905; M2-M1 -0.083 [-0.249,+0.081]"
-I02,variant|bat|n >= 120,n >= 120,0.28283278629487396,0.12806509872701236,0.4258341464493941,secondary,
-I02,variant|bowl|n >= 120,n >= 120,-0.09592263317359773,-0.2240406634482779,0.055914283118169025,secondary,
-I02,variant|bat|n >= 240,n >= 240,0.24965394484398665,0.01740301588232575,0.4559928559697354,secondary,
-I02,variant|bowl|n >= 240,n >= 240,-0.08836835097718924,-0.25780032092819916,0.09622110849222425,secondary,
-I02,variant|bat|three prior seasons,three prior seasons,0.2260167075290977,0.0035917172452946252,0.43967825870367133,secondary,
-I02,variant|bowl|three prior seasons,three prior seasons,-0.057569628931874346,-0.24760578924331936,0.12179744499481263,secondary,
-I02,variant|bat|m3,M3: with position and phase shares,0.2680978152349,0.1397382673569024,0.41498591475311203,secondary,
-I02,variant|bat|m1,M1: own recent wicket component (Marcel),0.17406610411640372,0.054518972103355275,0.3360989834914401,secondary,
-I02,variant|bat|m4,with the granular predictors,0.23200514648784432,0.1225512304455072,0.3681500368590786,secondary,
-I02,variant|bat|m5,IPL history only,0.07460438360715144,-0.048110618383496805,0.20716640559907507,secondary,
-I02,variant|bat|raw dismissal rate,raw dismissal rate as the target,0.1869060951121925,-0.01930238093836675,0.41069620132249096,secondary,
-I02,control|bat|placebo target,M2 against the PREVIOUS season's wicket component (a pipeline check),0.3391762572458409,0.1548358897416557,0.5007413514438813,control,
-I02,variant|bat|within role,centred within season x tertile of position (bat) or death share (bowl),0.2426457983875822,0.0826127882696211,0.3960409208604145,secondary,
-I02,control|bat|shuffled players,M2 forecasts shuffled within season,0.029265280650516,,,control,
-I02,control|bat|M2 vs other targets,r of the wicket-component forecast with y_runs and y_full,-0.34784383455776147,-0.17394650574590936,,control,lo=y_full r
-I02,variant|bowl|m3,M3: with position and phase shares,-0.0785098027505404,-0.20060907500563618,0.03512761103624727,secondary,
-I02,variant|bowl|m1,M1: own recent wicket component (Marcel),0.0009239054022288729,-0.11235335252958348,0.11013952484675049,secondary,
-I02,variant|bowl|m4,with the granular predictors,-0.04003607610606248,-0.15764111121978056,0.06936967873923364,secondary,
-I02,variant|bowl|m5,IPL history only,-0.008208163591417126,-0.11906588558746914,0.127525838327478,secondary,
-I02,variant|bowl|raw dismissal rate,raw dismissal rate as the target,0.04965708897510961,-0.06987812130193342,0.17163940068060196,secondary,
-I02,control|bowl|placebo target,M2 against the PREVIOUS season's wicket component (a pipeline check),0.12383738710174134,-0.026435441015688923,0.2922435271836782,control,
-I02,variant|bowl|within role,centred within season x tertile of position (bat) or death share (bowl),-0.0743687012575048,-0.2045829723079574,0.06509853545631508,secondary,
-I02,control|bowl|shuffled players,M2 forecasts shuffled within season,-0.020267912179242894,,,control,
-I02,control|bowl|M2 vs other targets,r of the wicket-component forecast with y_runs and y_full,-0.0003896963259896483,-0.04286856345308513,,control,lo=y_full r
+analysis,variant,description,estimate,lo,hi,status,note
+toss,primary,"min 15 matches/venue, league FE, LOSO empirical-Bayes advantage (H2 slope in estimate column)",7.571225042036885,-3.0482915721735364,20.632821804231764,primary,"n=4620 venues=90 sigma=0.034 lrt_p=0.4594 H2 slope=7.571 [-3.048,20.633] p=0.1555 H3 gain=0.0342 [0.0276,0.0439]"
+toss,H1,"venue SD sigma_v (logit), boundary LRT",0.0336720648340923,,,primary,lrt_p=0.4594 holm_p=0.4594 hold=False
+toss,H2,slope of chose_field on LOSO venue advantage,7.571225042036885,-3.0482915721735364,20.632821804231764,primary,p=0.1555 holm_p=0.311 hold=False
+toss,H3,mean win-probability gain from following the venue advantage,0.0341899985065374,0.0275584728208651,0.0438565601459742,primary,p=0.0004998 holm_p=0.001499 p_vs_margin=0.0004998 hold=True
+toss,gain_league,H3 baseline: follow league-only chase edge,0.0344018066868556,,,secondary,
+toss,gain_always,"H3 baseline: always field, gain vs venue-optimal",0.0150482411933958,,,secondary,
+toss,gain_coin,"H3 baseline: coin-flip, gain vs venue-optimal",0.0449395374389978,,,secondary,
+toss,placebo,slope of chose_field on the NEXT match's LOSO venue advantage,3.208715871509135,-5.731429699920856,13.28974899198906,control,p=0.4505
+toss,negctrl,toss winner's win rate (mean of fielders' and batters' rates) minus 0.5,0.004835739929254,-0.0230009578243309,0.0302098710896674,control,p=0.7225
+toss,perm_venue,"venue labels shuffled within league, 200 reps: null sigma_v (mean)",0.017099506456863,0.0,0.1298143388947517,control,null LRT rejection rate at 5% = 0.015; share null sigma>=0.20 = 0.000; perm p of observed sigma = 0.2090
+toss,min10,minimum 10 matches per venue,7.068402503330062,-2.8368611444009644,17.51915707192653,secondary,"n=4853 venues=110 sigma=0.044 lrt_p=0.4311 H2 slope=7.068 [-2.837,17.519] p=0.1365 H3 gain=0.0330 [0.0278,0.0397]"
+toss,min20,minimum 20 matches per venue,7.4725536293257555,-3.2534631452515788,23.9459768295832,secondary,"n=4449 venues=80 sigma=0.030 lrt_p=0.467 H2 slope=7.473 [-3.253,23.946] p=0.1735 H3 gain=0.0337 [0.0280,0.0416]"
+toss,min1,minimum 1 matches per venue,6.8963945007937735,-0.3456300767509885,15.20879436279832,secondary,"n=5169 venues=174 sigma=0.062 lrt_p=0.3664 H2 slope=6.896 [-0.346,15.209] p=0.0655 H3 gain=0.0322 [0.0260,0.0395]"
+toss,league_bbl,"bbl only, min 15",1.114732807466057,-29.250914119001113,21.342565275245175,secondary,"n=540 venues=11 sigma=0.000 lrt_p=1 H2 slope=1.115 [-29.251,21.343] p=0.9705 H3 gain=0.0320 [0.0207,0.0457]"
+toss,league_bpl,"bpl only, min 15",,,,failed,infeasible: n=449 venues=3 seasons=10
+toss,league_cpl,"cpl only, min 15",0.0,0.0,0.0,secondary,"n=377 venues=8 sigma=0.000 lrt_p=1 H2 slope=0.000 [0.000,0.000] p=1 H3 gain=0.0257 [0.0138,0.0403]"
+toss,league_ipl,"ipl only, min 15",0.0,0.0,0.0,secondary,"n=1073 venues=19 sigma=0.000 lrt_p=1 H2 slope=0.000 [0.000,0.000] p=1 H3 gain=0.0256 [0.0178,0.0345]"
+toss,league_ntb,"ntb only, min 15",5.116473094521418,1.1244961354671914,8.608463070892038,secondary,"n=1321 venues=18 sigma=0.143 lrt_p=0.1573 H2 slope=5.116 [1.124,8.608] p=0.0095 H3 gain=0.0262 [0.0193,0.0330]"
+dismissal,H1,"CV(bowled+lbw) - CV(caught), bowler careers >= 600 balls, eight leagues",0.0854496001208985,0.0058551544028856,0.1591762159435099,primary,n=568 bowlers; CV ctrl=0.300 shared=0.215; p(vs margin)=0.5195 p(vs 0)=0.0275 Holm p=0.5195; holds=False; verdict=INCONCLUSIVE
+dismissal,H2,"forecast r(controllable rate) - r(all-wicket rate), targets 2017-2026, 3 prior seasons",-0.0897735397326988,-0.1522067624715401,-0.0296562462974857,primary,n=3600 bowler-seasons; r_ctrl=0.024 r_all=0.114; p(vs margin)=0.0015 p(vs 0)=0.0075 Holm p=0.0030; holds=False; verdict=INCONCLUSIVE
+dismissal,ALT_reading,Decision with Holm on p-values against 0 instead of against the margins,1.0,,,secondary,H1 holds=True (Holm p=0.0275); H2 holds=False (Holm p=0.0150); verdict=FAILURE
+dismissal,H1_cv_ctrl,CV of controllable (bowled+lbw),0.3004790321604982,0.2167625388483182,0.3829704712390746,secondary,
+dismissal,H1_cv_shared,CV of shared (caught),0.2150294320395996,0.1888566255482975,0.2381376010774589,secondary,
+dismissal,H2_r_ctrl,"forecast r, controllable predictor",0.023977562111523,-0.0198463809838098,0.0706958044419717,secondary,
+dismissal,H2_r_all,"forecast r, all-wicket predictor",0.1137511018442219,0.0541637368039922,0.1719726547257108,secondary,
+toss,league_psl,"psl only, min 15",2.205807257208879,-2.572318972197276,8.934287289193879,secondary,"n=339 venues=8 sigma=0.225 lrt_p=0.1941 H2 slope=2.206 [-2.572,8.934] p=0.2775 H3 gain=0.0348 [0.0165,0.0553]"
+dismissal,H2_player_only,H2 with a player-only bootstrap (stats.bootstrap),-0.0897735397326988,-0.1264675299385225,-0.0534195953942759,secondary,
+toss,league_sat,"sat only, min 15",0.0,0.0,0.0,secondary,"n=117 venues=6 sigma=0.000 lrt_p=1 H2 slope=0.000 [0.000,0.000] p=1 H3 gain=0.0477 [0.0050,0.0853]"
+dismissal,H1_min300,H1 with careers >= 300 balls,0.0909571705265367,0.0109455193033263,0.1706156633222104,secondary,n=883; CV ctrl=0.306 shared=0.215; p(vs margin)=0.4295 p(vs 0)=0.0125
+toss,league_sma,"sma only, min 15",0.4349268719087446,-1.7805091019589825,8.13632719515779,secondary,"n=404 venues=17 sigma=0.259 lrt_p=0.1506 H2 slope=0.435 [-1.781,8.136] p=0.4215 H3 gain=0.1033 [0.0576,0.1289]"
+dismissal,H1_min1000,H1 with careers >= 1000 balls,0.0781060548321726,0.0016276728583353,0.1513692377073613,secondary,n=373; CV ctrl=0.293 shared=0.215; p(vs margin)=0.6355 p(vs 0)=0.0445
+dismissal,H1_ipl,"H1, IPL only (careers >= 600 IPL balls, IPL league-season rates)",0.0974484430161941,-0.011486064566073,0.1812858830808157,secondary,n=137; CV ctrl=0.295 shared=0.198; p(vs margin)=0.3875 p(vs 0)=0.0855
+dismissal,H1_cnb,H1 with caught-and-bowled added to controllable,0.0467434163120986,-0.0203587011556556,0.1082741684411971,secondary,n=568; CV ctrl=0.262 shared=0.215; p(vs margin)=0.8155 p(vs 0)=0.2145
+dismissal,H1_batters,"Batters' dismissals (exposure = balls faced), careers >= 600 balls faced",0.00855931768358,-0.0271630269852381,0.0446402475774715,secondary,n=534; CV bowled+lbw=0.191 caught=0.183; p(vs margin)=0.0275 p(vs 0)=0.6735
+dismissal,H2_target120,H2 with target >= 120 balls,-0.1271685796560349,-0.2127094584300396,-0.0489884622387492,secondary,n=2449; r_ctrl=0.010 r_all=0.137; p(vs margin)=0.0005
+dismissal,H2_target240,H2 with target >= 240 balls,-0.1803876855253264,-0.3245488846676329,-0.0423420887579207,secondary,n=1094; r_ctrl=-0.016 r_all=0.164; p(vs margin)=0.0035
+dismissal,H2_prior60,H2 requiring >= 60 prior balls,-0.1103909864539415,-0.1754487775453123,-0.0484958066914678,secondary,n=3285; r_ctrl=0.032 r_all=0.142; p(vs margin)=0.0015
+toss,no_ipl,"excluding the IPL, min 15",6.439601466061608,2.023532191356952,11.25666870756251,secondary,"n=3547 venues=71 sigma=0.097 lrt_p=0.2395 H2 slope=6.440 [2.024,11.257] p=0.0045 H3 gain=0.0362 [0.0273,0.0476]"
+dismissal,H2_no_stumped,H2 with all-wicket baseline and target excluding stumped and hit wicket,-0.1476286971694975,-0.2116122369214436,-0.0851176756180966,secondary,n=3600; r_ctrl=0.018 r_all=0.166; p(vs margin)=0.0005
+dismissal,H2_pred_demeaned,H2 with predictors demeaned within season too,-0.1167753660969557,-0.1755401623243981,-0.0551848171865947,secondary,n=3600; r_ctrl=0.024 r_all=0.141; p(vs margin)=0.0005
+toss,first_half,"seasons <= 2019, min 15",2.061283855089497,-8.096214142025245,21.438327626953516,secondary,"n=2107 venues=57 sigma=0.000 lrt_p=1 H2 slope=2.061 [-8.096,21.438] p=0.4705 H3 gain=0.0398 [0.0279,0.0572]"
+toss,second_half,"seasons > 2019, min 15",21.684791056325775,-3.08101269984056,106.19728218351776,secondary,"n=2203 venues=65 sigma=0.000 lrt_p=1 H2 slope=21.685 [-3.081,106.197] p=0.0685 H3 gain=0.0299 [0.0225,0.0373]"
+toss,season_fe,"season fixed effects added (H3 not computed), min 15",8.024206662266447,-2.9172806546210115,21.34253279141456,secondary,"n=4620 venues=90 sigma=0.039 lrt_p=0.4446 H2 slope=8.024 [-2.917,21.343] p=0.1465"
+dismissal,C_perm_strata,Permutation null of CV difference: ctrl/shared labels shuffled within league x season strata (2000 draws),-0.002715121065276,-0.0331611941868221,0.0268045045620874,control,null sd=0.0154; observed 0.0854; share of null >= observed=0.0000
+dismissal,C_perm_bowler_season,"Literal permutation within bowler-season preserving counts: counts unchanged, statistic = observed",0.0854496001208985,,,control,identity by construction; reported for completeness
+dismissal,C_equal_cv_size,"Equal-CV simulation (true CV 0.3 both kinds, real exposures, 300 sims, 200 boot draws): share declaring H1",0.0166666666666666,,,control,mean estimated diff=-0.0008
+runvalue,a_monotone_positive_V,success rule,1.0,,,primary,"{'v_min': np.float64(0.0), 'v_nine_down_min': np.float64(6.277289802291878), 'v_zero_share': np.float64(0.006203741394403823), 'brier_new': np.float64(0.1781845260809267), 'brier_logistic': np.float64(0.18068333246081061), 'calibration_slope': np.float64(1.0516175160338412)}"
+runvalue,b_mse_non_inferior_within_1pct,success rule,0.0,,,primary,"{'all': -0.0037281989495955292, 'chases': -0.20920642866706185, 'first innings': 0.14505628517559388}"
+runvalue,c_winprob_calibrated_and_brier,success rule,1.0,,,primary,
+forecast,y_runs|bat|runs_ipl,"forecast correlation, all players",0.1914144156500182,0.0521295451788243,0.3332119852888797,secondary,
+forecast,y_runs|bat|runs_all,"forecast correlation, all players",0.2423276475504441,0.0954887780562007,0.371768304551875,secondary,
+forecast,y_runs|bat|effect_split,"forecast correlation, all players",0.0730116316719588,-0.0669897149730303,0.2000639652857987,secondary,
+forecast,y_runs|bat|effect_pooled,"forecast correlation, all players",0.2975437451210997,0.1693498256289553,0.4205450127143115,secondary,
+forecast,y_runs|bat|ss_mean,"forecast correlation, all players",0.3226841320246937,0.1930495813655915,0.4445531018427604,secondary,
+forecast,y_runs|bat|linear_blend,"forecast correlation, all players",0.3253459681587327,0.1760086627053444,0.4578960221553765,secondary,
+forecast,y_runs|bat|ols | base,"forecast correlation, all players",0.3164503427095915,0.1724941664612784,0.4426569680987054,secondary,one of the twelve stacks
+forecast,y_runs|bat|ridge | base,"forecast correlation, all players",0.3262187031982468,0.2065329148679797,0.4304302485030623,secondary,one of the twelve stacks
+forecast,y_runs|bat|forest | base,"forecast correlation, all players",0.3086934390691099,0.1705695627968191,0.4351512182097468,secondary,one of the twelve stacks
+forecast,y_runs|bat|boosting | base,"forecast correlation, all players",0.3312821477540762,0.1925728023520875,0.4560560270572929,secondary,one of the twelve stacks
+forecast,y_runs|bat|ols | base+granular,"forecast correlation, all players",0.2831065940458854,0.1452382853541299,0.4152328245748803,secondary,one of the twelve stacks
+forecast,y_runs|bat|ridge | base+granular,"forecast correlation, all players",0.333908665484133,0.2189991383092987,0.443179172636895,secondary,one of the twelve stacks
+forecast,y_runs|bat|forest | base+granular,"forecast correlation, all players",0.3524811950682233,0.2334027960528297,0.4660833930722698,secondary,one of the twelve stacks
+forecast,y_runs|bat|boosting | base+granular,"forecast correlation, all players",0.3185548270384095,0.2034889282306343,0.4236701256811095,secondary,one of the twelve stacks
+forecast,y_runs|bat|ols | base+granular+drift,"forecast correlation, all players",0.2818422094565764,0.1458103127008444,0.4139197414714817,secondary,one of the twelve stacks
+forecast,y_runs|bat|ridge | base+granular+drift,"forecast correlation, all players",0.3351028654258217,0.2221451570779941,0.4448515583381487,secondary,one of the twelve stacks
+forecast,y_runs|bat|forest | base+granular+drift,"forecast correlation, all players",0.3551304867026389,0.2333943151551729,0.4674945129212176,secondary,one of the twelve stacks
+forecast,y_runs|bat|boosting | base+granular+drift,"forecast correlation, all players",0.3089976353349026,0.183533880912305,0.4189870446564634,secondary,one of the twelve stacks
+forecast,y_runs|bowl|runs_ipl,"forecast correlation, all players",0.2266862575277907,0.0985516665658671,0.3374781516329955,secondary,
+forecast,y_runs|bowl|runs_all,"forecast correlation, all players",0.2151465570320536,0.0828619995388346,0.3345572185505386,secondary,
+forecast,y_runs|bowl|effect_split,"forecast correlation, all players",0.1872387966717114,0.0210958803787319,0.3353450623001791,secondary,
+forecast,y_runs|bowl|effect_pooled,"forecast correlation, all players",0.2609504545529679,0.08956842191011,0.4003552976203324,secondary,
+forecast,y_runs|bowl|ss_mean,"forecast correlation, all players",0.3015513531395439,0.1509973381203074,0.4202645289877661,secondary,
+forecast,y_runs|bowl|linear_blend,"forecast correlation, all players",0.2514685702654513,0.0983402666159269,0.377206091776643,secondary,
+forecast,y_runs|bowl|ols | base,"forecast correlation, all players",0.2395123658151501,0.0832374395952623,0.3742264164637541,secondary,one of the twelve stacks
+forecast,y_runs|bowl|ridge | base,"forecast correlation, all players",0.2433212562108586,0.1026414261403187,0.3642809061581674,secondary,one of the twelve stacks
+forecast,y_runs|bowl|forest | base,"forecast correlation, all players",0.246152483565453,0.1015364029447189,0.3766526552810561,secondary,one of the twelve stacks
+forecast,y_runs|bowl|boosting | base,"forecast correlation, all players",0.2660154320395748,0.115738198904868,0.3930462335759441,secondary,one of the twelve stacks
+forecast,y_runs|bowl|ols | base+granular,"forecast correlation, all players",0.2516108472442037,0.0907968306587327,0.3810462012389967,secondary,one of the twelve stacks
+forecast,y_runs|bowl|ridge | base+granular,"forecast correlation, all players",0.248541994357463,0.098735533451468,0.3712373705664787,secondary,one of the twelve stacks
+forecast,y_runs|bowl|forest | base+granular,"forecast correlation, all players",0.2631548357890506,0.1151456328491369,0.3898701524927961,secondary,one of the twelve stacks
+forecast,y_runs|bowl|boosting | base+granular,"forecast correlation, all players",0.2528016550526339,0.0986649741494869,0.383419764236998,secondary,one of the twelve stacks
+forecast,y_runs|bowl|ols | base+granular+drift,"forecast correlation, all players",0.2390434200522248,0.0773077226609356,0.3678045878428251,secondary,one of the twelve stacks
+forecast,y_runs|bowl|ridge | base+granular+drift,"forecast correlation, all players",0.257099070934926,0.1054593806685597,0.3780946162188026,secondary,one of the twelve stacks
+forecast,y_runs|bowl|forest | base+granular+drift,"forecast correlation, all players",0.2594273324073743,0.1131380988103826,0.3883660283652944,secondary,one of the twelve stacks
+forecast,y_runs|bowl|boosting | base+granular+drift,"forecast correlation, all players",0.2427311123667664,0.0888383794377848,0.3719232476651155,secondary,one of the twelve stacks
+forecast,y_wk|bat|runs_ipl,"forecast correlation, all players",-0.0719839788766824,-0.2238588914337862,0.0710602489834561,secondary,
+forecast,y_wk|bat|runs_all,"forecast correlation, all players",-0.0826630024784931,-0.2170117803741765,0.0478967362825968,secondary,
+forecast,y_wk|bat|effect_split,"forecast correlation, all players",0.0031629368376835,-0.1535979044967258,0.1587823708313255,secondary,
+forecast,y_wk|bat|effect_pooled,"forecast correlation, all players",-0.1466802704630666,-0.285364140713594,-0.0087091298255069,secondary,
+forecast,y_wk|bat|ss_mean,"forecast correlation, all players",-0.1574740947840741,-0.2959207562506213,-0.0180717992136645,secondary,
+forecast,y_wk|bat|linear_blend,"forecast correlation, all players",0.2341571448253,0.0835740380195041,0.3862894328667002,secondary,
+forecast,y_wk|bowl|runs_ipl,"forecast correlation, all players",-0.0218196216182604,-0.1321315161871215,0.0894572221561933,secondary,
+forecast,y_wk|bowl|runs_all,"forecast correlation, all players",0.0024111349782354,-0.1097465509071625,0.1259966284320139,secondary,
+forecast,y_wk|bowl|effect_split,"forecast correlation, all players",-0.0187283120888567,-0.1441344275948787,0.0975969169938648,secondary,
+forecast,y_wk|bowl|effect_pooled,"forecast correlation, all players",-0.0388840813161197,-0.1702145240221717,0.0895512595062238,secondary,
+forecast,y_wk|bowl|ss_mean,"forecast correlation, all players",-0.0169677922076236,-0.1242093132164534,0.0967063845005607,secondary,
+forecast,y_wk|bowl|linear_blend,"forecast correlation, all players",-0.0819297342735363,-0.2040145032433794,0.0468708868171855,secondary,
+forecast,y_full|bat|runs_ipl,"forecast correlation, all players",0.1246885257013908,-0.0026909148045734,0.2617106130517284,secondary,
+forecast,y_full|bat|runs_all,"forecast correlation, all players",0.1621668396079866,0.0321241443289655,0.2932919431700346,secondary,
+forecast,y_full|bat|effect_split,"forecast correlation, all players",0.0631570695813421,-0.0744722305883518,0.1875468412722899,secondary,
+forecast,y_full|bat|effect_pooled,"forecast correlation, all players",0.1761034692105482,0.0487848725952351,0.3063237916956378,secondary,
+forecast,y_full|bat|ss_mean,"forecast correlation, all players",0.191797801869081,0.0634527973000683,0.3230830282492289,secondary,
+forecast,y_full|bat|linear_blend,"forecast correlation, all players",0.1249415293390242,-0.0184450961918575,0.2617650663976231,secondary,
+forecast,y_full|bowl|runs_ipl,"forecast correlation, all players",0.1659842628368823,0.0442782259471839,0.2790605069233332,secondary,
+forecast,y_full|bowl|runs_all,"forecast correlation, all players",0.16954584985299,0.0516222298236388,0.2848334268781936,secondary,
+forecast,y_full|bowl|effect_split,"forecast correlation, all players",0.1367334146250467,-0.0262004366078633,0.2829899113368847,secondary,
+forecast,y_full|bowl|effect_pooled,"forecast correlation, all players",0.1839213643926151,0.0327738979111692,0.3135996311752346,secondary,
+forecast,y_full|bowl|ss_mean,"forecast correlation, all players",0.2270662857126466,0.0885188916135665,0.3394617006976201,secondary,
+forecast,y_full|bowl|linear_blend,"forecast correlation, all players",0.1579152026662451,0.0234790603559637,0.2718268664870547,secondary,
+repeatability,primary|bat|runs_residual-strike_rate,"non-IPL leagues, EQUIVALENT",0.0047071779646112,-0.0454640712150349,0.0543016995351865,primary,Holm TOST p=0.002
+repeatability,primary|bowl|runs_residual-economy,"non-IPL leagues, WORSE",-0.1232392442065272,-0.1886670650134294,-0.0603043790480619,primary,Holm TOST p=0.207
+repeatability,primary|bat|full_residual-raw_net,"non-IPL leagues, EQUIVALENT",-0.0040500127983646,-0.0622731386287945,0.054306511574265,primary,Holm TOST p=0.002
+repeatability,primary|bowl|full_residual-raw_net,"non-IPL leagues, EQUIVALENT",-0.029070243596753,-0.0781204311579175,0.0202260628568568,primary,Holm TOST p=0.002
+repeatability,success_rule,tests 1 and 2 both EQUIVALENT or BETTER (Holm),0.0,,,primary,
+repeatability,variant|IPL only|bat|runs_residual-strike_rate,IPL only: INCONCLUSIVE,0.0535778233449098,-0.0808532507897963,0.1726136203782824,secondary,
+repeatability,variant|IPL only|bowl|runs_residual-economy,IPL only: INCONCLUSIVE,-0.0343101356973035,-0.1790407732175626,0.0811808937089729,secondary,
+repeatability,variant|IPL only|bat|full_residual-raw_net,IPL only: EQUIVALENT,-0.0123033378719786,-0.1357529644539662,0.1045378629367713,secondary,
+repeatability,variant|IPL only|bowl|full_residual-raw_net,IPL only: EQUIVALENT,0.0103005845869298,-0.0918558337578188,0.101745895672411,secondary,
+repeatability,variant|all leagues|bat|runs_residual-strike_rate,all leagues: EQUIVALENT,0.0177994089808651,-0.0249928184413886,0.0600839543280336,secondary,
+repeatability,variant|all leagues|bowl|runs_residual-economy,all leagues: WORSE,-0.1036679212485645,-0.156696819450805,-0.0467282867194548,secondary,
+repeatability,variant|all leagues|bat|full_residual-raw_net,all leagues: EQUIVALENT,-0.0066774770901129,-0.052744680948914,0.0417168541661196,secondary,
+repeatability,variant|all leagues|bowl|full_residual-raw_net,all leagues: EQUIVALENT,-0.021028568209468,-0.0619787018050319,0.0199842946539825,secondary,
+repeatability,variant|league bbl|bat|runs_residual-strike_rate,league bbl: EQUIVALENT,0.0048890063757043,-0.0947539037583909,0.1221160328352048,secondary,
+repeatability,variant|league bbl|bowl|runs_residual-economy,league bbl: INCONCLUSIVE,-0.092945295816945,-0.2337130190373551,0.0593952566378629,secondary,
+repeatability,variant|league bbl|bat|full_residual-raw_net,league bbl: EQUIVALENT,0.0094228926140577,-0.1215586176044829,0.1299934522873515,secondary,
+repeatability,variant|league bbl|bowl|full_residual-raw_net,league bbl: INCONCLUSIVE,-0.0777718188773867,-0.2162060089307867,0.0550734880595868,secondary,
+repeatability,variant|league bpl|bat|runs_residual-strike_rate,league bpl: INCONCLUSIVE,0.0433694667402854,-0.1482614887499082,0.2087523018099748,secondary,
+repeatability,variant|league bpl|bowl|runs_residual-economy,league bpl: INCONCLUSIVE,-0.0351728485301833,-0.1975370864940991,0.1145650234869545,secondary,
+repeatability,variant|league bpl|bat|full_residual-raw_net,league bpl: INCONCLUSIVE,0.0821295833129661,-0.1928156242401139,0.3385296559640269,secondary,
+repeatability,variant|league bpl|bowl|full_residual-raw_net,league bpl: INCONCLUSIVE,-0.0020578604482089,-0.1631709428944328,0.1761125490020045,secondary,
+repeatability,variant|league cpl|bat|runs_residual-strike_rate,league cpl: INCONCLUSIVE,-0.0447969205934789,-0.1803451056503002,0.0786711177906115,secondary,
+repeatability,variant|league cpl|bowl|runs_residual-economy,league cpl: WORSE,-0.1254828270900378,-0.3373260655147659,-0.0196021417095735,secondary,
+repeatability,variant|league cpl|bat|full_residual-raw_net,league cpl: INCONCLUSIVE,0.0110319380547139,-0.119396336866124,0.1547545961295659,secondary,
+repeatability,variant|league cpl|bowl|full_residual-raw_net,league cpl: INCONCLUSIVE,-0.0095878813590596,-0.1502596305258494,0.1116879763201382,secondary,
+repeatability,variant|league ipl|bat|runs_residual-strike_rate,league ipl: INCONCLUSIVE,0.0535778233449098,-0.0808532507897963,0.1726136203782824,secondary,
+repeatability,variant|league ipl|bowl|runs_residual-economy,league ipl: INCONCLUSIVE,-0.0343101356973035,-0.1790407732175626,0.0811808937089729,secondary,
+repeatability,variant|league ipl|bat|full_residual-raw_net,league ipl: EQUIVALENT,-0.0123033378719786,-0.1357529644539662,0.1045378629367713,secondary,
+repeatability,variant|league ipl|bowl|full_residual-raw_net,league ipl: EQUIVALENT,0.0103005845869298,-0.0918558337578188,0.101745895672411,secondary,
+repeatability,variant|league ntb|bat|runs_residual-strike_rate,league ntb: EQUIVALENT,-0.0067964419500591,-0.0707713895946632,0.0538714103613759,secondary,
+repeatability,variant|league ntb|bowl|runs_residual-economy,league ntb: WORSE,-0.1338465446424529,-0.217201008243134,-0.0531963665608428,secondary,
+repeatability,variant|league ntb|bat|full_residual-raw_net,league ntb: EQUIVALENT,-0.0253834605387682,-0.1037100547383947,0.0451045152735996,secondary,
+repeatability,variant|league ntb|bowl|full_residual-raw_net,league ntb: EQUIVALENT,-0.0412990994796949,-0.108832641952686,0.0255877934317546,secondary,
+repeatability,variant|league psl|bat|runs_residual-strike_rate,league psl: INCONCLUSIVE,0.0864581824570777,-0.1401016451920434,0.2309248955084349,secondary,
+repeatability,variant|league psl|bowl|runs_residual-economy,league psl: INCONCLUSIVE,-0.0620678551019564,-0.3131223218417724,0.1880323594822598,secondary,
+repeatability,variant|league psl|bat|full_residual-raw_net,league psl: INCONCLUSIVE,-0.0290659246300435,-0.2847578551451914,0.1467082708019988,secondary,
+repeatability,variant|league psl|bowl|full_residual-raw_net,league psl: INCONCLUSIVE,0.0414169332284778,-0.1500324260858628,0.2524034234161708,secondary,
+repeatability,variant|league sat|bat|runs_residual-strike_rate,league sat: INCONCLUSIVE,0.075540731914703,-0.2403894305097617,0.2137889720616855,secondary,
+repeatability,variant|league sat|bowl|runs_residual-economy,league sat: INCONCLUSIVE,-0.1800560416674084,-0.4531659860053138,0.1543451642215482,secondary,
+repeatability,variant|league sat|bat|full_residual-raw_net,league sat: INCONCLUSIVE,0.0249635087177793,-0.2236210711348712,0.1854089356662787,secondary,
+repeatability,variant|league sat|bowl|full_residual-raw_net,league sat: INCONCLUSIVE,-0.10760315400218,-0.3703643581087728,0.3152847710011784,secondary,
+repeatability,variant|league sma,too few pairs,,,,dropped,63 pairs
+repeatability,variant|non-IPL excluding 2020-21|bat|runs_residual-strike_rate,non-IPL excluding 2020-21: EQUIVALENT,0.0008437188060492,-0.0558209056717079,0.0507093352664596,secondary,
+repeatability,variant|non-IPL excluding 2020-21|bowl|runs_residual-economy,non-IPL excluding 2020-21: WORSE,-0.1131810319822463,-0.1767213351295822,-0.0443988966249465,secondary,
+repeatability,variant|non-IPL excluding 2020-21|bat|full_residual-raw_net,non-IPL excluding 2020-21: EQUIVALENT,-0.0053773901375185,-0.0690086183306287,0.0584118506242917,secondary,
+repeatability,variant|non-IPL excluding 2020-21|bowl|full_residual-raw_net,non-IPL excluding 2020-21: EQUIVALENT,-0.0267294691514274,-0.0764823049438449,0.0253614900226991,secondary,
+repeatability,"variant|non-IPL, at least 60 balls|bat|runs_residual-strike_rate","non-IPL, at least 60 balls: EQUIVALENT",0.0047071779646112,-0.041311688067572,0.055235165738296,secondary,
+repeatability,"variant|non-IPL, at least 60 balls|bowl|runs_residual-economy","non-IPL, at least 60 balls: WORSE",-0.1232392442065272,-0.1890135291664634,-0.0618002719629738,secondary,
+repeatability,"variant|non-IPL, at least 60 balls|bat|full_residual-raw_net","non-IPL, at least 60 balls: EQUIVALENT",-0.0040500127983646,-0.0626308821357491,0.0523194377594335,secondary,
+repeatability,"variant|non-IPL, at least 60 balls|bowl|full_residual-raw_net","non-IPL, at least 60 balls: EQUIVALENT",-0.029070243596753,-0.0816359610461931,0.0162130049346208,secondary,
+repeatability,"variant|non-IPL, at least 240 balls|bat|runs_residual-strike_rate","non-IPL, at least 240 balls: INCONCLUSIVE",0.0122367995883212,-0.1195439732336615,0.1734454660368216,secondary,
+repeatability,"variant|non-IPL, at least 240 balls|bowl|runs_residual-economy","non-IPL, at least 240 balls: WORSE",-0.1716558707893649,-0.3056951495896274,-0.0574463350214251,secondary,
+repeatability,"variant|non-IPL, at least 240 balls|bat|full_residual-raw_net","non-IPL, at least 240 balls: INCONCLUSIVE",0.0112613808073959,-0.1280924001385529,0.1682705932014211,secondary,
+repeatability,"variant|non-IPL, at least 240 balls|bowl|full_residual-raw_net","non-IPL, at least 240 balls: INCONCLUSIVE",-0.0592313176064858,-0.20548862416539,0.0772036552260274,secondary,
+repeatability,variant|season x role|bat|runs_residual-strike_rate,centred within league x season x role,0.0138942000555956,-0.0307764935805934,0.0568034490075846,secondary,
+repeatability,variant|spearman|bat|runs_residual-strike_rate,rank correlation,-0.0116936260348034,-0.0583523492940712,0.0400466624411915,secondary,
+repeatability,variant|season x role|bowl|runs_residual-economy,centred within league x season x role,-0.0823213952364537,-0.1477958996428409,-0.026700694577305,secondary,
+repeatability,variant|spearman|bowl|runs_residual-economy,rank correlation,-0.1539895150000056,-0.2218830956782557,-0.0912613485416389,secondary,
+repeatability,variant|season x role|bat|full_residual-raw_net,centred within league x season x role,0.0060016905857912,-0.0506161671406493,0.0619575962884837,secondary,
+repeatability,variant|spearman|bat|full_residual-raw_net,rank correlation,-0.0147745216307606,-0.0684914902157577,0.0395604643172693,secondary,
+repeatability,variant|season x role|bowl|full_residual-raw_net,centred within league x season x role,-0.0182526236263095,-0.0673269290275059,0.0317589601542683,secondary,
+repeatability,variant|spearman|bowl|full_residual-raw_net,rank correlation,-0.0291556646909332,-0.0765054963109364,0.0159387817502823,secondary,
+repeatability,control|lag1|bat|runs_residual,placebo: repeatability by distance (must fall with lag),0.2948492506571296,,,control,
+repeatability,control|lag1|bat|strike_rate,placebo: repeatability by distance (must fall with lag),0.2901420726925184,,,control,
+repeatability,control|lag1|bowl|runs_residual,placebo: repeatability by distance (must fall with lag),0.293030529071867,,,control,
+repeatability,control|lag1|bowl|economy,placebo: repeatability by distance (must fall with lag),0.4162697732783942,,,control,
+repeatability,control|lag2|bat|runs_residual,placebo: repeatability by distance (must fall with lag),0.1635257314461552,,,control,
+repeatability,control|lag2|bat|strike_rate,placebo: repeatability by distance (must fall with lag),0.1818812464803179,,,control,
+repeatability,control|lag2|bowl|runs_residual,placebo: repeatability by distance (must fall with lag),0.2526949584862096,,,control,
+repeatability,control|lag2|bowl|economy,placebo: repeatability by distance (must fall with lag),0.3803501001183608,,,control,
+repeatability,control|shuffled|bat|runs_residual,players shuffled within league x season,0.0277538164430253,,,control,
+repeatability,control|shuffled|bat|strike_rate,players shuffled within league x season,0.0176860426401887,,,control,
+repeatability,control|shuffled|bowl|runs_residual,players shuffled within league x season,-0.0308037922361335,,,control,
+repeatability,control|shuffled|bowl|economy,players shuffled within league x season,-0.0031142276308902,,,control,
+repeatability,variant|cost 0.0|bat|full_residual-raw_net,wicket cost 0.0 runs,-0.1062567537925328,-0.183543508730016,-0.0331831853035,secondary,
+repeatability,variant|cost 0.0|bowl|full_residual-raw_net,wicket cost 0.0 runs,-0.1880950146603057,-0.2603518889641812,-0.1120482709121305,secondary,
+repeatability,variant|cost 2.0|bat|full_residual-raw_net,wicket cost 2.0 runs,-0.0655999409952767,-0.1313693815710465,0.0006162612443438,secondary,
+repeatability,variant|cost 2.0|bowl|full_residual-raw_net,wicket cost 2.0 runs,-0.1226609089590242,-0.1840343725463382,-0.0604981284969104,secondary,
+repeatability,variant|cost 4.0|bat|full_residual-raw_net,wicket cost 4.0 runs,-0.0269936191211626,-0.0853298969578221,0.0304069086335277,secondary,
+repeatability,variant|cost 4.0|bowl|full_residual-raw_net,wicket cost 4.0 runs,-0.0622639923264706,-0.115811530366607,-0.0088091825825641,secondary,
+repeatability,variant|cost 4.7|bat|full_residual-raw_net,wicket cost 4.7 runs,-0.0146990472195059,-0.0730134085297495,0.0406732005050716,secondary,
+repeatability,variant|cost 4.7|bowl|full_residual-raw_net,wicket cost 4.7 runs,-0.0441568591780107,-0.0973479767116849,0.0058018782455495,secondary,
+repeatability,variant|cost 6.0|bat|full_residual-raw_net,wicket cost 6.0 runs,0.0059661454282381,-0.0537640645812258,0.0634799610406953,secondary,
+repeatability,variant|cost 6.0|bowl|full_residual-raw_net,wicket cost 6.0 runs,-0.0154487449523058,-0.0673589685407203,0.0320765339808199,secondary,
+repeatability,variant|cost 9.0|bat|full_residual-raw_net,wicket cost 9.0 runs,0.0422084668633654,-0.0205859756138401,0.1068974500119184,secondary,
+repeatability,variant|cost 9.0|bowl|full_residual-raw_net,wicket cost 9.0 runs,0.0283389335421317,-0.0286353973230854,0.0770123966571795,secondary,
+repeatability,variant|IPL joint|bat|runs_residual-strike_rate,"IPL, joint specification",0.0316,-0.0672,0.1333,secondary,
+repeatability,variant|IPL joint|bat|runs_effect-strike_rate,"IPL, joint specification",-0.0071,-0.2108,0.1635,secondary,
+repeatability,variant|IPL joint|bat|full_residual-raw_net,"IPL, joint specification",-0.0377,-0.1487,0.0801,secondary,
+repeatability,variant|IPL joint|bat|full_effect-raw_net,"IPL, joint specification",-0.112,-0.3013,0.0701,secondary,
+repeatability,variant|IPL joint|bat|full_effect-strike_rate,"IPL, joint specification",-0.2337,-0.4535,-0.0462,secondary,
+repeatability,variant|IPL joint|bowl|runs_residual-economy,"IPL, joint specification",-0.0194,-0.1419,0.0911,secondary,
+repeatability,variant|IPL joint|bowl|runs_effect-economy,"IPL, joint specification",-0.0111,-0.2099,0.1538,secondary,
+repeatability,variant|IPL joint|bowl|full_residual-raw_net,"IPL, joint specification",0.0103,-0.0818,0.0948,secondary,
+repeatability,variant|IPL joint|bowl|full_effect-raw_net,"IPL, joint specification",0.0284,-0.1476,0.1843,secondary,
+repeatability,variant|IPL joint|bowl|full_effect-economy,"IPL, joint specification",-0.1652,-0.3745,0.0271,secondary,
+repeatability,variant|IPL split|bat|runs_residual-strike_rate,"IPL, split specification",0.0473,-0.0483,0.1504,secondary,
+repeatability,variant|IPL split|bat|runs_effect-strike_rate,"IPL, split specification",-0.0149,-0.2102,0.1472,secondary,
+repeatability,variant|IPL split|bat|full_residual-raw_net,"IPL, split specification",-0.0333,-0.1378,0.0764,secondary,
+repeatability,variant|IPL split|bat|full_effect-raw_net,"IPL, split specification",-0.0823,-0.2762,0.1045,secondary,
+repeatability,variant|IPL split|bat|full_effect-strike_rate,"IPL, split specification",-0.204,-0.4156,-0.0147,secondary,
+repeatability,variant|IPL split|bowl|runs_residual-economy,"IPL, split specification",-0.0298,-0.1525,0.0791,secondary,
+repeatability,variant|IPL split|bowl|runs_effect-economy,"IPL, split specification",-0.0073,-0.1824,0.1451,secondary,
+repeatability,variant|IPL split|bowl|full_residual-raw_net,"IPL, split specification",0.0054,-0.0778,0.0824,secondary,
+repeatability,variant|IPL split|bowl|full_effect-raw_net,"IPL, split specification",0.0995,-0.0612,0.2375,secondary,
+repeatability,variant|IPL split|bowl|full_effect-economy,"IPL, split specification",-0.0942,-0.2828,0.0687,secondary,
+intent,reliability|bat|all leagues|ability,adjacent-season r of ability,0.188256587713068,0.1031447476000878,0.2719473399531996,secondary,
+intent,reliability|bat|all leagues|intent,adjacent-season r of intent,0.3943110791069794,0.3054808474451737,0.4748967278051066,primary,
+intent,reliability|bat|IPL|ability,adjacent-season r of ability,0.2002080235378296,0.043145620889404,0.3461137192920142,secondary,
+intent,reliability|bat|IPL|intent,adjacent-season r of intent,0.4811154134009943,0.3243371342962195,0.6087271087934073,secondary,
+intent,reliability|bowl|all leagues|ability,adjacent-season r of ability,0.189217699738605,0.0985669124542118,0.2805695853413249,secondary,
+intent,reliability|bowl|all leagues|intent,adjacent-season r of intent,0.2795557629647586,0.1890917649872434,0.3656018026230768,secondary,
+intent,reliability|bowl|IPL|ability,adjacent-season r of ability,0.2096798866836464,0.0042763658232178,0.3679297289498183,secondary,
+intent,reliability|bowl|IPL|intent,adjacent-season r of intent,0.3635771127178661,0.1476972240180183,0.5211970838274239,secondary,
+intent,control|rotation -90,"reliability of the axis at this angle in the (runs, wicket) plane",0.1793993541851193,0.0878951185204975,0.2637870715713042,control,
+intent,control|rotation -75,"reliability of the axis at this angle in the (runs, wicket) plane",0.3187262926920141,0.2271081313693028,0.3968206521109694,control,
+intent,control|rotation -60,"reliability of the axis at this angle in the (runs, wicket) plane",0.3873740101875001,0.2950119132079573,0.4579240212272863,control,
+intent,control|rotation -45,"reliability of the axis at this angle in the (runs, wicket) plane",0.3943110791069794,0.3084754790870312,0.4656727979261997,control,
+intent,control|rotation -30,"reliability of the axis at this angle in the (runs, wicket) plane",0.3767855468154417,0.2928885724822285,0.4494355652152614,control,
+intent,control|rotation -15,"reliability of the axis at this angle in the (runs, wicket) plane",0.3502167850795856,0.2745541466362715,0.4258771040632344,control,
+intent,control|rotation 0,"reliability of the axis at this angle in the (runs, wicket) plane",0.3187974796376812,0.2433540488438497,0.3946083738326564,control,
+intent,control|rotation 15,"reliability of the axis at this angle in the (runs, wicket) plane",0.2825386988076598,0.2185823539486884,0.3621012146097003,control,
+intent,control|rotation 30,"reliability of the axis at this angle in the (runs, wicket) plane",0.2396806581362766,0.1791624626342113,0.3158893974225547,control,
+intent,control|rotation 45,"reliability of the axis at this angle in the (runs, wicket) plane",0.1882565880771806,0.1152046390427463,0.2715783242454087,control,
+intent,control|rotation 60,"reliability of the axis at this angle in the (runs, wicket) plane",0.1319070479247918,0.0492059620289856,0.2293997713504982,control,
+intent,control|rotation 75,"reliability of the axis at this angle in the (runs, wicket) plane",0.1031579379329324,0.0220756364985594,0.2025276060782844,control,
+intent,control|rotation 90,"reliability of the axis at this angle in the (runs, wicket) plane",0.1793993541851192,0.0878951185204974,0.2637870715713042,control,
+intent,control|shuffled players,intent with players shuffled between samples,0.0079413340413415,-0.0726515534152772,0.0820700834880405,control,
+intent,primary|H1_holds,pre-specified rule,1.0,,,primary,"{'H1_r': np.float64(0.3943110791069794), 'H1_lo': np.float64(0.30548084744517373), 'raw_tradeoff': np.float64(-0.15747409478407418), 'partial': np.float64(0.06827559197483232), 'reduction': np.float64(0.5664328658726334), 'reduction_lo': -3.4629154406069254, 'reduction_hi': 0.98462974585817, 'p_holm_h1': np.float64(0.0009995002498750624), 'p_holm_h2': np.float64(0.19299975012493753)}"
+intent,primary|H2_holds,pre-specified rule,0.0,,,primary,"{'H1_r': np.float64(0.3943110791069794), 'H1_lo': np.float64(0.30548084744517373), 'raw_tradeoff': np.float64(-0.15747409478407418), 'partial': np.float64(0.06827559197483232), 'reduction': np.float64(0.5664328658726334), 'reduction_lo': -3.4629154406069254, 'reduction_hi': 0.98462974585817, 'p_holm_h1': np.float64(0.0009995002498750624), 'p_holm_h2': np.float64(0.19299975012493753)}"
+intent,primary|success,pre-specified rule,0.0,,,primary,"{'H1_r': np.float64(0.3943110791069794), 'H1_lo': np.float64(0.30548084744517373), 'raw_tradeoff': np.float64(-0.15747409478407418), 'partial': np.float64(0.06827559197483232), 'reduction': np.float64(0.5664328658726334), 'reduction_lo': -3.4629154406069254, 'reduction_hi': 0.98462974585817, 'p_holm_h1': np.float64(0.0009995002498750624), 'p_holm_h2': np.float64(0.19299975012493753)}"
+persistence,lag|bat|lag1,model-free lag covariance,0.0089566296753404,0.0070360853348234,0.0112418444556358,secondary,
+persistence,lag|bat|lag2,model-free lag covariance,0.0057806631752922,0.0038090532588017,0.0078569651048693,secondary,
+persistence,lag|bat|lag3,model-free lag covariance,0.0066581826484898,0.0047108652870714,0.0089878484023648,secondary,
+persistence,lag|bat|lag4,model-free lag covariance,0.0053653759835502,0.0032568466501565,0.0076722889710893,secondary,
+persistence,lag|bat|lag5,model-free lag covariance,0.0066472916544426,0.0043855336987707,0.0088603778795587,secondary,
+persistence,lag|bat|lag1_minus_lag45,model-free lag covariance,0.0030281064582016,0.0014622812752396,0.004751963866692,secondary,
+persistence,lag|bowl|lag1,model-free lag covariance,0.0048184080297931,0.0034629784600142,0.0063481004881901,secondary,
+persistence,lag|bowl|lag2,model-free lag covariance,0.0042326474113553,0.0028697685058827,0.0056148707311354,secondary,
+persistence,lag|bowl|lag3,model-free lag covariance,0.0042324426833527,0.0026209476930827,0.0059190914576196,secondary,
+persistence,lag|bowl|lag4,model-free lag covariance,0.0035418506351813,0.0019766743708502,0.0052567562379269,secondary,
+persistence,lag|bowl|lag5,model-free lag covariance,0.0046632037698409,0.0027881712522042,0.0067386681283377,secondary,
+persistence,lag|bowl|lag1_minus_lag45,model-free lag covariance,0.000791883082187,-0.00021993079149,0.0018729057797396,secondary,
+persistence,primary|bat,q>0 supported=True,0.0006896420225222,,,primary,"bootstrap p=0.0020, Holm 0.0040, asymptotic p=1.88e-09, gamma=0.79"
+persistence,primary|bowl,q>0 supported=True,0.0003603886963302,,,primary,"bootstrap p=0.0020, Holm 0.0040, asymptotic p=3.152e-07, gamma=1.07"
+persistence,variant|bat|IPL only,IPL only,0.0008661114173209,,,secondary,"asymptotic p=0.0006653, gamma=0.85"
+persistence,variant|bat|minimum 30 weighted balls,minimum 30 weighted balls,0.0004070360714995,,,secondary,"asymptotic p=9.859e-05, gamma=0.62"
+persistence,variant|bat|minimum 60 weighted balls,minimum 60 weighted balls,0.0002586358559326,,,secondary,"asymptotic p=0.012, gamma=0.50"
+persistence,"variant|bat|noise: constant multiplier (gamma 1, b 0)","noise: constant multiplier (gamma 1, b 0)",0.0007684249942609,,,secondary,asymptotic p=5.041e-18
+persistence,variant|bat|noise: power law without match effect,noise: power law without match effect,0.0006896420225222,,,secondary,free a and gamma; b free as in the primary (a b = 0 fit not separately run)
+persistence,variant|bowl|IPL only,IPL only,0.0003924943394108,,,secondary,"asymptotic p=0.008424, gamma=1.19"
+persistence,variant|bowl|minimum 30 weighted balls,minimum 30 weighted balls,0.0002389394081319,,,secondary,"asymptotic p=0.0007557, gamma=0.84"
+persistence,variant|bowl|minimum 60 weighted balls,minimum 60 weighted balls,0.0001881527483338,,,secondary,"asymptotic p=0.008979, gamma=0.66"
+persistence,"variant|bowl|noise: constant multiplier (gamma 1, b 0)","noise: constant multiplier (gamma 1, b 0)",0.0001226003622021,,,secondary,asymptotic p=0.02752
+persistence,variant|bowl|noise: power law without match effect,noise: power law without match effect,0.0003603886963302,,,secondary,free a and gamma; b free as in the primary (a b = 0 fit not separately run)
+persistence,variant|student-t innovations,Student-t innovations,,,,dropped,not run: no closed-form filter; the lag-covariance table is the robustness check instead
+persistence,variant|prior mean by log n,prior mean as a function of log n,,,,dropped,"not run in the primary pass; deferred, see research log"
+calibration,primary|bat,"80% interval coverage within [0.75, 0.85] and CI covering 0.80: False",0.731974921630094,0.6708041843739785,0.7893124527783502,primary,
+calibration,primary|bowl,"80% interval coverage within [0.75, 0.85] and CI covering 0.80: False",0.6597938144329897,0.5997302232648013,0.7117480663220668,primary,
+calibration,recalibration|bat,walk-forward scale factor; kept=False,0.0490580762190515,-0.0046575439374603,0.125981245660374,primary,complexity rule: >= 0.01 nat with interval above 0
+calibration,crps|bat,"mean CRPS, uncalibrated Gaussian",0.1027871682450782,,,secondary,
+calibration,crps|bat|constant variance,baseline: constant sd = rms of past errors,0.1031125451657228,,,secondary,
+calibration,variant|bat|student t5,"log score, Student-t(5) predictive minus Gaussian",0.0090565444708942,,,secondary,
+calibration,variant|bat|short target (balls below median),80% coverage,0.7084639498432602,,,secondary,
+calibration,variant|bat|long target (balls above median),80% coverage,0.7554858934169278,,,secondary,
+calibration,control|bat|permuted forecasts,80% coverage of intervals centred on permuted forecasts (must be far below 0.80),0.6363636363636364,,,control,
+calibration,recalibration|bowl,walk-forward scale factor; kept=True,0.1042855923724823,0.0407680803667674,0.179673370136502,primary,complexity rule: >= 0.01 nat with interval above 0
+calibration,crps|bowl,"mean CRPS, uncalibrated Gaussian",0.0962740941173643,,,secondary,
+calibration,crps|bowl|constant variance,baseline: constant sd = rms of past errors,0.0955926079177796,,,secondary,
+calibration,variant|bowl|student t5,"log score, Student-t(5) predictive minus Gaussian",-0.0285107524474089,,,secondary,
+calibration,variant|bowl|short target (balls below median),80% coverage,0.6902654867256637,,,secondary,
+calibration,variant|bowl|long target (balls above median),80% coverage,0.6294117647058823,,,secondary,
+calibration,control|bowl|permuted forecasts,80% coverage of intervals centred on permuted forecasts (must be far below 0.80),0.6185567010309279,,,control,
+calibration,ranking|bat,share of the top 10 whose 95% rank interval lies in the top half,1.0,,,secondary,3237 players
+calibration,ranking|bowl,share of the top 10 whose 95% rank interval lies in the top half,0.9,,,secondary,2447 players
+dependence,first_run|runs,"runs residual, first run",0.00415,,,secondary,"raw rho 0.01638, permutation p 0.001; excess below the 0.006 margin"
+dependence,first_run|boundary,boundary residual WITHOUT state adjustment,0.01286,,,failed,raw rho 0.03023; phase clustering mistaken for streakiness; discarded and redone with state
+dependence,first_run|dismissal_after_dot,H3 with within-innings permutation,-0.02502,,,failed,the null moved dismissals to places they cannot be (a dismissal ends the sequence); replaced by a cluster-robust regression
+dependence,primary|runs,supported=False,0.0041509261108167,0.0017135651349042,0.0065882870867292,primary,"raw rho=0.01638; permutation p=0.0010, Holm 0.0020"
+dependence,primary|boundary,supported=False,0.0015222182615886,-0.0008437077497031,0.0038881442728805,primary,"raw rho=0.01012; permutation p=0.1820, Holm 0.1820"
+dependence,primary|dismissal_after_dot,supported=True,0.0073473763790901,0.0051714876311731,0.0095232651270072,primary,"raw rho=0.00735; permutation p=0.0000, Holm 0.0000"
+dependence,variant|lag 2,"runs residual, lag 2",0.0146240908102206,0.012149726965447,0.0170984546549942,secondary,
+dependence,variant|lag 3,"runs residual, lag 3",0.0133529031650617,0.0108039945902245,0.0159018117398989,secondary,
+dependence,variant|balls faced 1-6,"runs residual, later ball balls faced 1-6",0.0211806359662345,0.0168824032275655,0.0254788687049035,secondary,
+dependence,variant|balls faced 7-15,"runs residual, later ball balls faced 7-15",0.010916233099667,0.006740300079184,0.0150921661201501,secondary,
+dependence,variant|balls faced 16+,"runs residual, later ball balls faced 16+",0.0179655437953792,0.0138852077303753,0.0220458798603831,secondary,
+dependence,variant|excluding the first three balls,later ball is at least the fourth,0.0152735776312168,0.0127159167686207,0.0178312384938129,secondary,
+dependence,variant|league bbl,"runs residual, bbl",0.0146834634388644,0.0074138865999169,0.0219530402778119,secondary,
+dependence,variant|league bpl,"runs residual, bpl",0.0171239839555439,0.0090107524669043,0.0252372154441835,secondary,
+dependence,variant|league cpl,"runs residual, cpl",0.0311993196748993,0.0225080748461431,0.0398905645036554,secondary,
+dependence,variant|league ipl,"runs residual, ipl",0.0144130012581771,0.0084751648436556,0.0203508376726987,secondary,
+dependence,variant|league ntb,"runs residual, ntb",0.0097353680997537,0.0052779652773515,0.0141927709221558,secondary,
+dependence,variant|league psl,"runs residual, psl",0.0191027351480913,0.0107057780928012,0.0274996922033814,secondary,
+dependence,variant|league sat,"runs residual, sat",0.0208272957475169,0.0063259400798714,0.0353286514151624,secondary,
+dependence,variant|league sma,"runs residual, sma",0.0215247395153871,0.0151387983008756,0.0279106807298986,secondary,
+dependence,variant|innings 1,"runs residual, innings 1",0.015633304265932,0.0122421085886239,0.0190244999432401,secondary,
+dependence,variant|innings 2,"runs residual, innings 2",0.0171852870137708,0.013680045729845,0.0206905282976966,secondary,
+dependence,variant|previous ball a boundary,runs residual vs previous-ball boundary indicator,0.0142513846588768,,,secondary,
+dependence,variant|bowler effect removed,runs residual also adjusted for the as-of bowler effect,0.0160396628711583,0.0136034766180331,0.0184758491242836,secondary,
+dependence,variant|runs|same over (same bowler),"runs residual, pairs same over (same bowler)",0.022129390078572,0.0191701567440866,0.0250886234130573,secondary,
+dependence,variant|runs|across an over boundary,"runs residual, pairs across an over boundary",-0.0022788569258736,-0.0063965831651437,0.0018388693133964,secondary,
+dependence,variant|boundary|same over (same bowler),"boundary residual, pairs same over (same bowler)",0.0148296919210737,0.0119689187423464,0.0176904650998009,secondary,
+dependence,variant|boundary|across an over boundary,"boundary residual, pairs across an over boundary",-0.0044532378537272,-0.0085329627031955,-0.000373513004259,secondary,
+dependence,variant|dismissal after dot|same over (same bowler),"dismissal residual on previous dot, pairs same over (same bowler)",0.0085671136966077,0.005954530241287,0.0111796971519284,secondary,
+dependence,variant|dismissal after dot|across an over boundary,"dismissal residual on previous dot, pairs across an over boundary",0.0043365566962307,0.0004047017374846,0.0082684116549768,secondary,
+dependence,control|shuffled across a batter's balls,"order destroyed, batter kept",0.0058052202629728,,,control,
+dependence,control|shuffled across batters,all balls shuffled,0.0009903555067185,,,control,
+dependence,control|independent simulated balls,"same grouping, independent noise",0.0003926502267601,,,control,
+baseline,y_runs|bat|linear_blend,paired difference in r versus Marcel,0.0257696885490226,-0.0738147926936349,0.1346015060861429,primary,
+baseline,y_runs|bat|drift,paired difference in r versus Marcel,0.0231078524149835,-0.0318085323021354,0.0697846823856015,primary,
+baseline,y_runs|bat|ols|base,paired difference in r versus Marcel,0.0168740630998813,-0.0799541722088625,0.1211648503390122,secondary,
+baseline,y_runs|bat|ridge|base,paired difference in r versus Marcel,0.0266424235885367,-0.0889859640991497,0.1442223114713889,secondary,
+baseline,y_runs|bat|forest|base,paired difference in r versus Marcel,0.0091171594593998,-0.0631794341392163,0.0800702997423669,secondary,
+baseline,y_runs|bat|boosting|base,paired difference in r versus Marcel,0.0317058681443661,-0.0581195958548394,0.1188620614951115,secondary,
+baseline,y_runs|bat|ols|base+granular,paired difference in r versus Marcel,-0.0164696855638247,-0.1416015552272255,0.0998527475930527,secondary,
+baseline,y_runs|bat|ridge|base+granular,paired difference in r versus Marcel,0.0343323858744228,-0.0657323799459801,0.1319411704609879,secondary,
+baseline,y_runs|bat|forest|base+granular,paired difference in r versus Marcel,0.0529049154585132,-0.0270714796267443,0.1314106570980544,secondary,
+baseline,y_runs|bat|boosting|base+granular,paired difference in r versus Marcel,0.0189785474286993,-0.077152015109447,0.1139143713540269,secondary,
+baseline,y_runs|bat|ols|base+granular+drift,paired difference in r versus Marcel,-0.0177340701531337,-0.1399829460824788,0.0955460613892813,secondary,
+baseline,y_runs|bat|ridge|base+granular+drift,paired difference in r versus Marcel,0.0355265858161115,-0.0610382791727727,0.1332587367106288,secondary,
+baseline,y_runs|bat|forest|base+granular+drift,paired difference in r versus Marcel,0.0555542070929288,-0.0296136082582314,0.1364430051623584,secondary,
+baseline,y_runs|bat|boosting|base+granular+drift,paired difference in r versus Marcel,0.0094213557251925,-0.0902199379626332,0.1136554034575295,secondary,
+baseline,y_runs|bowl|linear_blend,paired difference in r versus Marcel,-0.0085806700078753,-0.0805051245132451,0.067930447214415,primary,
+baseline,y_runs|bowl|drift,paired difference in r versus Marcel,0.0415021128662173,-0.0217309239956019,0.1061755400868293,primary,
+baseline,y_runs|bowl|ols|base,paired difference in r versus Marcel,-0.0205368744581765,-0.1111971717804039,0.0669742997090074,secondary,
+baseline,y_runs|bowl|ridge|base,paired difference in r versus Marcel,-0.0167279840624679,-0.0883880059516661,0.0653607337598495,secondary,
+baseline,y_runs|bowl|forest|base,paired difference in r versus Marcel,-0.0138967567078736,-0.0911298602517752,0.0745377413111724,secondary,
+baseline,y_runs|bowl|boosting|base,paired difference in r versus Marcel,0.0059661917662481,-0.0804047747822225,0.0904217689673372,secondary,
+baseline,y_runs|bowl|ols|base+granular,paired difference in r versus Marcel,-0.0084383930291229,-0.0977457788630444,0.0731213130370661,secondary,
+baseline,y_runs|bowl|ridge|base+granular,paired difference in r versus Marcel,-0.0115072459158636,-0.0860913460881317,0.0538586639703319,secondary,
+baseline,y_runs|bowl|forest|base+granular,paired difference in r versus Marcel,0.0031055955157239,-0.0767296220760671,0.0942221523722829,secondary,
+baseline,y_runs|bowl|boosting|base+granular,paired difference in r versus Marcel,-0.0072475852206927,-0.1065740370276838,0.0878876793808731,secondary,
+baseline,y_runs|bowl|ols|base+granular+drift,paired difference in r versus Marcel,-0.0210058202211018,-0.1258306266822643,0.0685765232640473,secondary,
+baseline,y_runs|bowl|ridge|base+granular+drift,paired difference in r versus Marcel,-0.0029501693384006,-0.0779464515844659,0.0627485678138564,secondary,
+baseline,y_runs|bowl|forest|base+granular+drift,paired difference in r versus Marcel,-0.0006219078659523,-0.0755417233868049,0.0843826016835878,secondary,
+baseline,y_runs|bowl|boosting|base+granular+drift,paired difference in r versus Marcel,-0.0173181279065602,-0.110612527459205,0.0745285347712289,secondary,
+baseline,y_wk|bat|linear_blend,paired difference in r versus Marcel,0.0600910407088963,-0.0550737165261345,0.1617413991993538,secondary,
+baseline,y_wk|bat|drift,paired difference in r versus Marcel,-0.3315401989004779,-0.5902979289336518,-0.1000475451547027,secondary,
+baseline,y_wk|bowl|linear_blend,paired difference in r versus Marcel,-0.0828536396757652,-0.2490006583273115,0.0810240252478336,secondary,
+baseline,y_wk|bowl|drift,paired difference in r versus Marcel,-0.0178916976098525,-0.1944472843142854,0.1469661639396882,secondary,
+baseline,y_full|bat|linear_blend,paired difference in r versus Marcel,-0.0102748033966754,-0.1482118726650051,0.1367096469485721,secondary,
+baseline,y_full|bat|drift,paired difference in r versus Marcel,0.0565814691333813,-0.0305334367803718,0.1527060806522758,secondary,
+baseline,y_full|bowl|linear_blend,paired difference in r versus Marcel,0.0047906192347669,-0.0804067620561409,0.0914605131993834,secondary,
+baseline,y_full|bowl|drift,paired difference in r versus Marcel,0.0739417022811684,-0.0053743043703818,0.1612185774438964,secondary,
+baseline,variant|bat|weights 1/1/1,weights 1/1/1,0.2743409507008356,,,secondary,
+baseline,variant|bowl|weights 1/1/1,weights 1/1/1,0.2229474944491366,,,secondary,
+baseline,variant|bat|weights 3/2/1,weights 3/2/1,0.2886074731213922,,,secondary,
+baseline,variant|bowl|weights 3/2/1,weights 3/2/1,0.2667473844365107,,,secondary,
+baseline,variant|bat|weights 2 seasons,weights 2 seasons,0.2731931052129025,,,secondary,
+baseline,variant|bowl|weights 2 seasons,weights 2 seasons,0.2361432466686533,,,secondary,
+baseline,variant|bat|weights 4 seasons,weights 4 seasons,0.3041116045205391,,,secondary,
+baseline,variant|bowl|weights 4 seasons,weights 4 seasons,0.2531913972210305,,,secondary,
+baseline,variant|bat|N0 fixed at 400,N0 fixed at 400,0.3126886378734894,,,secondary,
+baseline,variant|bowl|N0 fixed at 400,N0 fixed at 400,0.2359920883765076,,,secondary,
+baseline,variant|bat|IPL-only history,IPL-only history,0.218039662786095,,,secondary,
+baseline,variant|bowl|IPL-only history,IPL-only history,0.2691618674978094,,,secondary,
+baseline,variant|bat|league offsets from movers,league offsets from movers,0.2995888044615694,,,secondary,
+baseline,variant|bowl|league offsets from movers,league offsets from movers,0.2553257284647141,,,secondary,
+baseline,"variant|bat|league offsets, newcomers only",r on newcomers: standard Marcel vs league-translated,0.0958650503467269,,,secondary,103 newcomers; difference in r (translated minus standard)
+baseline,"variant|bowl|league offsets, newcomers only",r on newcomers: standard Marcel vs league-translated,0.0467009217175972,,,secondary,121 newcomers; difference in r (translated minus standard)
+baseline,variant|bat|control: forecasts shuffled across players within season,control: forecasts shuffled across players within season,-0.0416498034706504,,,control,
+baseline,variant|bowl|control: forecasts shuffled across players within season,control: forecasts shuffled across players within season,0.043156024751993,,,control,
+baseline,variant|bat|control: target season as 'history' (must score ~1),control: target season as 'history' (must score ~1),1.0,,,control,
+baseline,variant|bowl|control: target season as 'history' (must score ~1),control: target season as 'history' (must score ~1),1.0,,,control,
+stabilisation,bat|runs_residual|odd_even,ceiling,0.5563489979541211,,,secondary,
+stabilisation,bat|runs_residual|random,ceiling,0.5553254907849762,0.483324829056569,0.617632830940157,secondary,
+stabilisation,bat|runs_residual|balanced,ceiling,0.5794635369318687,0.516469225425776,0.6369851593883026,secondary,
+stabilisation,bat|runs_residual|cluster,ceiling,0.5822531047963659,0.3894217028178155,0.6780417654559465,secondary,
+stabilisation,bat|runs_residual|cluster_hc0,ceiling,0.6897254789758301,,,secondary,
+stabilisation,bat|runs_residual|jackknife,ceiling,0.5000382738124755,0.1564004127095077,0.6287432008101099,secondary,
+stabilisation,bat|wicket_component|odd_even,ceiling,0.0,,,secondary,
+stabilisation,bat|wicket_component|random,ceiling,0.0,0.0,0.0,secondary,
+stabilisation,bat|wicket_component|balanced,ceiling,0.0,0.0,0.0,secondary,
+stabilisation,bat|wicket_component|cluster,ceiling,0.0,0.0,0.0,secondary,
+stabilisation,bat|wicket_component|cluster_hc0,ceiling,0.0,,,secondary,
+stabilisation,bat|wicket_component|jackknife,ceiling,0.0,0.0,0.0,secondary,
+stabilisation,bat|runs_per_ball|odd_even,ceiling,0.5463241623785954,,,secondary,
+stabilisation,bat|runs_per_ball|random,ceiling,0.5360638743398229,0.4507549629772946,0.6031778509663849,secondary,
+stabilisation,bat|runs_per_ball|balanced,ceiling,0.5585344094854001,0.4929844526362176,0.613210559929335,secondary,
+stabilisation,bat|runs_per_ball|cluster,ceiling,0.5569733724261416,0.3601700235718892,0.6549521864886236,secondary,
+stabilisation,bat|runs_per_ball|cluster_hc0,ceiling,0.6724822326179681,,,secondary,
+stabilisation,bat|runs_per_ball|jackknife,ceiling,0.4669762873521013,0.0,0.5991088863442721,secondary,
+stabilisation,bat|boundary_rate|odd_even,ceiling,0.6440764069895597,,,secondary,
+stabilisation,bat|boundary_rate|random,ceiling,0.6383856016090391,0.5760070955893944,0.6820400193471249,secondary,
+stabilisation,bat|boundary_rate|balanced,ceiling,0.6694358787466625,0.6202254330818893,0.707024195435707,secondary,
+stabilisation,bat|boundary_rate|cluster,ceiling,0.6721310101121882,0.5380849116649778,0.7485179832703059,secondary,
+stabilisation,bat|boundary_rate|cluster_hc0,ceiling,0.7483330780799998,,,secondary,
+stabilisation,bat|boundary_rate|jackknife,ceiling,0.622471267634715,0.4461092254280709,0.7159398775654632,secondary,
+stabilisation,bat|dot_rate|odd_even,ceiling,0.5303574824355279,,,secondary,
+stabilisation,bat|dot_rate|random,ceiling,0.5238427693769873,0.4526285932888069,0.5864513282186083,secondary,
+stabilisation,bat|dot_rate|balanced,ceiling,0.5362938018296545,0.4691134929743829,0.6002285902612697,secondary,
+stabilisation,bat|dot_rate|cluster,ceiling,0.5151795487929973,0.1387598317413917,0.6437113522326952,secondary,
+stabilisation,bat|dot_rate|cluster_hc0,ceiling,0.6545824466755495,,,secondary,
+stabilisation,bat|dot_rate|jackknife,ceiling,0.3918138407522611,0.0,0.5786540501929761,secondary,
+stabilisation,bat|wicket_rate|odd_even,ceiling,0.1062395490130986,,,secondary,
+stabilisation,bat|wicket_rate|random,ceiling,0.1281683279501884,0.0,0.3146222616411784,secondary,
+stabilisation,bat|wicket_rate|balanced,ceiling,0.3256239391103919,0.1427803489052061,0.4434295827265606,secondary,
+stabilisation,bat|wicket_rate|cluster,ceiling,0.0554044223899157,0.0,0.4545358578788883,secondary,
+stabilisation,bat|wicket_rate|cluster_hc0,ceiling,0.4805356636235566,,,secondary,
+stabilisation,bat|wicket_rate|jackknife,ceiling,0.0,0.0,0.2963816027717506,secondary,
+stabilisation,bat|bowled_or_lbw_rate|odd_even,ceiling,0.183564465229823,,,secondary,
+stabilisation,bat|bowled_or_lbw_rate|random,ceiling,0.0,0.0,0.2346192367795046,secondary,
+stabilisation,bat|bowled_or_lbw_rate|balanced,ceiling,0.0,0.0,0.1243549717263991,secondary,
+stabilisation,bat|bowled_or_lbw_rate|cluster,ceiling,0.0,0.0,0.0,secondary,
+stabilisation,bat|bowled_or_lbw_rate|cluster_hc0,ceiling,0.0,,,secondary,
+stabilisation,bat|bowled_or_lbw_rate|jackknife,ceiling,0.0,0.0,0.0,secondary,
+stabilisation,bowl|runs_residual|odd_even,ceiling,0.3711430053594857,,,secondary,
+stabilisation,bowl|runs_residual|random,ceiling,0.4805056366859985,0.3968144118169014,0.5573100200606016,secondary,
+stabilisation,bowl|runs_residual|balanced,ceiling,0.4782322206183644,0.4009229225094743,0.5468651023048171,secondary,
+stabilisation,bowl|runs_residual|cluster,ceiling,0.4859358689989951,0.2262688198410868,0.6074579724325005,secondary,
+stabilisation,bowl|runs_residual|cluster_hc0,ceiling,0.621268958748515,,,secondary,
+stabilisation,bowl|runs_residual|jackknife,ceiling,0.4692401764546406,0.1696128666707793,0.598736788002323,secondary,
+stabilisation,bowl|wicket_component|odd_even,ceiling,0.3690019586014001,,,secondary,
+stabilisation,bowl|wicket_component|random,ceiling,0.294272729006427,0.0,0.4158328521450504,secondary,
+stabilisation,bowl|wicket_component|balanced,ceiling,0.2853363111770514,0.0,0.3855819579065124,secondary,
+stabilisation,bowl|wicket_component|cluster,ceiling,0.2858315044624915,0.0,0.5032044772771981,secondary,
+stabilisation,bowl|wicket_component|cluster_hc0,ceiling,0.501053174674735,,,secondary,
+stabilisation,bowl|wicket_component|jackknife,ceiling,0.2475761896988465,0.0,0.4865009383630133,secondary,
+stabilisation,bowl|runs_per_ball|odd_even,ceiling,0.3324341441902263,,,secondary,
+stabilisation,bowl|runs_per_ball|random,ceiling,0.4646459220800722,0.3625351583288302,0.5469704264833861,secondary,
+stabilisation,bowl|runs_per_ball|balanced,ceiling,0.4677978592861666,0.3864710223995562,0.5347612346654371,secondary,
+stabilisation,bowl|runs_per_ball|cluster,ceiling,0.4748986331139678,0.195382097741279,0.5945464420564167,secondary,
+stabilisation,bowl|runs_per_ball|cluster_hc0,ceiling,0.6140341940421368,,,secondary,
+stabilisation,bowl|runs_per_ball|jackknife,ceiling,0.4576364904447214,0.1392318600248305,0.5842801007904496,secondary,
+stabilisation,bowl|boundary_rate|odd_even,ceiling,0.5027424151385145,,,secondary,
+stabilisation,bowl|boundary_rate|random,ceiling,0.5871879606853955,0.5215846812436339,0.6458155402761675,secondary,
+stabilisation,bowl|boundary_rate|balanced,ceiling,0.6136715843277202,0.565827595118139,0.6583969763604937,secondary,
+stabilisation,bowl|boundary_rate|cluster,ceiling,0.6124065209679207,0.4771557064803322,0.6846120022966485,secondary,
+stabilisation,bowl|boundary_rate|cluster_hc0,ceiling,0.7041997791553173,,,secondary,
+stabilisation,bowl|boundary_rate|jackknife,ceiling,0.603641308645862,0.4614451615270422,0.6780855604081284,secondary,
+stabilisation,bowl|dot_rate|odd_even,ceiling,0.6581359486785787,,,secondary,
+stabilisation,bowl|dot_rate|random,ceiling,0.7008429633569102,0.6550520581404237,0.7394095744774706,secondary,
+stabilisation,bowl|dot_rate|balanced,ceiling,0.707257123885487,0.6743425579576666,0.7365947025168607,secondary,
+stabilisation,bowl|dot_rate|cluster,ceiling,0.713950783083397,0.6219617242502224,0.7713668449291694,secondary,
+stabilisation,bowl|dot_rate|cluster_hc0,ceiling,0.7761800019158546,,,secondary,
+stabilisation,bowl|dot_rate|jackknife,ceiling,0.7069564717147993,0.6122938764335317,0.7662514570471616,secondary,
+stabilisation,bowl|wicket_rate|odd_even,ceiling,0.5009823043363022,,,secondary,
+stabilisation,bowl|wicket_rate|random,ceiling,0.4305623296516695,0.3001865981743107,0.4965811710812136,secondary,
+stabilisation,bowl|wicket_rate|balanced,ceiling,0.4366021860112011,0.3533292450037242,0.5124436378302828,secondary,
+stabilisation,bowl|wicket_rate|cluster,ceiling,0.4408285649993819,0.0,0.5813139838356342,secondary,
+stabilisation,bowl|wicket_rate|cluster_hc0,ceiling,0.5845896087582504,,,secondary,
+stabilisation,bowl|wicket_rate|jackknife,ceiling,0.4200951042202119,0.0,0.5686563919653057,secondary,
+stabilisation,bowl|bowled_or_lbw_rate|odd_even,ceiling,0.4110194076029166,,,secondary,
+stabilisation,bowl|bowled_or_lbw_rate|random,ceiling,0.397393489336596,0.2328476349232581,0.5000893820056542,secondary,
+stabilisation,bowl|bowled_or_lbw_rate|balanced,ceiling,0.3926854572242759,0.3042953993781211,0.4625666937155323,secondary,
+stabilisation,bowl|bowled_or_lbw_rate|cluster,ceiling,0.3940918340359849,0.0,0.5524087167708404,secondary,
+stabilisation,bowl|bowled_or_lbw_rate|cluster_hc0,ceiling,0.560789484531203,,,secondary,
+stabilisation,bowl|bowled_or_lbw_rate|jackknife,ceiling,0.3693472828712593,0.0,0.5404033686609597,secondary,
+stabilisation,variant|bat|runs_residual|min 120 balls|balanced,ceiling with at least 120 balls,0.6992462190833194,,,secondary,
+stabilisation,variant|bat|runs_residual|min 120 balls|cluster,ceiling with at least 120 balls,0.6982270337068847,,,secondary,
+stabilisation,variant|bat|runs_residual|min 240 balls|balanced,ceiling with at least 240 balls,0.7808100389809304,,,secondary,
+stabilisation,variant|bat|runs_residual|min 240 balls|cluster,ceiling with at least 240 balls,0.7654008196575067,,,secondary,
+stabilisation,variant|bowl|runs_residual|min 120 balls|balanced,ceiling with at least 120 balls,0.587346881400704,,,secondary,
+stabilisation,variant|bowl|runs_residual|min 120 balls|cluster,ceiling with at least 120 balls,0.5625898851566478,,,secondary,
+stabilisation,variant|bowl|runs_residual|min 240 balls|balanced,ceiling with at least 240 balls,0.5973456227696947,,,secondary,
+stabilisation,variant|bowl|runs_residual|min 240 balls|cluster,ceiling with at least 240 balls,0.5714551270036076,,,secondary,
+stabilisation,bat|agreement,|balanced - cluster| ceiling gap (rule: <= 0.08),0.0027895678644972,,,primary,number may be stated
+stabilisation,bowl|agreement,|balanced - cluster| ceiling gap (rule: <= 0.08),0.0077036483806307,,,primary,number may be stated
+wicket_forecast,primary|bat|base,supported=True,0.23415714482530006,0.08357403801950407,0.3862894328667002,primary,"perm p=0.0005, Holm 0.0010; base-own +0.060 [-0.055,+0.162]"
+wicket_forecast,primary|bowl|base,supported=False,-0.08192973427353636,-0.20401450324337947,0.04687088681718551,primary,"perm p=0.9905, Holm 0.9905; base-own -0.083 [-0.249,+0.081]"
+wicket_forecast,variant|bat|n >= 120,n >= 120,0.28283278629487396,0.12806509872701236,0.4258341464493941,secondary,
+wicket_forecast,variant|bowl|n >= 120,n >= 120,-0.09592263317359773,-0.2240406634482779,0.055914283118169025,secondary,
+wicket_forecast,variant|bat|n >= 240,n >= 240,0.24965394484398665,0.01740301588232575,0.4559928559697354,secondary,
+wicket_forecast,variant|bowl|n >= 240,n >= 240,-0.08836835097718924,-0.25780032092819916,0.09622110849222425,secondary,
+wicket_forecast,variant|bat|three prior seasons,three prior seasons,0.2260167075290977,0.0035917172452946252,0.43967825870367133,secondary,
+wicket_forecast,variant|bowl|three prior seasons,three prior seasons,-0.057569628931874346,-0.24760578924331936,0.12179744499481263,secondary,
+wicket_forecast,variant|bat|position,with position and phase shares,0.2680978152349,0.1397382673569024,0.41498591475311203,secondary,
+wicket_forecast,variant|bat|own,own recent wicket component (Marcel),0.17406610411640372,0.054518972103355275,0.3360989834914401,secondary,
+wicket_forecast,variant|bat|granular,with the granular predictors,0.23200514648784432,0.1225512304455072,0.3681500368590786,secondary,
+wicket_forecast,variant|bat|ipl_only,IPL history only,0.07460438360715144,-0.048110618383496805,0.20716640559907507,secondary,
+wicket_forecast,variant|bat|raw dismissal rate,raw dismissal rate as the target,0.1869060951121925,-0.01930238093836675,0.41069620132249096,secondary,
+wicket_forecast,control|bat|placebo target,base forecast against the PREVIOUS season's wicket component (a pipeline check),0.3391762572458409,0.1548358897416557,0.5007413514438813,control,
+wicket_forecast,variant|bat|within role,centred within season x tertile of position (bat) or death share (bowl),0.2426457983875822,0.0826127882696211,0.3960409208604145,secondary,
+wicket_forecast,control|bat|shuffled players,base forecasts shuffled within season,0.029265280650516,,,control,
+wicket_forecast,control|bat|base vs other targets,r of the wicket-component forecast with y_runs and y_full,-0.34784383455776147,-0.17394650574590936,,control,lo=y_full r
+wicket_forecast,variant|bowl|position,with position and phase shares,-0.0785098027505404,-0.20060907500563618,0.03512761103624727,secondary,
+wicket_forecast,variant|bowl|own,own recent wicket component (Marcel),0.0009239054022288729,-0.11235335252958348,0.11013952484675049,secondary,
+wicket_forecast,variant|bowl|granular,with the granular predictors,-0.04003607610606248,-0.15764111121978056,0.06936967873923364,secondary,
+wicket_forecast,variant|bowl|ipl_only,IPL history only,-0.008208163591417126,-0.11906588558746914,0.127525838327478,secondary,
+wicket_forecast,variant|bowl|raw dismissal rate,raw dismissal rate as the target,0.04965708897510961,-0.06987812130193342,0.17163940068060196,secondary,
+wicket_forecast,control|bowl|placebo target,base forecast against the PREVIOUS season's wicket component (a pipeline check),0.12383738710174134,-0.026435441015688923,0.2922435271836782,control,
+wicket_forecast,variant|bowl|within role,centred within season x tertile of position (bat) or death share (bowl),-0.0743687012575048,-0.2045829723079574,0.06509853545631508,secondary,
+wicket_forecast,control|bowl|shuffled players,base forecasts shuffled within season,-0.020267912179242894,,,control,
+wicket_forecast,control|bowl|base vs other targets,r of the wicket-component forecast with y_runs and y_full,-0.0003896963259896483,-0.04286856345308513,,control,lo=y_full r

@@ -1,3 +1,3 @@
-side,n,r_m2,lo,hi,p_perm,r_m1,lo_m1,hi_m1,m2_minus_m1,diff_lo,diff_hi,p_holm,supported,m2_kept_over_m1
+side,n,r,lo,hi,p_perm,r_own,lo_own,hi_own,gain_over_own,diff_lo,diff_hi,p_holm,supported,kept_over_own
 bat,699,0.2342,0.0836,0.3863,0.0005,0.1741,0.0352,0.3339,0.0601,-0.0551,0.1617,0.001,True,False
 bowl,751,-0.0819,-0.204,0.0469,0.9905,0.0009,-0.1129,0.1301,-0.0829,-0.249,0.081,0.9905,False,False

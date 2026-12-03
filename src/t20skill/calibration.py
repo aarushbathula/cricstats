@@ -1,4 +1,4 @@
-"""Plan I19: are the predictive intervals of the state-space model honest, and how many top players can be told apart?
+"""Are the predictive intervals of the state-space model honest, and how many top players can be told apart?
 
 For a player the model predicts the next season's runs residual y ~ N(m, V + a n^-gamma + b): m the filtered level, V its
 variance after one more step (from persistence.py, fitted noise), n the player's balls in the target season (the forecast
@@ -59,7 +59,7 @@ def recalibrated(M):
 
 def main():
     RESULTS.mkdir(parents=True, exist_ok=True)
-    varlog.reset("I19")
+    varlog.reset("calibration")
     E = pd.read_parquet(DERIVED / "forecast_rows.parquet")
     F = pd.read_parquet(DERIVED / "persistence_forecast.parquet")
     M = predictive(E[E.season >= 2018].reset_index(drop=True), F)
@@ -78,7 +78,7 @@ def main():
     C.round(4).to_csv(RESULTS / "calibration.csv", index=False)
     for _, r in C[C.level == 0.8].iterrows():
         varlog.log(
-            "I19",
+            "calibration",
             f"primary|{r.side}",
             f"80% interval coverage within [0.75, 0.85] and CI covering 0.80: {r.ok}",
             r.coverage,
@@ -105,7 +105,7 @@ def scores(M):
         lo, hi = np.percentile(b.d, [2.5, 97.5])
         kept = diff(h)["d"] >= 0.01 and lo > 0
         varlog.log(
-            "I19",
+            "calibration",
             f"recalibration|{side}",
             f"walk-forward scale factor; kept={kept}",
             diff(h)["d"],
@@ -115,14 +115,14 @@ def scores(M):
             "complexity rule: >= 0.01 nat with interval above 0",
         )
         varlog.log(
-            "I19",
+            "calibration",
             f"crps|{side}",
             "mean CRPS, uncalibrated Gaussian",
             float(crps_gaussian(g.y_runs, g.mu, g.sd).mean()),
             status="secondary",
         )
         varlog.log(
-            "I19",
+            "calibration",
             f"crps|{side}|constant variance",
             "baseline: constant sd = rms of past errors",
             float(crps_gaussian(g.y_runs, g.mu, np.sqrt(((g.y_runs - g.mu) ** 2).mean())).mean()),
@@ -130,7 +130,7 @@ def scores(M):
         )
         t5 = coverage(g.z, 0.8)
         varlog.log(
-            "I19",
+            "calibration",
             f"variant|{side}|student t5",
             "log score, Student-t(5) predictive minus Gaussian",
             float((log_score(g.y_runs, g.mu, g.sd, 5) - ls0).mean()),
@@ -140,11 +140,13 @@ def scores(M):
             ("short target (balls below median)", g.n < g.n.median()),
             ("long target (balls above median)", g.n >= g.n.median()),
         ):
-            varlog.log("I19", f"variant|{side}|{lab}", "80% coverage", coverage(g.z[mask], 0.8), status="secondary")
+            varlog.log(
+                "calibration", f"variant|{side}|{lab}", "80% coverage", coverage(g.z[mask], 0.8), status="secondary"
+            )
         rng = np.random.default_rng(SEED)
         zp = (g.y_runs - rng.permutation(g.mu.values)) / g.sd
         varlog.log(
-            "I19",
+            "calibration",
             f"control|{side}|permuted forecasts",
             "80% coverage of intervals centred on permuted forecasts (must be far below 0.80)",
             coverage(zp, 0.8),
@@ -177,7 +179,7 @@ def ranks(F, draws=4000, seed=SEED):
         )
         share = float((hi[top] <= len(g) / 2).mean())
         varlog.log(
-            "I19",
+            "calibration",
             f"ranking|{side}",
             "share of the top 10 whose 95% rank interval lies in the top half",
             share,

@@ -1,4 +1,4 @@
-"""Plan I01: the decision rule and the controls."""
+"""The decision rule and the controls."""
 
 import numpy as np
 import pandas as pd

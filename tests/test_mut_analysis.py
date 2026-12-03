@@ -1,64 +1,5 @@
 """Mutation-killing tests for the analysis modules (repeatability, repeat_fair, persistence, stabilisation, marcel,
-wicketfc, calibration, dependence, intent, dismissal, toss). Hand-built or planted-truth data only.
-
-mutant -> test (see each test for the planted truth)
-rp07 rp08                                                    -> test_rp_raw_net_charges_wickets_with_the_right_sign
-rp06                                                         -> test_rp_default_wicket_cost_is_the_mean_wicket_value
-rp09 rp10 rp17                                               -> test_rp_sign_conventions_make_higher_better
-rp15                                                         -> test_rp_batting_average_with_no_dismissal_is_runs_not_infinity
-rp02 rp03                                                    -> test_rp_season_role_centring_uses_the_role_and_unknown_adjustment_raises
-rp11 rp12 rp13                                               -> test_rp_pairs_thresholds_and_odd_even_split
-rf04 rf05 rf06 rf07                                          -> test_rf_decide_margin_interval_and_tost_p
-rf09                                                         -> test_rf_centre_is_within_league_and_season
-rf11 rf12                                                    -> test_rf_holm_is_applied_to_the_tost_p_values_and_threshold_is_five_percent
-rf13                                                         -> test_rf_success_needs_both_of_the_first_two_tests_to_pass
-rf14 rf15                                                    -> test_rf_build_pairs_pairs_adjacent_seasons_and_needs_both_minimums
-rf21                                                         -> test_rf_wicket_cost_is_the_mean_not_the_median
-rf17 rf18 rf19 rf20                                          -> test_rf_sample_stats_signs_and_wides
-sb01 sb02                                                    -> test_sb_match_table_keeps_exact_minimum_and_signs_bowlers
-sb03 sb04                                                    -> test_sb_split_half_applies_spearman_brown_and_centres_each_season
-sb05                                                         -> test_sb_odd_even_splits_whole_matches_not_alternate_rows
-sb06                                                         -> test_sb_random_split_puts_half_the_matches_in_each_half
-sb11                                                         -> test_sb_jackknife_variance_is_the_variance_of_the_mean
-sb12 sb14                                                    -> test_sb_ceiling_uses_sample_variance_and_season_centring
-sb16                                                         -> test_sb_ceiling_interval_has_its_bounds_the_right_way_round
-ps02                                                         -> test_ps_noise_floor_adds_b
-ps07 ps08                                                    -> test_ps_drift_test_p_values_use_the_boundary_half_and_the_plus_one
-ps14 ps19                                                    -> test_ps_panel_drops_small_samples_and_batter_wides
-ps15 ps16                                                    -> test_ps_lag_covariance_needs_both_seasons_and_the_lag_contrast_uses_lags_4_and_5
-ps17                                                         -> test_ps_forecast_level_variance_includes_the_drift_step
-mc04 mc05 mc11                                               -> test_mc_history_sums_centre_signs_and_lags
-mc15                                                         -> test_mc_forecast_weights_unlisted_lags_at_zero
-mc08 mc09                                                    -> test_mc_attach_demeans_and_gives_a_player_without_history_the_ballast_mean
-mc06                                                         -> test_mc_choose_n0_picks_the_best_ballast_from_the_two_previous_seasons
-mc12 mc13                                                    -> test_mc_targets_need_60_balls_and_are_centred
-wf02 wf03                                                    -> test_wf_permutation_p_has_the_plus_one_and_shuffles_within_side_and_season
-wf07 wf10                                                    -> test_wf_primary_holm_and_complexity_rule_gain_margin
-wf08                                                         -> test_wf_correlation_interval_is_95_percent
-cb03 cb05 cb06 cb12 cb13                                     -> test_cb_predictive_scales_centres_and_fills_unseen_players
-cb11                                                         -> test_cb_student_t_log_score_has_the_stated_standard_deviation
-dp11 dp12 dp13 dp14 dp15 dp16 dp18 dp19                      -> test_dp_build_residuals_ordering_and_filters
-dp17                                                         -> test_dp_dismissal_series_pairs_each_ball_with_the_previous_balls_dot
-dp08                                                         -> test_dp_excess_is_positive_for_streaky_sequences_and_negative_for_alternating_ones
-in04 in05 in06 in12                                          -> test_in_history_axes_ability_intent_ballast_lags_and_fill
-in07 in09                                                    -> test_in_tradeoff_partials_out_past_intent_with_5_4_3_weights_and_reduction_is_positive
-in10                                                         -> test_in_reliability_is_centred_within_league_and_season
-ds03 ds04                                                    -> test_ds_cv_mixture_hand_values_truncation_and_recovery
-ds07                                                         -> test_ds_kind_flags_only_classify_credited_wickets
-ds08 ds09 ds24                                               -> test_ds_bowler_table_expected_counts_use_league_season_rates
-ds13 ds15                                                    -> test_ds_forecast_panel_predictors_count_only_bowled_and_lbw_and_shrink_with_the_binomial_variance
-ds17                                                         -> test_ds_permutation_null_pairs_controllable_counts_with_controllable_expectations
-ds19 ds20                                                    -> test_ds_h2_difference_is_controllable_minus_all_and_uses_the_two_way_bootstrap
-ds21 ds22                                                    -> test_ds_equal_cv_simulation_plants_the_stated_cv_and_needs_both_conditions_to_declare
-ts05 ts06 ts08                                               -> test_ts_boundary_lrt_p_and_gain_hand_values
-ts12 ts13                                                    -> test_ts_load_sample_codes_chase_field_and_toss_win
-ts14                                                         -> test_ts_restrict_keeps_venues_with_exactly_the_minimum
-ts19                                                         -> test_ts_negative_control_is_centred_on_one_half
-ts11 ts20 ts22 ts25                                          -> test_ts_loso_probability_follows_the_venue_effect_and_analyse_gain_definitions
-ts15 ts16 ts17 ts18 ts21                                     -> test_ts_verdict_holm_assignment_and_hypothesis_rules
-mc11 (history sums lose the bowler sign: the audit's old source line no longer exists; mutated by hand on `data[c] = ...`) -> test_mc_history_sums_centre_signs_and_lags
-Equivalent, not tested: sb18 (swapping odd/even halves is symmetric), cb14 (parameters are constant within a side x season), ts24 (bat_team is constant within innings 2)
-"""
+wicketfc, calibration, dependence, intent, dismissal, toss). Hand-built or planted-truth data only."""
 
 import numpy as np
 import pandas as pd
@@ -132,7 +73,7 @@ def stub_effects(monkeypatch):
 
 
 # ---------------------------------------------------------------- repeatability.sample_stats
-def test_rp_raw_net_charges_wickets_with_the_right_sign(stub_effects):  # rp07 rp08
+def test_rp_raw_net_charges_wickets_with_the_right_sign(stub_effects):
     S = RP.sample_stats(JOINT, hand_deliveries(), 2015, cost=4.0)
     # batter a: mean(R - 4W) over their 4 faced balls = (4 + 0 + 0 + (0 - 4)) / 4 = 0 ; batter b: mean R = 1
     assert S["bat"].raw_net["a"] == pytest.approx(0.0) and S["bat"].raw_net["b"] == pytest.approx(1.0)
@@ -140,14 +81,14 @@ def test_rp_raw_net_charges_wickets_with_the_right_sign(stub_effects):  # rp07 r
     assert S["bowl"].raw_net["x"] == pytest.approx(-(6 - 4.0) / 6)
 
 
-def test_rp_default_wicket_cost_is_the_mean_wicket_value(stub_effects):  # rp06
+def test_rp_default_wicket_cost_is_the_mean_wicket_value(stub_effects):
     d = hand_deliveries().assign(V=3.0)
     S = RP.sample_stats(JOINT, d, 2015)  # cost = 3.0
     assert S["bat"].raw_net["a"] == pytest.approx((4 - 3) / 4)
     assert S["bowl"].raw_net["x"] == pytest.approx(-(6 - 3.0) / 6)
 
 
-def test_rp_sign_conventions_make_higher_better(stub_effects):  # rp09 rp17
+def test_rp_sign_conventions_make_higher_better(stub_effects):
     S = RP.sample_stats(JOINT, hand_deliveries(), 2015, cost=4.0)
     assert S["bowl"].economy["x"] == pytest.approx(-6 / 6 * 6)  # 6 runs off 6 legal balls: -6 per over
     assert S["bat"].dot_rate["a"] == pytest.approx(-3 / 4) and S["bat"].dot_rate["b"] == pytest.approx(0.0)
@@ -155,14 +96,14 @@ def test_rp_sign_conventions_make_higher_better(stub_effects):  # rp09 rp17
     assert S["bowl"].dot_rate["x"] == pytest.approx(3 / 6)  # bowler dot-rate keeps its natural sign
 
 
-def test_rp_batting_average_with_no_dismissal_is_runs_not_infinity(stub_effects):  # rp15
+def test_rp_batting_average_with_no_dismissal_is_runs_not_infinity(stub_effects):
     S = RP.sample_stats(JOINT, hand_deliveries(), 2015, cost=4.0)
     assert S["bat"].average["b"] == pytest.approx(2.0) and np.isfinite(S["bat"].average).all()
     assert S["bat"].average["a"] == pytest.approx(4.0)
 
 
 # ---------------------------------------------------------------- repeatability.demean_pairs
-def test_rp_season_role_centring_uses_the_role_and_unknown_adjustment_raises():  # rp02 rp03
+def test_rp_season_role_centring_uses_the_role_and_unknown_adjustment_raises():
     g = pd.DataFrame(
         dict(
             season=[1] * 4,
@@ -180,7 +121,7 @@ def test_rp_season_role_centring_uses_the_role_and_unknown_adjustment_raises(): 
 
 
 # ---------------------------------------------------------------- repeatability.pairs: sample thresholds and halves
-def test_rp_pairs_thresholds_and_odd_even_split(monkeypatch):  # rp11 rp12 rp13
+def test_rp_pairs_thresholds_and_odd_even_split(monkeypatch):
     seen = []
     calls = []
 
@@ -217,7 +158,7 @@ def test_rp_pairs_thresholds_and_odd_even_split(monkeypatch):  # rp11 rp12 rp13
 
 
 # ---------------------------------------------------------------- repeat_fair.decide
-def test_rf_decide_margin_interval_and_tost_p():  # rf04 rf05 rf06 rf07
+def test_rf_decide_margin_interval_and_tost_p():
     draws = np.linspace(-0.2, 0.2, 1001)  # symmetric, spreads wider than +-0.15 but inside +-0.30
     r = RF.decide(0.0, draws)
     assert RF.MARGIN == 0.15 and r["label"] == "INCONCLUSIVE"
@@ -235,7 +176,7 @@ def test_rf_decide_margin_interval_and_tost_p():  # rf04 rf05 rf06 rf07
 
 
 # ---------------------------------------------------------------- repeat_fair.centre
-def test_rf_centre_is_within_league_and_season():  # rf09
+def test_rf_centre_is_within_league_and_season():
     P = pd.DataFrame(
         dict(
             league=["a", "a", "b", "b"], season=[1, 1, 1, 1], m_A=[1.0, 3.0, 101.0, 103.0], m_B=[1.0, 3.0, 101.0, 103.0]
@@ -259,7 +200,7 @@ def _stub_primary(monkeypatch, labels, ps):
     return pd.DataFrame(dict(side=["bat", "bowl"] * 2, pid=[1, 2, 3, 4], season=[1, 1, 1, 1]))
 
 
-def test_rf_holm_is_applied_to_the_tost_p_values_and_threshold_is_five_percent(monkeypatch):  # rf11 rf12
+def test_rf_holm_is_applied_to_the_tost_p_values_and_threshold_is_five_percent(monkeypatch):
     P = _stub_primary(monkeypatch, ["EQUIVALENT"] * 4, [0.01, 0.02, 0.10, 0.90])
     R = RF.primary_tests(P, draws=2)
     assert list(R.p_tost_holm) == pytest.approx(list(holm([0.01, 0.02, 0.10, 0.90])[0]))
@@ -267,7 +208,7 @@ def test_rf_holm_is_applied_to_the_tost_p_values_and_threshold_is_five_percent(m
     assert list(R.equivalence_supported) == [True, False, False, False]  # 0.06 and 0.2 are not below 0.05
 
 
-def test_rf_success_needs_both_of_the_first_two_tests_to_pass(monkeypatch):  # rf13
+def test_rf_success_needs_both_of_the_first_two_tests_to_pass(monkeypatch):
     P = _stub_primary(monkeypatch, ["EQUIVALENT", "WORSE", "EQUIVALENT", "EQUIVALENT"], [1e-4] * 4)
     assert RF.primary_tests(P, draws=2).attrs["success"] is False
     P = _stub_primary(monkeypatch, ["EQUIVALENT", "BETTER", "WORSE", "WORSE"], [1e-4, 0.9, 0.9, 0.9])
@@ -277,7 +218,7 @@ def test_rf_success_needs_both_of_the_first_two_tests_to_pass(monkeypatch):  # r
 
 
 # ---------------------------------------------------------------- repeat_fair.build_pairs / sample_stats
-def test_rf_build_pairs_pairs_adjacent_seasons_and_needs_both_minimums(monkeypatch):  # rf14 rf15
+def test_rf_build_pairs_pairs_adjacent_seasons_and_needs_both_minimums(monkeypatch):
     S = pd.DataFrame(
         dict(
             league="x",
@@ -296,13 +237,13 @@ def test_rf_build_pairs_pairs_adjacent_seasons_and_needs_both_minimums(monkeypat
     assert P.v_A.iloc[0] == 1.0 and P.v_B.iloc[0] == 10.0 and P.season.iloc[0] == 2013 and P.lag.iloc[0] == 1
 
 
-def test_rf_wicket_cost_is_the_mean_not_the_median(monkeypatch):  # rf21
+def test_rf_wicket_cost_is_the_mean_not_the_median(monkeypatch):
     monkeypatch.setattr(RF.asof, "AsOf", lambda spec, k: None)
     monkeypatch.setattr(RF.context, "residuals", lambda a: pd.DataFrame(dict(V=[0.0, 0.0, 9.0])))
     assert RF.wicket_cost() == pytest.approx(3.0)
 
 
-def test_rf_sample_stats_signs_and_wides():  # rf17 rf18 rf19 rf20
+def test_rf_sample_stats_signs_and_wides():
     d = (
         hand_deliveries()
         .assign(x=[2.0, 0, 0, 0, 0, 0, 0], xr=[2.0, 0, 0, 0, 0, 0, 0], runs_bat=lambda t: t.runs_bat)
@@ -323,7 +264,7 @@ def test_rf_sample_stats_signs_and_wides():  # rf17 rf18 rf19 rf20
 
 
 # ---------------------------------------------------------------- stabilisation
-def test_sb_match_table_keeps_exact_minimum_and_signs_bowlers():  # sb01 sb02
+def test_sb_match_table_keeps_exact_minimum_and_signs_bowlers():
     f = frame(
         [dict(xr=1.0, match_id="m1")] * 2 + [dict(xr=3.0, match_id="m2")] * 2 + [dict(batter_pid="b", xr=5.0)] * 3
     )
@@ -334,7 +275,7 @@ def test_sb_match_table_keeps_exact_minimum_and_signs_bowlers():  # sb01 sb02
     assert B.s.sum() == pytest.approx(-(2 * 1.0 + 2 * 3.0 + 3 * 5.0))
 
 
-def test_sb_split_half_applies_spearman_brown_and_centres_each_season():  # sb03 sb04
+def test_sb_split_half_applies_spearman_brown_and_centres_each_season():
     H = pd.DataFrame(dict(pid=range(4), season=1, a=[1.0, 2.0, 3.0, 4.0], b=[1.0, 3.0, 2.0, 4.0]))
     r, rel, ceil = SB._from_halves(H)
     assert r == pytest.approx(0.8) and rel == pytest.approx(1.6 / 1.8) and ceil == pytest.approx(np.sqrt(1.6 / 1.8))
@@ -355,7 +296,7 @@ def _matches(n_players=4, n_matches=4, seed=None, season=1):
     return pd.DataFrame(rows)
 
 
-def test_sb_odd_even_splits_whole_matches_not_alternate_rows():  # sb05
+def test_sb_odd_even_splits_whole_matches_not_alternate_rows():
     M = _matches()  # rows run match by match: 4 players per match
     r, rel, _ = SB.odd_even(M)
     P = np.array([[M[(M.pid == f"p{p}") & (M.match_id == f"m{m}")].s.iloc[0] / 5 for m in range(4)] for p in range(4)])
@@ -363,7 +304,7 @@ def test_sb_odd_even_splits_whole_matches_not_alternate_rows():  # sb05
     assert r == pytest.approx(np.corrcoef(a - a.mean(), b - b.mean())[0, 1]) and np.isfinite(r)
 
 
-def test_sb_random_split_puts_half_the_matches_in_each_half(monkeypatch):  # sb06
+def test_sb_random_split_puts_half_the_matches_in_each_half(monkeypatch):
     seen = []
     monkeypatch.setattr(
         SB,
@@ -377,7 +318,7 @@ def test_sb_random_split_puts_half_the_matches_in_each_half(monkeypatch):  # sb0
     assert seen == [4]
 
 
-def test_sb_jackknife_variance_is_the_variance_of_the_mean():  # sb11
+def test_sb_jackknife_variance_is_the_variance_of_the_mean():
     M = pd.DataFrame(dict(pid="p", season=1, match_id=["a", "b", "c"], n=1, s=[1.0, 2.0, 6.0]))
     F = SB.noise_and_mean(M, "jackknife")
     # one ball per match: var of the mean = sample variance / J = 7 / 3
@@ -386,7 +327,7 @@ def test_sb_jackknife_variance_is_the_variance_of_the_mean():  # sb11
     assert C.v.iloc[0] == pytest.approx(14 / 9)
 
 
-def test_sb_ceiling_uses_sample_variance_and_season_centring():  # sb12 sb14
+def test_sb_ceiling_uses_sample_variance_and_season_centring():
     F = pd.DataFrame(dict(season=[1] * 4, ybar=[0.0, 2.0, 4.0, 6.0], v=[2.0] * 4))
     assert SB.ceiling_from_rows(F)["reliability"] == pytest.approx(
         1 - 2.0 / (20 / 3)
@@ -397,7 +338,7 @@ def test_sb_ceiling_uses_sample_variance_and_season_centring():  # sb12 sb14
     )  # era shift of 100 must not count as skill
 
 
-def test_sb_ceiling_interval_has_its_bounds_the_right_way_round():  # sb16
+def test_sb_ceiling_interval_has_its_bounds_the_right_way_round():
     rng = np.random.default_rng(1)
     rows = []
     for season in (1, 2):
@@ -413,11 +354,11 @@ def test_sb_ceiling_interval_has_its_bounds_the_right_way_round():  # sb16
 
 
 # ---------------------------------------------------------------- persistence
-def test_ps_noise_floor_adds_b():  # ps02
+def test_ps_noise_floor_adds_b():
     assert PS.noise_var(np.array([4.0]), a=2.0, gamma=1.0, b=0.5)[0] == pytest.approx(2.0 / 4 + 0.5)
 
 
-def test_ps_drift_test_p_values_use_the_boundary_half_and_the_plus_one():  # ps07 ps08
+def test_ps_drift_test_p_values_use_the_boundary_half_and_the_plus_one():
     rng = np.random.default_rng(3)
     n = np.full((60, 6), 200.0)
     y = PS.simulate(
@@ -433,7 +374,7 @@ def test_ps_drift_test_p_values_use_the_boundary_half_and_the_plus_one():  # ps0
     )  # no null draw reaches a likelihood ratio this large: (0 + 1) / (3 + 1), never 0
 
 
-def test_ps_panel_drops_small_samples_and_batter_wides(monkeypatch):  # ps14 ps19
+def test_ps_panel_drops_small_samples_and_batter_wides(monkeypatch):
     seen = {}
     d = frame([dict(), dict(faced=0, legal=0)])
     monkeypatch.setattr(PS.asof, "AsOf", lambda spec, k: None)
@@ -457,7 +398,7 @@ def test_ps_panel_drops_small_samples_and_batter_wides(monkeypatch):  # ps14 ps1
     assert seen["faced"] == [1, 0]  # bowlers keep wides
 
 
-def test_ps_lag_covariance_needs_both_seasons_and_the_lag_contrast_uses_lags_4_and_5(monkeypatch):  # ps15 ps16
+def test_ps_lag_covariance_needs_both_seasons_and_the_lag_contrast_uses_lags_4_and_5(monkeypatch):
     T = 7
     c = np.array([1.0, 2.0, 3.0, 1.0, 5.0, 2.0, 4.0])
     y = np.tile(c, (8, 1))
@@ -478,7 +419,7 @@ def test_ps_lag_covariance_needs_both_seasons_and_the_lag_contrast_uses_lags_4_a
     )
 
 
-def test_ps_forecast_level_variance_includes_the_drift_step(monkeypatch):  # ps17
+def test_ps_forecast_level_variance_includes_the_drift_step(monkeypatch):
     tau, q, a, g, b = 0.3, 0.0123, 2.0, 1.0, 0.01
     y = np.array([[0.2, 0.1], [0.0, 0.0]])
     n = np.array([[100.0, 100.0], [0.0, 0.0]])  # second player never observed
@@ -490,7 +431,7 @@ def test_ps_forecast_level_variance_includes_the_drift_step(monkeypatch):  # ps1
 
 
 # ---------------------------------------------------------------- marcel
-def test_mc_history_sums_centre_signs_and_lags(monkeypatch):  # mc04 mc05 mc11
+def test_mc_history_sums_centre_signs_and_lags(monkeypatch):
     rows = []
     for season in (2018, 2019):
         rows += [
@@ -517,13 +458,13 @@ def test_mc_history_sums_centre_signs_and_lags(monkeypatch):  # mc04 mc05 mc11
     ] == pytest.approx(1.0)
 
 
-def test_mc_forecast_weights_unlisted_lags_at_zero():  # mc15
+def test_mc_forecast_weights_unlisted_lags_at_zero():
     H = pd.DataFrame(dict(tgt=2020, side="bat", pid="a", lag=[1, 3], xr=[10.0, 1000.0], w=[10.0, 1000.0]))
     f = MC.forecast_rows(H, {1: 1}, 10.0)
     assert f.iloc[0] == pytest.approx(10 / (10 + 10))
 
 
-def test_mc_attach_demeans_and_gives_a_player_without_history_the_ballast_mean():  # mc08 mc09
+def test_mc_attach_demeans_and_gives_a_player_without_history_the_ballast_mean():
     H = pd.DataFrame(dict(tgt=2020, side="bat", pid=["p1", "p2", "p9"], lag=1, xr=[50.0, 70.0, 5000.0], w=10.0))
     D = pd.DataFrame(dict(side="bat", season=2020, pid=["p1", "p2", "p3"]), index=[10, 11, 12])  # p3 has no history
     out = MC.attach(D, H, {1: 1}, {("bat", 2020): 10.0}, "xr")
@@ -532,7 +473,7 @@ def test_mc_attach_demeans_and_gives_a_player_without_history_the_ballast_mean()
     assert out.mean() == pytest.approx(0.0, abs=1e-12)
 
 
-def test_mc_choose_n0_picks_the_best_ballast_from_the_two_previous_seasons(monkeypatch):  # mc06
+def test_mc_choose_n0_picks_the_best_ballast_from_the_two_previous_seasons(monkeypatch):
     D = pd.DataFrame(
         [
             dict(side=sd, season=s, pid=i, y_runs=float(i))
@@ -548,7 +489,7 @@ def test_mc_choose_n0_picks_the_best_ballast_from_the_two_previous_seasons(monke
     assert chosen == {(sd, s): 400 for sd in ("bat", "bowl") for s in (2016, 2017)}
 
 
-def test_mc_targets_need_60_balls_and_are_centred(monkeypatch):  # mc12 mc13
+def test_mc_targets_need_60_balls_and_are_centred(monkeypatch):
     monkeypatch.setattr(MC.asof, "AsOf", lambda spec, k: None)
     monkeypatch.setattr(MC.context, "frame", lambda a: frame([dict()]))
 
@@ -567,7 +508,7 @@ def test_mc_targets_need_60_balls_and_are_centred(monkeypatch):  # mc12 mc13
 
 
 # ---------------------------------------------------------------- wicketfc
-def test_wf_permutation_p_has_the_plus_one_and_shuffles_within_side_and_season():  # wf02 wf03
+def test_wf_permutation_p_has_the_plus_one_and_shuffles_within_side_and_season():
     rng = np.random.default_rng(0)
     x = np.arange(30.0)
     E = pd.DataFrame(dict(side="bat", season=1, x=x, y=x * 2.0))
@@ -590,10 +531,10 @@ def _stub_primary_wf(monkeypatch, p_by_side, boot_d=0.05):
     monkeypatch.setattr(WF, "bootstrap_two_way", lambda g, f, draws=0: pd.DataFrame(dict(d=np.full(10, boot_d))))
 
 
-def test_wf_primary_holm_and_complexity_rule_gain_margin(monkeypatch):  # wf07 wf10
+def test_wf_primary_holm_and_complexity_rule_gain_margin(monkeypatch):
     y = np.arange(1.0, 9.0)
     m1 = np.array([1, 3, 2, 5, 4, 7, 6, 8.0])
-    m2_close = np.array([1, 3, 2, 5, 4, 6, 7, 8.0])  # one swap better than m1: a paired gain of 0.024, below 0.03
+    m2_close = np.array([1, 3, 2, 5, 4, 6, 7, 8.0])  # one swap better than own: a paired gain of 0.024, below 0.03
     m2_exact = y.copy()  # r = 1: gain of > 0.03
     gain = lambda m2: np.corrcoef(m2, y)[0, 1] - np.corrcoef(m1, y)[0, 1]
     assert 0 < gain(m2_close) < 0.03 < gain(m2_exact)
@@ -603,8 +544,8 @@ def test_wf_primary_holm_and_complexity_rule_gain_margin(monkeypatch):  # wf07 w
             season=1,
             pid=list(range(8)) * 2,
             y_wk=list(y) * 2,
-            m1=list(m1) * 2,
-            m2=list(m2_close) + list(m2_exact),
+            own=list(m1) * 2,
+            base=list(m2_close) + list(m2_exact),
         )
     )
     _stub_primary_wf(monkeypatch, {"bat": 0.01, "bowl": 0.04})
@@ -613,10 +554,10 @@ def test_wf_primary_holm_and_complexity_rule_gain_margin(monkeypatch):  # wf07 w
         0.04
     )  # Holm: 0.01 * 2, not 0.01
     assert R.supported.all()
-    assert not R.m2_kept_over_m1["bat"] and R.m2_kept_over_m1["bowl"]  # a 0.01 gain is not worth the complexity
+    assert not R.kept_over_own["bat"] and R.kept_over_own["bowl"]  # a 0.01 gain is not worth the complexity
 
 
-def test_wf_correlation_interval_is_95_percent(monkeypatch):  # wf08
+def test_wf_correlation_interval_is_95_percent(monkeypatch):
     monkeypatch.setattr(WF, "bootstrap_two_way", lambda g, f, draws=0: pd.DataFrame(dict(r=np.linspace(0, 1, 1001))))
     E = pd.DataFrame(dict(pid=range(5), season=1, m=[1.0, 2, 3, 4, 5], y_wk=[1.0, 2, 3, 5, 4]))
     r, lo, hi = WF.correlation(E, "m")
@@ -645,7 +586,7 @@ def _cal_inputs():
     return E, F
 
 
-def test_cb_predictive_scales_centres_and_fills_unseen_players():  # cb03 cb05 cb06 cb12 cb13
+def test_cb_predictive_scales_centres_and_fills_unseen_players():
     E, F = _cal_inputs()
     M = CB.predictive(E, F).set_index("pid")
     mean = np.array([0.4, 0.0, 0.0])  # the player with no history has level 0 (the average)
@@ -657,7 +598,7 @@ def test_cb_predictive_scales_centres_and_fills_unseen_players():  # cb03 cb05 c
     assert list(M.z) == pytest.approx(list((E.y_runs.values - (mean - mean.mean())) / np.sqrt(lv + noise)))
 
 
-def test_cb_student_t_log_score_has_the_stated_standard_deviation():  # cb11
+def test_cb_student_t_log_score_has_the_stated_standard_deviation():
     y = np.linspace(-1500, 1500, 3_000_001)
     for sd in (1.0, 2.5):
         dens = np.exp(CB.log_score(y, 0.0, sd, df=5))
@@ -712,7 +653,7 @@ def _ball_frame():
     return f.iloc[np.random.default_rng(0).permutation(len(f))].reset_index(drop=True)
 
 
-def test_dp_build_residuals_ordering_and_filters(monkeypatch):  # dp11 dp12 dp13 dp14 dp15 dp16 dp18 dp19
+def test_dp_build_residuals_ordering_and_filters(monkeypatch):
     f = _ball_frame()
     monkeypatch.setattr(DP.asof, "AsOf", lambda spec, k: None)
     monkeypatch.setattr(DP.context, "frame", lambda a: f)
@@ -750,7 +691,7 @@ def test_dp_build_residuals_ordering_and_filters(monkeypatch):  # dp11 dp12 dp13
     assert list(d.e_wkt) == pytest.approx(list(d.W - d.W.mean()), abs=1e-6)
 
 
-def test_dp_dismissal_series_pairs_each_ball_with_the_previous_balls_dot():  # dp17
+def test_dp_dismissal_series_pairs_each_ball_with_the_previous_balls_dot():
     d = pd.DataFrame(
         dict(
             grp=["g1"] * 4 + ["g2"] * 3,
@@ -772,7 +713,7 @@ def test_dp_dismissal_series_pairs_each_ball_with_the_previous_balls_dot():  # d
     assert list(g) == ["g1"] * 3 + ["g2"] * 2
 
 
-def test_dp_excess_is_positive_for_streaky_sequences_and_negative_for_alternating_ones():  # dp08
+def test_dp_excess_is_positive_for_streaky_sequences_and_negative_for_alternating_ones():
     g = np.repeat(np.arange(12), 10)
     streaky = np.tile([1.0] * 5 + [-1.0] * 5, 12)
     alternating = np.tile([1.0, -1.0] * 5, 12)
@@ -880,7 +821,7 @@ def _ds_rows(bowler, league, season, legal, kinds, batter="b0", wides=0, noballs
     return rows
 
 
-def test_ds_cv_mixture_hand_values_truncation_and_recovery():  # ds03 ds04
+def test_ds_cv_mixture_hand_values_truncation_and_recovery():
     E = [100.0, 100.0]
     # m = 2, squared residuals 6400 each, less m E = 200: (2 * 6200) / (2 * 100^2) = 0.62 ; CV = sqrt(0.62) / 2
     assert DS.cv_mixture([120, 280], E) == pytest.approx(np.sqrt(0.62) / 2)
@@ -891,7 +832,7 @@ def test_ds_cv_mixture_hand_values_truncation_and_recovery():  # ds03 ds04
     assert DS.cv_mixture(rng.poisson(Ex * theta), Ex) == pytest.approx(0.3, abs=0.03)
 
 
-def test_ds_kind_flags_only_classify_credited_wickets():  # ds07
+def test_ds_kind_flags_only_classify_credited_wickets():
     d = pd.DataFrame(
         dict(
             W=[1, 0, 1, 1],
@@ -904,7 +845,7 @@ def test_ds_kind_flags_only_classify_credited_wickets():  # ds07
     assert list(DS.kind_flags(d, who="batter").cls) == ["c", "s", "s", ""]  # for batters it is whoever was marked out
 
 
-def test_ds_bowler_table_expected_counts_use_league_season_rates():  # ds08 ds09 ds24
+def test_ds_bowler_table_expected_counts_use_league_season_rates():
     rows = (
         _ds_rows("X", "ipl", 2019, 10, ["bowled", "bowled"])
         + _ds_rows("Y", "ipl", 2019, 10, ["caught"])
@@ -930,7 +871,7 @@ def test_ds_bowler_table_expected_counts_use_league_season_rates():  # ds08 ds09
     assert bt.n.iloc[0] == 13 and bt.Oc.iloc[0] == 1  # a no-ball is faced (not legal); a wide is neither
 
 
-def test_ds_forecast_panel_predictors_count_only_bowled_and_lbw_and_shrink_with_the_binomial_variance():  # ds13 ds15
+def test_ds_forecast_panel_predictors_count_only_bowled_and_lbw_and_shrink_with_the_binomial_variance():
     from t20skill.stats import shrink
 
     rows = []
@@ -950,7 +891,7 @@ def test_ds_forecast_panel_predictors_count_only_bowled_and_lbw_and_shrink_with_
     assert list(P.y) == pytest.approx(list(y - y.mean()), abs=1e-5)
 
 
-def test_ds_permutation_null_pairs_controllable_counts_with_controllable_expectations(monkeypatch):  # ds17
+def test_ds_permutation_null_pairs_controllable_counts_with_controllable_expectations(monkeypatch):
     rows = []
     for i in range(6):
         rows += _ds_rows(f"p{i}", "ipl", 2019 + i % 2, 50 + 10 * i, ["bowled"] * (i + 1) + ["caught"] * (6 - i))
@@ -963,7 +904,7 @@ def test_ds_permutation_null_pairs_controllable_counts_with_controllable_expecta
     assert list(null) == pytest.approx([DS._h1_stat(tab)["diff"]] * 2)
 
 
-def test_ds_h2_difference_is_controllable_minus_all_and_uses_the_two_way_bootstrap(monkeypatch):  # ds19 ds20
+def test_ds_h2_difference_is_controllable_minus_all_and_uses_the_two_way_bootstrap(monkeypatch):
     rng = np.random.default_rng(0)
     y = rng.normal(size=100)
     panel = pd.DataFrame(dict(pid=range(100), season=1, a=y, b=rng.normal(size=100), y=y))
@@ -982,7 +923,7 @@ def test_ds_h2_difference_is_controllable_minus_all_and_uses_the_two_way_bootstr
     assert called == ["two-way"]
 
 
-def test_ds_equal_cv_simulation_plants_the_stated_cv_and_needs_both_conditions_to_declare(monkeypatch):  # ds21 ds22
+def test_ds_equal_cv_simulation_plants_the_stated_cv_and_needs_both_conditions_to_declare(monkeypatch):
     tab = pd.DataFrame(dict(pid=range(4000), Ec=np.full(4000, 80.0), Es=np.full(4000, 80.0)))
     seen = []
 

@@ -1,4 +1,4 @@
-"""PLAN_I08: does the advantage of batting second differ by venue, and do toss winners' decisions follow it?
+"""Does the advantage of batting second differ by venue, and do toss winners' decisions follow it?
 
 Model (scipy only): chase_win ~ league fixed effects + venue random intercept N(0, sigma_v^2); the marginal likelihood
 integrates the intercept by Gauss-Hermite quadrature (QUAD_NODES = 24 nodes) and is maximised with L-BFGS-B (sigma_v >= 0).
@@ -40,7 +40,7 @@ from .config import DERIVED, DRAWS, RESULTS, SEED
 from .ingest import TEAM
 from .stats import bootstrap_two_way, holm, p_two_sided
 
-PLAN = "I08"
+ANALYSIS = "toss"
 QUAD_NODES = 24
 _GX, _GW = np.polynomial.hermite.hermgauss(QUAD_NODES)
 _LW = np.log(_GW / np.sqrt(np.pi))
@@ -354,7 +354,7 @@ def _log(rows, vid, desc, r, role, status="secondary"):
     rows.append(_row(vid, desc, r, role))
     if r.get("status") != "ok":
         varlog.log(
-            PLAN,
+            ANALYSIS,
             vid,
             desc,
             status="failed",
@@ -367,11 +367,11 @@ def _log(rows, vid, desc, r, role, status="secondary"):
     )
     if "gain" in r and not np.isnan(r.get("gain", np.nan)):
         note += f" H3 gain={r['gain']:.4f} [{r['gain_lo']:.4f},{r['gain_hi']:.4f}]"
-    varlog.log(PLAN, vid, desc, r["slope"], r["slope_lo"], r["slope_hi"], status, note)
+    varlog.log(ANALYSIS, vid, desc, r["slope"], r["slope_lo"], r["slope_hi"], status, note)
 
 
 def main():
-    varlog.reset(PLAN)
+    varlog.reset(ANALYSIS)
     RESULTS.mkdir(parents=True, exist_ok=True)
     d = load_sample()
     rows = []
@@ -391,7 +391,7 @@ def main():
         "primary",
     )
     varlog.log(
-        PLAN,
+        ANALYSIS,
         "H1",
         "venue SD sigma_v (logit), boundary LRT",
         P["sigma"],
@@ -401,7 +401,7 @@ def main():
         f"lrt_p={P['lrt_p']:.4g} holm_p={V['holm_p'][0]:.4g} hold={V['h1']}",
     )
     varlog.log(
-        PLAN,
+        ANALYSIS,
         "H2",
         "slope of chose_field on LOSO venue advantage",
         P["slope"],
@@ -411,7 +411,7 @@ def main():
         f"p={P['slope_p']:.4g} holm_p={V['holm_p'][1]:.4g} hold={V['h2']}",
     )
     varlog.log(
-        PLAN,
+        ANALYSIS,
         "H3",
         "mean win-probability gain from following the venue advantage",
         P["gain"],
@@ -425,11 +425,11 @@ def main():
         ("gain_always", "H3 baseline: always field, gain vs venue-optimal"),
         ("gain_coin", "H3 baseline: coin-flip, gain vs venue-optimal"),
     ]:
-        varlog.log(PLAN, k, desc, P[k], status="secondary")
+        varlog.log(ANALYSIS, k, desc, P[k], status="secondary")
 
     # controls
     varlog.log(
-        PLAN,
+        ANALYSIS,
         "placebo",
         "slope of chose_field on the NEXT match's LOSO venue advantage",
         P["placebo"],
@@ -439,7 +439,7 @@ def main():
         f"p={P['placebo_p']:.4g}",
     )
     varlog.log(
-        PLAN,
+        ANALYSIS,
         "negctrl",
         "toss winner's win rate (mean of fielders' and batters' rates) minus 0.5",
         P["negctrl"],
@@ -451,7 +451,7 @@ def main():
     sig, pv = permuted_null(d, 15)
     perm_p = float((1 + (sig >= P["sigma"]).sum()) / (1 + len(sig)))
     varlog.log(
-        PLAN,
+        ANALYSIS,
         "perm_venue",
         "venue labels shuffled within league, 200 reps: null sigma_v (mean)",
         float(sig.mean()),

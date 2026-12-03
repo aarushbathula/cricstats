@@ -1,4 +1,4 @@
-"""Plan I36: the resource function and win-probability model."""
+"""The resource function and win-probability model."""
 
 import numpy as np
 import pandas as pd

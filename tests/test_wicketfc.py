@@ -1,4 +1,4 @@
-"""Plan I02: the decision rule on planted signals, and its controls."""
+"""The decision rule on planted signals, and its controls."""
 
 import numpy as np
 import pandas as pd
@@ -18,8 +18,8 @@ def rows(signal_bat, signal_bowl, n=200, seasons=range(2017, 2027), seed=0):
                         side=side,
                         season=s,
                         pid=np.arange(n),
-                        m2=x,
-                        m1=0.5 * x + rng.normal(size=n),
+                        base=x,
+                        own=0.5 * x + rng.normal(size=n),
                         y_wk=k * x + rng.normal(size=n),
                     )
                 )
@@ -30,24 +30,24 @@ def rows(signal_bat, signal_bowl, n=200, seasons=range(2017, 2027), seed=0):
 def test_a_planted_signal_is_supported_and_no_signal_is_not():
     R = W.primary(rows(0.3, 0.0), draws=300, perms=300).set_index("side")
     assert R.loc["bat", "supported"] and not R.loc["bowl", "supported"]
-    assert abs(R.loc["bowl", "r_m2"]) < 0.1  # no planted signal: small r, and never "supported"
+    assert abs(R.loc["bowl", "r"]) < 0.1  # no planted signal: small r, and never "supported"
 
 
 def test_a_weak_but_significant_signal_is_not_called_supported_when_below_the_margin():
     R = W.primary(rows(0.07, 0.0, n=2500), draws=200, perms=200).set_index("side")
-    assert R.loc["bat", "r_m2"] < 0.10 and not R.loc["bat", "supported"]
+    assert R.loc["bat", "r"] < 0.10 and not R.loc["bat", "supported"]
 
 
 def test_the_permutation_p_value_is_uniform_under_the_null():
     ps = [
         W.permutation_p(
-            rows(0.0, 0.0, n=60, seed=s).query("side == 'bat'").reset_index(drop=True), "m2", draws=100, seed=s
+            rows(0.0, 0.0, n=60, seed=s).query("side == 'bat'").reset_index(drop=True), "base", draws=100, seed=s
         )
         for s in range(30)
     ]
     assert 0.3 < np.mean(ps) < 0.7 and min(ps) > 0.0
 
 
-def test_m2_is_kept_over_the_simple_model_only_if_it_gains_enough():
+def test_base_is_kept_over_the_simple_model_only_if_it_gains_enough():
     R = W.primary(rows(0.3, 0.3), draws=300, perms=200)
-    assert R.m2_kept_over_m1.all()  # m1 is a noisy copy of m2 here, so m2 is clearly better
+    assert R.kept_over_own.all()  # own is a noisy copy of base here, so base is clearly better

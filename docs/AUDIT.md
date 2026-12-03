@@ -1,6 +1,6 @@
 # Audit of cricstats, Phase 1 (1 December 2026)
 
-A record of the code and README as they stood on 1 December 2026, before the fixes. Condensed afterwards: notes on the working setup and on matters outside this repository were removed, so some finding numbers are skipped. Line numbers, and scripts or outputs not linked here, belonged to that earlier state.
+A record of the code and README as they stood on 1 December 2026, before the fixes. Condensed afterwards: notes on the working setup and on matters outside this repository were removed,  Line numbers, and scripts or outputs not linked here, belonged to that earlier state.
 
 ## Bottom line
 
@@ -8,12 +8,12 @@ I found no leak that changes a headline number. The problems are in **what the n
 
 | README claim | Verdict | What I would say today |
 |---|---|---|
-| 1. Noise ceiling 0.57 bat, 0.40 bowl (0.00 to 0.55) | **Fragile** (C4) | Roughly 0.6 and 0.5, model-dependent and possibly optimistic. The 0.00 is an artefact. |
-| 2. Adjustment made the rating less repeatable (0.168/0.257 vs 0.457/0.512) | **Overstated, partly wrong** (C1) | With season means removed it is 0.17/0.26 vs 0.34/0.39. The runs-only rating is level with the raw statistics. Most of the remaining gap comes from adding wickets. |
-| 3. Runs forecastable; wickets are not | **Wrong for batting** (C2) | Runs forecast better than runs plus wickets. The wicket part alone is weakly forecastable for batters, not detectably for bowlers. |
-| 4. Shrinkage does the work | **Under-supported** (M2) | No paired interval for the ablation; the blend beats shrunk raw runs when players alone are resampled. |
-| 5. Batting skill drifts; bowling does not | **Not supported** (C3) | Batting drift is robust. Bowling drift is weaker and model-dependent, but cannot be ruled out. |
-| Leakage is tested by attack | **Overstated** (C5) | Today's code looks leak-free; the tests would not show it if it stopped being so. |
+| 1. Noise ceiling 0.57 bat, 0.40 bowl (0.00 to 0.55) | **Fragile** | Roughly 0.6 and 0.5, model-dependent and possibly optimistic. The 0.00 is an artefact. |
+| 2. Adjustment made the rating less repeatable (0.168/0.257 vs 0.457/0.512) | **Overstated, partly wrong** | With season means removed it is 0.17/0.26 vs 0.34/0.39. The runs-only rating is level with the raw statistics. Most of the remaining gap comes from adding wickets. |
+| 3. Runs forecastable; wickets are not | **Wrong for batting** | Runs forecast better than runs plus wickets. The wicket part alone is weakly forecastable for batters, not detectably for bowlers. |
+| 4. Shrinkage does the work | **Under-supported** | No paired interval for the ablation; the blend beats shrunk raw runs when players alone are resampled. |
+| 5. Batting skill drifts; bowling does not | **Not supported** | Batting drift is robust. Bowling drift is weaker and model-dependent, but cannot be ruled out. |
+| Leakage is tested by attack | **Overstated** | Today's code looks leak-free; the tests would not show it if it stopped being so. |
 
 ## Evidence labels and who checked what
 
@@ -25,7 +25,7 @@ I found no leak that changes a headline number. The problems are in **what the n
 
 Ranked by effect on conclusions.
 
-### C1. Repeatability compares drifting raw statistics with centred ratings
+### Repeatability compares drifting raw statistics with centred ratings
 
 [repeatability.py](../src/t20skill/repeatability.py). Checked by me, data and maths auditors, referee (**partly upheld**).
 
@@ -59,7 +59,7 @@ Adjacent seasons, `joint` specification, 585 batting and 549 bowling pairs:
 
 **Fix.** Demean by design, side and season (and role) in `table()`; add a test with planted season drift; report both specifications and a wicket-inclusive baseline; rewrite finding 2. The registered hypothesis (adjustment beats raw) still is not supported. Say that a corrected comparison was chosen after seeing this audit.
 
-### C2. "Wickets are not forecastable" is not what the evidence shows
+### "Wickets are not forecastable" is not what the evidence shows
 
 the README, Checked by me and referee (**upheld**, effect modest).
 
@@ -79,7 +79,7 @@ the README, Checked by me and referee (**upheld**, effect modest).
 
 **Fix.** Add the wicket component as a reported target; replace the claim with "Runs are forecast better than runs plus wickets (0.35/0.27 vs 0.19/0.20); alone, the wicket part is weakly forecastable for batters and not detectably for bowlers".
 
-### C3. "Bowling skill does not drift" is not supported
+### "Bowling skill does not drift" is not supported
 
 the README, [state_space.py](../src/t20skill/state_space.py). Maths auditor, me, referee (**partly upheld**).
 
@@ -91,7 +91,7 @@ the README, [state_space.py](../src/t20skill/state_space.py). Maths auditor, me,
 
 **Fix.** "Batting skill changes between seasons under every noise model tried; evidence for bowling is weaker and model-dependent; the data do not show that bowling is static." Report a profile likelihood, not a grid point, with a fitted noise model.
 
-### C4. The noise ceiling depends on one arbitrary split
+### The noise ceiling depends on one arbitrary split
 
 [reliability.py](../src/t20skill/reliability.py), [method.md](method.md). Me, maths auditor, referee (**partly upheld**).
 
@@ -104,7 +104,7 @@ the README, [state_space.py](../src/t20skill/state_space.py). Maths auditor, me,
 
 **Fix.** Report an unequal-half-corrected or many-split estimate, with the estimator sensitivity and the form caveat; compute on the scored sample. Keep "no share of the ceiling is claimed".
 
-### C5. The leakage tests would not catch a context-model leak
+### The leakage tests would not catch a context-model leak
 
 [context.py](../src/t20skill/context.py), [test_leakage.py](../tests/test_leakage.py), the README. Engineering auditor, referee (**upheld**).
 
@@ -119,15 +119,15 @@ the README, [state_space.py](../src/t20skill/state_space.py). Maths auditor, me,
 
 ## Major findings
 
-### M2. Findings 3 and 4 claim more than the table shows
+### Findings 3 and 4 claim more than the table shows
 the README. Me.
 - [V] "The best simple model reaches … 0.268": the two-parameter drift model scores 0.298 for bowling (difference +0.031 [−0.012, +0.068]).
-- [V] "Shrinkage does the work": the ablation reports no intervals and leaves out player effects. The blend beats shrunk eight-league runs per ball by 0.116 [0.051, 0.186] batting and 0.071 [0.021, 0.118] bowling (player-resampled intervals; see M4).
-- [I] An unreported positive result: the eight-league adjusted effect forecasts better than shrunk raw runs (0.29/0.27 vs 0.23/0.20; no direct interval computed). Its settings were selected on these seasons (M3), and the IPL-only effect is worse for batting (0.08).
+- [V] "Shrinkage does the work": the ablation reports no intervals and leaves out player effects. The blend beats shrunk eight-league runs per ball by 0.116 [0.051, 0.186] batting and 0.071 [0.021, 0.118] bowling (player-resampled intervals; see the uncertainty finding).
+- [I] An unreported positive result: the eight-league adjusted effect forecasts better than shrunk raw runs (0.29/0.27 vs 0.23/0.20; no direct interval computed). Its settings were selected on these seasons (see the selection finding), and the IPL-only effect is worse for batting (0.08).
 
 **Fix:** reword; add paired intervals to the ablation.
 
-### M3. Selection on the scored seasons is wider than the README says
+### Selection on the scored seasons is wider than the README says
 [forecast.py](../src/t20skill/forecast.py). Leakage auditor; facts [V], size [I]/[G].
 - The `pooled` half-life, absence of a batting-position effect and runs-only rating were chosen after seeing 2014–26. That rating is in the blend and every larger model. The README flags only the target.
 - Not in the log: the blend drops `log_recent` (0.345/0.268 against 0.337/0.256 with it; whether chosen after looking is unknown); granular features, drift and the nested search were added after earlier results; the target's context features were changed after an all-season look and logged as a bug fix.
@@ -135,7 +135,7 @@ the README. Me.
 
 **Fix:** say so beside findings 3 and 5; report the blend with the pre-selection variant.
 
-### M4. Uncertainty and sample sensitivity are understated
+### Uncertainty and sample sensitivity are understated
 [stats.py](../src/t20skill/stats.py), [forecast.py](../src/t20skill/forecast.py). Me and maths auditor.
 - [V] Resampling players only ignores season clustering. Drift model, batting: player interval [0.24, 0.39]; player-and-season [0.20, 0.45]. Season-by-season *r* ranges from 0.10 to 0.58. The gain of `ols | base`, a near-twin of the blend, over shrunk runs has two-way intervals spanning zero in both disciplines (auditor).
 - [V] Thresholds matter: batting `ols | base` goes from 0.34 (≥ 60 balls) to 0.43 (≥ 200). Weighting by balls moves bowling from 0.26 to 0.31. Neither is reported.
@@ -145,10 +145,10 @@ the README. Me.
 
 **Fix:** two-way intervals and a threshold/weighting table; state the selection condition.
 
-### M5. 719 chases have no target
+### 719 chases have no target
 [ingest.py](../src/t20skill/ingest.py). Data auditor and me. [V] `need` and `rrr` are missing on 78,457 chase deliveries: 87% of Syed Mushtaq Ali (SMA) chase balls and 8% of T20 Blast. In SMA this is confounded with season. [I] The effect on ratings needs a refit; one cheap check showed no clear bias. **Fix:** derive the target from the first innings where rain did not intervene; otherwise exclude.
 
-### M6. Shortened matches are treated as 20 overs
+### Shortened matches are treated as 20 overs
 [ingest.py](../src/t20skill/ingest.py). Data auditor and me.
 - [V] 76 fit chases had targets under 20 overs but are coded with 120 balls. Mean runs residual in those matches is +0.33 / +0.20 per ball by innings (IPL specification, 1,620 rows) against about 0.00 elsewhere.
 - [V] `A & B | tie` precedence admits 4 rain-affected ties into fit data.
@@ -156,7 +156,7 @@ the README. Me.
 
 **Fix:** use the real allotment or exclude; parenthesise the filter.
 
-### M7. About one wicket in five is valued at zero
+### About one wicket in five is valued at zero
 [context.py](../src/t20skill/context.py). Maths auditor, me, referee (**upheld**).
 - [V] The wicket cost V is zero on 17.5% of deliveries and for 2,659 of 13,237 wickets (20%), including every wicket at nine down, because "ten down" never occurs in training.
 - [V] 37% of chase wickets are zero against 4% in first innings: the remaining-runs model has no target.
@@ -165,18 +165,18 @@ the README. Me.
 
 **Fix:** terminal value zero, monotone in wickets, target-aware in chases; set `early_stopping` explicitly.
 
-### M8. League strength is barely identified
+### League strength is barely identified
 [effects.py](../src/t20skill/effects.py), [features.py](../src/t20skill/features.py). Maths auditor only; not refereed.
 - [V] Context and league × season × phase terms absorb league level. Players seen in both do worse in the IPL than elsewhere by 0.07 (bat) and 0.08 (bowl) runs per ball. In a simulation on the real player network, only 8–22% of a planted league gap was recovered.
 - [I] Newcomers may be misrated. The real scored newcomers show no uniform over-rating, and selection confounds that. Raw rates and the drift model have no league adjustment.
 
-### M9. Shrinkage and noise assumptions are mis-specified
+### Shrinkage and noise assumptions are mis-specified
 [stats.py](../src/t20skill/stats.py), [state_space.py](../src/t20skill/state_space.py), `penalties.json`. Maths auditor only.
 - [V] Sample size correlates about 0.5 with performance, yet small samples shrink toward the ball-weighted mean; debutants average well below the drift model's zero prior.
 - [V] Drift noise ignores match effects and treats half-weighted league balls as noisier than they are. Simulation shows season noise can create false drift.
 - [V] Likelihood-implied batting penalties on runs are about 4 times smaller than those used. The docs do not claim equality. [I] Forecast effect untested.
 
-### M10. Tests and CI would pass on wrong code
+### Tests and CI would pass on wrong code
 Engineering auditor.
 - [V] 27 of 230 non-equivalent mutants killed (12%). Survivors include flipping or removing the wicket term, `xr` replaced by raw runs, a reversed bowler sign, no-op season demeaning, row instead of player bootstrap, and minimising the drift likelihood.
 - [V] The synthetic world has no no-balls, byes, super overs, one-innings matches and several dismissal types.
@@ -185,54 +185,54 @@ Engineering auditor.
 
 **Fix:** small hand-computed tests per module and a hand-written match file; sentence-level README checks.
 
-### M11. The residual cache can serve stale results
+### The residual cache can serve stale results
 [context.py](../src/t20skill/context.py). [V] (engineering, referee, synthetic) The key omits code and library versions: changing `predict()` returns the old output. [I] Current cache files postdate the code; whether they match it can only be shown by a refit. **Fix:** hash the source and versions; write atomically.
 
 ## Minor findings
 
 All [V] unless marked. "A" = auditor only.
 
-| # | Where | Issue | Effect now | Fix |
-|---|---|---|---|---|
-| m1 | `forecast.py` | Saved `linear_blend` column is the with-wickets blend (0.272/0.258 against runs) | Tables right; trap for reuse | Name by target |
-| m2 | `forecast.py` | `ss_sd` filled with the maximum over all seasons | None: the maximum is in 2014 (A). Latent look-ahead | Fill per season and side |
-| m3 | `forecast.py`; `asof.py` | Raw histories bypass `AsOf`; cached tables are mutable. "One class" claim is false | None (A) | Route through `AsOf` |
-| m4 | `config.py`, `asof.py` | No 2027 cutoff day: silently uses the first match | None until 2027 data (A) | Raise |
-| m5 | `forecast.py` | Centring uses the players who appear next season | At most 0.001 on single predictors (A) | State or use an as-of group |
-| m6 | `tune.py`; `test_leakage.py` | Tuning intercept uses the test season's mean, and a test depends on it | [I] Small | Use training mean |
-| m7 | `ingest.py` | 100 retired-hurt events counted as wickets | Small | Exclude |
-| m8 | `repeatability.py` | Batting "average" ignores 1,215 of 14,411 dismissals (A) | 0.17 → 0.21 | Count by player out |
-| m9 | `features.py` | Batter targets include wides; histories do not | *r* 0.996 between versions (A) | Use faced balls |
-| m10 | `repeatability.py` | Shrunk economy is per delivery, economy per legal ball | Unmeasured | Match them |
-| m11 | `ingest.py` | One ground under two spellings; non-boundary fours count as boundaries; penalty runs ignored (A) | Small | Fix and test |
-| m12 | data | SMA ends 2024-12-15; only 8 matches in the 2025 window (A) | [G] Cricsheet coverage or old file | Document, refresh |
-| m13 | `README.md:5` | SMA is a domestic tournament; only the IPL covers 2008–10; 38,991 counted balls are never fitted and 68,472 postdate the last cutoff (A) | Wording | Say it |
-| m14 | registry | Three ids appear to merge two people (A) | [I] Few matches | Note |
-| m15 | `forecast.py`; `features.py` | Tiny nondeterminism; unstable sort | [I] Ties could flip | `n_jobs=1`; stable sort |
-| m17 | requirements | Direct pins only; [G] Python 3.9 is end-of-life | Future breakage | Lock file |
-| m18 | repo | Unused columns | Clarity | Remove |
-| m19 | `figures.py` | With-wickets points drawn against the runs-only ceiling; both titles assert contested claims | Misleads | Redraw after fixes |
-| m20 | `README.md` | No sample definition or specification beside headline numbers; AI statement omits what you checked yourself | Referee stop | Add |
-| m21 | `context.py`; `features.py` | No season term, so scoring-era shifts (including Impact Player seasons) enter residuals: IPL mean per ball −0.12 in 2009, +0.22 in 2026. No code assumes eleven players | Removed from targets and effects; raw histories keep it. Season-centring them moves single-predictor *r* 0.229 → 0.240 and 0.197 → 0.219 (A) | Centre and report |
-| m22 | `ingest.py` | Only bowler-credited wickets enter `W`: run-outs change the state but are charged to no one | By design; undocumented effect on batters | State it; consider a batter-side dismissal term |
+| Where | Issue | Effect now | Fix |
+|---|---|---|---|
+| `forecast.py` | Saved `linear_blend` column is the with-wickets blend (0.272/0.258 against runs) | Tables right; trap for reuse | Name by target |
+| `forecast.py` | `ss_sd` filled with the maximum over all seasons | None: the maximum is in 2014 (A). Latent look-ahead | Fill per season and side |
+| `forecast.py`; `asof.py` | Raw histories bypass `AsOf`; cached tables are mutable. "One class" claim is false | None (A) | Route through `AsOf` |
+| `config.py`, `asof.py` | No 2027 cutoff day: silently uses the first match | None until 2027 data (A) | Raise |
+| `forecast.py` | Centring uses the players who appear next season | At most 0.001 on single predictors (A) | State or use an as-of group |
+| `tune.py`; `test_leakage.py` | Tuning intercept uses the test season's mean, and a test depends on it | [I] Small | Use training mean |
+| `ingest.py` | 100 retired-hurt events counted as wickets | Small | Exclude |
+| `repeatability.py` | Batting "average" ignores 1,215 of 14,411 dismissals (A) | 0.17 → 0.21 | Count by player out |
+| `features.py` | Batter targets include wides; histories do not | *r* 0.996 between versions (A) | Use faced balls |
+| `repeatability.py` | Shrunk economy is per delivery, economy per legal ball | Unmeasured | Match them |
+| `ingest.py` | One ground under two spellings; non-boundary fours count as boundaries; penalty runs ignored (A) | Small | Fix and test |
+| data | SMA ends 2024-12-15; only 8 matches in the 2025 window (A) | [G] Cricsheet coverage or old file | Document, refresh |
+| `README.md:5` | SMA is a domestic tournament; only the IPL covers 2008–10; 38,991 counted balls are never fitted and 68,472 postdate the last cutoff (A) | Wording | Say it |
+| registry | Three ids appear to merge two people (A) | [I] Few matches | Note |
+| `forecast.py`; `features.py` | Tiny nondeterminism; unstable sort | [I] Ties could flip | `n_jobs=1`; stable sort |
+| requirements | Direct pins only; [G] Python 3.9 is end-of-life | Future breakage | Lock file |
+| repo | Unused columns | Clarity | Remove |
+| `figures.py` | With-wickets points drawn against the runs-only ceiling; both titles assert contested claims | Misleads | Redraw after fixes |
+| `README.md` | No sample definition or specification beside headline numbers; AI statement omits what you checked yourself | Referee stop | Add |
+| `context.py`; `features.py` | No season term, so scoring-era shifts (including Impact Player seasons) enter residuals: IPL mean per ball −0.12 in 2009, +0.22 in 2026. No code assumes eleven players | Removed from targets and effects; raw histories keep it. Season-centring them moves single-predictor *r* 0.229 → 0.240 and 0.197 → 0.219 (A) | Centre and report |
+| `ingest.py` | Only bowler-credited wickets enter `W`: run-outs change the state but are charged to no one | By design; undocumented effect on batters | State it; consider a batter-side dismissal term |
 
 ## Maths: what the checks cover
 
-- [V] Residual: with correct conditional expectations and a wicket cost that depends only on the state, the residual has mean zero for any such cost, so M7 distorts the weight on wickets rather than biasing the residual. The three context models are not forced to be mutually consistent.
-- [V] Ridge: the solution is the posterior mean when each penalty equals the noise variance over the effect variance (M9). The system is identified through tiny fixed penalties and centring; league translation is the weak point (M8).
-- [V] Shrinkage: the variance estimator is nearly unbiased when sample size is unrelated to skill, which it is not (M9).
-- [V] Spearman–Brown holds for equal, independent halves; unequal halves bias it downward and persistent form biases the ceiling upward (C4).
-- [V] Attenuation: removing stable context from a rating lowers repeatability even when the rating is better, so lower repeatability alone never shows that adjustment is worse (C1).
+- [V] Residual: with correct conditional expectations and a wicket cost that depends only on the state, the residual has mean zero for any such cost, so the zero wicket values distort the weight on wickets rather than biasing the residual. The three context models are not forced to be mutually consistent.
+- [V] Ridge: the solution is the posterior mean when each penalty equals the noise variance over the effect variance (see the shrinkage assumptions). The system is identified through tiny fixed penalties and centring; league translation is the weak point.
+- [V] Shrinkage: the variance estimator is nearly unbiased when sample size is unrelated to skill, which it is not.
+- [V] Spearman–Brown holds for equal, independent halves; unequal halves bias it downward and persistent form biases the ceiling upward.
+- [V] Attenuation: removing stable context from a rating lowers repeatability even when the rating is better, so lower repeatability alone never shows that adjustment is worse.
 - [I] Aging: there is no age term and no birth date. A drift model with zero mean step cannot forecast systematic improvement or decline; the auditor's seasons-since-debut proxy showed no clear curve and is not a test.
 
 ## Where a sceptical referee stops
 
-- Why `joint` for finding 2 when it is known to be flawed? (C1)
+- Why `joint` for finding 2 when it is known to be flawed?
 - Why a half weight on other leagues, a 3-season half-life, a venue penalty of 500, these role thresholds, and 60 and 120 ball minimums? No sensitivity is reported for any of them in the current project.
 - "Written down before the run" has no outside record. The README says so; do not call it pre-registration.
 - A correlation of 0.2–0.35 is never translated into runs or a decision. Out-of-sample R² for the blend on runs is 0.12 (bat).
 - The one check that the rating relates to winning (0.70 with team win percentage, in-sample) is in `descriptives.csv` and not discussed.
-- "Best simple model", "complexity adds nothing" and "wickets are not forecastable" have no test designed for them (M2, C2).
+- "Best simple model", "complexity adds nothing" and "wickets are not forecastable" have no test designed for them.
 
 ## Checked and found sound
 
@@ -243,16 +243,16 @@ All [V] unless marked. "A" = auditor only.
 
 ## Not checked
 
-- Any pipeline rerun, full clean-copy reproduction, or before/after effect needing a refit (M5–M9).
+- Any pipeline rerun, full clean-copy reproduction, or before/after effect needing a refit (the chase-target to shrinkage findings).
 - Completeness against Cricsheet; CI on Linux for this tree.
 - Tree iteration counts on real data; an ageing curve (no birth dates).
 - Run times from a fresh run. [G] About 30–40 minutes cold, estimated from file timestamps (engineering auditor).
 
 ## Suggested order of fixes (after approval)
 
-1. Make the tests able to fail (C5, M10, M11).
-2. Data corrections (M5, M6, m7, M7), then one full rebuild with before/after for every headline.
-3. Season-correct repeatability, wicket target, ceiling and drift estimators (C1–C4).
-4. Rewrite README, method and log once (M1–M4, m13, m19, m20).
+1. Make the tests able to fail (the leakage, mutation and cache findings).
+2. Data corrections (chase targets, shortened matches, retirements, wicket value), then one full rebuild with before/after for every headline.
+3. Season-correct repeatability, wicket target, ceiling and drift estimators.
+4. Rewrite README and method once.
 
 Fixes in step 2 move every number, so the corrected values quoted above are diagnostics, not replacements.

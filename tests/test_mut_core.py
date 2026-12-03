@@ -1,41 +1,4 @@
-"""Mutation-killing tests for the core modules (ingest, runvalue, context, effects, stats, state_space, reliability).
-
-Each test is built on a synthetic or hand-computed truth; none needs real data. Mutant id -> test:
-
-ing06 test_nine_wickets_is_not_all_out          ing36 test_ball_in_over_counts_legal_balls_before
-ing08 test_chase_without_target_overs_is_full   ing37 test_phase_boundaries
-ing13 test_stated_target_is_used                ing38 test_phase_boundaries
-ing14 test_penalty_runs_count_in_total          ing39 test_batting_position_order_of_appearance
-ing33 test_rrr_is_capped_at_36                  ing42 test_bat_won_follows_the_winner
-ing34 test_crr_uses_six_balls_an_over           ing43 test_rem_runs_includes_the_current_ball
-ing35 test_crr_is_nan_before_the_first_ball     ing45 test_two_wickets_one_ball_first_is_recorded
-ing46 test_kotla_venue_alias                    ing47 test_renamed_team_still_wins
-ing50 test_missing_cutoff_guard                 ing51 test_other_league_venues_are_prefixed
-ing52 test_season_label_is_first_year
-rv02 test_wicket_value_is_clamped_at_zero       rv15 test_dispersion_ignores_near_zero_states
-rv05 test_wicket_value_is_after_the_ball        rv17 test_cell_weights_pin_the_fit
-rv06 test_nine_down_wicket_costs_all_resource   rv19/rv20/rv21 test_winprob_*
-rv09 test_resource_curve_hand_value             rv22 test_league_multiplier_scales_resource
-cx02 test_frame_xr_is_runs_minus_expected       cx03/cx05 test_wicket_model_predicts_wicket_rate
-cx04 test_runs_model_targets_charged_runs       cx06 test_cache_key_changes_with_runvalue_source
-cx07 (equivalent: the row hash already covers the length)
-cx09 test_cache_key_covers_remaining_runs_columns
-cx10 test_tree_count_is_honoured                cx11 test_min_leaf_prevents_small_splits
-cx12 test_cache_is_not_read_when_off
-ef02/ef16/ef23 test_bowling_roles               ef04/ef14/ef15 test_batting_roles_and_unfaced_rows
-ef05/ef06/ef08 test_penalty_assignment          ef09/ef10/ef17 test_recency_weights
-ef11 test_league_weights                        ef13 test_centring_is_delivery_weighted
-ef18 test_nan_residuals_are_dropped             ef19/ef20/ef22 test_split_*
-ef21 test_joint_uses_the_full_residual          ef24/ef25 test_season_phase_league_terms_absorb_levels
-st03 test_shrink_hand_value                     st10 test_interval_is_95
-st14 test_holm_rejects_at_alpha                 st16/st17 test_p_value_hand_values
-st18 test_two_way_skips_empty_draws
-ss02 test_state_space_picks_the_best_likelihood ss06/ss12 test_bowler_sign
-ss07 test_predictive_sd_includes_drift          ss08 test_noise_variance_is_weighted_second_moment
-ss09 test_zero_drift_is_available               ss11 equivalent (constant shifts every grid point equally)
-ss13 test_panel_weights
-rl03 test_ceiling_demeans_within_season         rl04 test_halves_split_alternate_matches
-"""
+"""Mutation-killing tests for the core modules (ingest, runvalue, context, effects, stats, state_space, reliability)."""
 
 import types
 

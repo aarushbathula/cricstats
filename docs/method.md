@@ -2,8 +2,6 @@
 
 Notation: delivery *i*, batter *b*, bowler *w*, season *s*. "As of *k*" means deliveries up to season *k*, all dated before the cutoff for season *k*+1. All code is in `src/t20skill`; every step reads data through `AsOf`.
 
-**Labels.** "Plan I03" (also `I03`, and the keys in `results/v2/variant_log.csv`) is the pre-written analysis plan for idea 3 (the plan files are not in this repository). C, M and m followed by a number are critical, major and minor findings in the [audit](AUDIT.md).
-
 ## 1. Data and rules
 Cricsheet ball-by-ball JSON, eight men's 20-over competitions. A match is **fitted** if it has two regular innings, no rain method, a result (or a tie decided by a super over), and was played to full length (the first innings used 120 legal balls or lost ten wickets, and any stated target is for 20 overs). A chase with no stated target gets the first innings total plus one. Runs charged to the bowler are the batter's runs, wides and no-balls (not byes or leg byes). A wicket is credited to the bowler for bowled, lbw, caught, caught and bowled, stumped and hit wicket; every dismissal except retired hurt and retired not out costs the batting side a wicket. Super overs are dropped.
 
@@ -28,7 +26,7 @@ so V is positive and the ninth wicket is worth the expected runs of the last pai
     residual = season×phase + venue + role + α_b − γ_w + ε
 estimated jointly by ridge. A bowler coefficient is signed so that positive is good for the bowler; a ball the batter did not face (a wide) carries no batter term. Penalties were chosen on 2008–2012 by forward chaining and then fixed. Ridge equals a Gaussian posterior mean only if penalty = σ²/τ², which is not imposed (the likelihood-implied batting penalty on runs is about four times smaller).
 
-## 5. Persistence (plan I03)
+## 5. Persistence
     θ_t = θ_{t−1} + η, η ~ N(0, q);   y_t = θ_t + ε_t, Var(ε_t) = a·n_t^(−γ) + b;   θ_first ~ N(0, τ²)
 with n the weighted balls. τ, q, a, γ, b are fitted by maximum likelihood. The test of q = 0 uses the likelihood-ratio statistic with its null distribution from 500 simulations from the fitted q = 0 model, because the noise model matters (the audit's finding).
 
@@ -38,13 +36,13 @@ with n the weighted balls. τ, q, a, γ, b are fitted by maximum likelihood. The
 - **Predictors:** rates over three seasons, centred by league and season, shrunk; `split` and `pooled` effects; sizes; then phase splits, form and position; then drift.
 - **Validation:** the model for *s* trains on seasons < *s*. Settings are picked on *s*−2 and *s*−1, each predicted from earlier data, then refit.
 - **Scoring:** Pearson *r* after centring by side and season. Intervals resample players and seasons together (two-way bootstrap, 2,000 draws); player-only intervals are reported beside them. Differences are paired.
-- **Baseline:** a three-season weighted average with regression to the mean (plan I33). A model counts as better only if it beats it by 0.03 with the paired interval above zero.
+- **Baseline:** a three-season weighted average with regression to the mean. A model counts as better only if it beats it by 0.03 with the paired interval above zero.
 
-## 7. Noise ceiling (plan I37)
+## 7. Noise ceiling
 A player-season mean = skill + match-level noise + ball-level noise. The ceiling on a forecast's correlation with it is √reliability. Reliability is estimated by splitting each player's matches into two halves of nearly equal balls (random order, mean over splits) and by a match-cluster variance (HC2) estimator; both recover a planted truth within 0.03, and the odd/even split used before runs 0.05 to 0.1 low. Persistent within-season form would make all of them too high; the data cannot rule that out.
 
-## 8. Repeatability (plan I01)
+## 8. Repeatability
 Adjacent-season correlations pair the same player in the same competition. Each sample is centred within competition × season first: without that, league-wide drift counts as skill for raw statistics. The comparison is adjusted minus raw, paired, with equivalence declared if the two-way 95% interval lies inside ±0.15 (and a Holm-adjusted TOST *p* below 0.05).
 
 ## 9. The other analyses
-Toss and venue: random-intercept logistic model (Gauss–Hermite quadrature), boundary-corrected likelihood ratio, leave-one-season-out advantage (I08). Dismissal types: Poisson-mixture moment estimator of between-bowler spread (I06). Within-innings dependence: lag-1 correlation of state-adjusted residuals against a within-innings permutation null, excess over the null mean (I34). Intent and ability: R + K and R − K of the runs and wicket parts (I05). Calibration: Gaussian predictive distributions, coverage, log score, CRPS, rank intervals (I19).
+Toss and venue: random-intercept logistic model (Gauss–Hermite quadrature), boundary-corrected likelihood ratio, leave-one-season-out advantage. Dismissal types: Poisson-mixture moment estimator of between-bowler spread. Within-innings dependence: lag-1 correlation of state-adjusted residuals against a within-innings permutation null, excess over the null mean. Intent and ability: R + K and R − K of the runs and wicket parts. Calibration: Gaussian predictive distributions, coverage, log score, CRPS, rank intervals.

@@ -1,4 +1,4 @@
-"""Plan I01: is a context-adjusted rating as repeatable as the raw statistic it is meant to improve on, once era drift is removed?
+"""Is a context-adjusted rating as repeatable as the raw statistic it is meant to improve on, once era drift is removed?
 
 Sample: the same player in the same league in adjacent seasons, at least 120 balls in both, non-IPL leagues pooled (primary; the IPL
 is secondary because it has already been looked at). Each sample is centred within league x season, then Pearson r is taken between
@@ -144,15 +144,15 @@ def primary_tests(P, draws=DRAWS):
 
 def main():
     RESULTS.mkdir(parents=True, exist_ok=True)
-    varlog.reset("I01")
+    varlog.reset("repeatability")
     P = build_pairs(1)
-    P.to_parquet(DERIVED / "repeat_pairs.parquet")  # reused by the intent analysis (plan I05)
+    P.to_parquet(DERIVED / "repeat_pairs.parquet")  # reused by the intent analysis
     non_ipl = P[P.league != "ipl"]
     R = primary_tests(non_ipl)
     R.round(4).to_csv(RESULTS / "repeatability_fair.csv", index=False)
     for _, r in R.iterrows():
         varlog.log(
-            "I01",
+            "repeatability",
             f"primary|{r.side}|{r.adjusted}-{r.raw}",
             f"non-IPL leagues, {r.label}",
             r["diff"],
@@ -162,7 +162,7 @@ def main():
             f"Holm TOST p={r.p_tost_holm:.3f}",
         )
     varlog.log(
-        "I01",
+        "repeatability",
         "success_rule",
         "tests 1 and 2 both EQUIVALENT or BETTER (Holm)",
         float(R.attrs["success"]),
@@ -183,12 +183,12 @@ def variants(P):
         sets[f"non-IPL, at least {m} balls"] = P[(P.league != "ipl") & (P.n_A >= m) & (P.n_B >= m)]
     for label, Q in sets.items():
         if label.startswith("league") and len(Q) < 80:
-            varlog.log("I01", f"variant|{label}", "too few pairs", status="dropped", note=f"{len(Q)} pairs")
+            varlog.log("repeatability", f"variant|{label}", "too few pairs", status="dropped", note=f"{len(Q)} pairs")
             continue
         R = primary_tests(Q, draws=500)
         for _, r in R.iterrows():
             varlog.log(
-                "I01",
+                "repeatability",
                 f"variant|{label}|{r.side}|{r.adjusted}-{r.raw}",
                 f"{label}: {r.label}",
                 r["diff"],
@@ -202,7 +202,7 @@ def variants(P):
         S = centre(S, [adjusted, raw], by=("league", "season", "role_A"))
         point, d = difference_draws(S, adjusted, raw, 500)
         varlog.log(
-            "I01",
+            "repeatability",
             f"variant|season x role|{side}|{adjusted}-{raw}",
             "centred within league x season x role",
             point,
@@ -211,7 +211,7 @@ def variants(P):
         S = centre(Q[Q.side == side], [adjusted, raw])
         point, d = difference_draws(S, adjusted, raw, 500, spearman=True)
         varlog.log(
-            "I01",
+            "repeatability",
             f"variant|spearman|{side}|{adjusted}-{raw}",
             "rank correlation",
             point,
@@ -224,7 +224,7 @@ def variants(P):
             S = centre(PP[(PP.league != "ipl") & (PP.side == side)], [adjusted, raw])
             for m in (adjusted, raw):
                 varlog.log(
-                    "I01",
+                    "repeatability",
                     f"control|lag{lag}|{side}|{m}",
                     "placebo: repeatability by distance (must fall with lag)",
                     S[f"{m}_A"].corr(S[f"{m}_B"]),
@@ -235,7 +235,7 @@ def variants(P):
         S = centre(Q[Q.side == side], [adjusted, raw])
         for m in (adjusted, raw):
             varlog.log(
-                "I01",
+                "repeatability",
                 f"control|shuffled|{side}|{m}",
                 "players shuffled within league x season",
                 S[f"{m}_A"].corr(pd.Series(rng.permutation(S[f"{m}_B"].values), index=S.index)),
@@ -249,7 +249,7 @@ def variants(P):
             S = centre(Pc[Pc.side == side], [adjusted, raw])
             point, d = difference_draws(S, adjusted, raw, 500)
             varlog.log(
-                "I01",
+                "repeatability",
                 f"variant|cost {c}|{side}|{adjusted}-{raw}",
                 f"wicket cost {c} runs",
                 point,
@@ -261,7 +261,7 @@ def variants(P):
         C = pd.read_csv(path)
         for _, r in C[(C.design == "adjacent") & (C.adjust == "season")].iterrows():
             varlog.log(
-                "I01",
+                "repeatability",
                 f"variant|IPL {r.rating}|{r.side}|{r.comparison}",
                 f"IPL, {r.rating} specification",
                 r["diff"],

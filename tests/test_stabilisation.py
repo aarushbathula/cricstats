@@ -1,4 +1,4 @@
-"""Plan I37, positive control: planted skill, match and ball noise with a known ceiling."""
+"""Positive control: planted skill, match and ball noise with a known ceiling."""
 
 import numpy as np
 import pandas as pd

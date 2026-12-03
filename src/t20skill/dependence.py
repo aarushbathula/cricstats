@@ -1,4 +1,4 @@
-"""Plan I34: within an innings, does the outcome of one ball predict the next, once state, skill and balls faced are accounted for?
+"""Within an innings, does the outcome of one ball predict the next, once state, skill and balls faced are accounted for?
 
 For each batter-innings (>= 6 balls faced), balls are in the order they faced them. The residual of a ball is
     runs:       xr - (batter effect fitted before the season) - (mean of that by balls already faced)       [H1]
@@ -134,10 +134,10 @@ def series(d):
 
 def main():
     RESULTS.mkdir(parents=True, exist_ok=True)
-    varlog.reset("I34")
+    varlog.reset("dependence")
     # the first, flawed run is part of the record (status failed): H2 omitted the state; H3's permutation null violated the termination constraint
     varlog.log(
-        "I34",
+        "dependence",
         "first_run|runs",
         "runs residual, first run",
         0.00415,
@@ -145,7 +145,7 @@ def main():
         note="raw rho 0.01638, permutation p 0.001; excess below the 0.006 margin",
     )
     varlog.log(
-        "I34",
+        "dependence",
         "first_run|boundary",
         "boundary residual WITHOUT state adjustment",
         0.01286,
@@ -153,7 +153,7 @@ def main():
         note="raw rho 0.03023; phase clustering mistaken for streakiness; discarded and redone with state",
     )
     varlog.log(
-        "I34",
+        "dependence",
         "first_run|dismissal_after_dot",
         "H3 with within-innings permutation",
         -0.02502,
@@ -197,7 +197,7 @@ def main():
     R.round(6).to_csv(RESULTS / "dependence.csv", index=False)
     for _, r in R.iterrows():
         varlog.log(
-            "I34",
+            "dependence",
             f"primary|{r.hypothesis}",
             f"supported={r.supported}",
             r.excess,
@@ -214,18 +214,18 @@ def variants(d):
     for lag in (2, 3):
         x, y, gg = pairs(g, d.e_runs.values, lag)
         r, lo, hi = rho_interval(x, y, gg)
-        varlog.log("I34", f"variant|lag {lag}", f"runs residual, lag {lag}", r, lo, hi)
+        varlog.log("dependence", f"variant|lag {lag}", f"runs residual, lag {lag}", r, lo, hi)
     for label, lo_b, hi_b in (("balls faced 1-6", 1, 6), ("balls faced 7-15", 7, 15), ("balls faced 16+", 16, 999)):
         x, y, gg = pairs(g, d.e_runs.values)
         later = d.bf.values[1:][g[1:] == g[:-1]]
         m = (later >= lo_b) & (later <= hi_b)
         r, a, b = rho_interval(x[m], y[m], gg[m]) if m.sum() > 100 else (np.nan, np.nan, np.nan)
-        varlog.log("I34", f"variant|{label}", f"runs residual, later ball {label}", r, a, b)
+        varlog.log("dependence", f"variant|{label}", f"runs residual, later ball {label}", r, a, b)
     x, y, gg = pairs(g, d.e_runs.values)
     later = d.bf.values[1:][g[1:] == g[:-1]]
     m = later >= 3
     varlog.log(
-        "I34",
+        "dependence",
         "variant|excluding the first three balls",
         "later ball is at least the fourth",
         *rho_interval(x[m], y[m], gg[m]),
@@ -233,16 +233,16 @@ def variants(d):
     for lg in sorted(d.league.unique()):
         s = d[d.league == lg]
         x, y, gg = pairs(s.grp.values, s.e_runs.values)
-        varlog.log("I34", f"variant|league {lg}", f"runs residual, {lg}", *rho_interval(x, y, gg))
+        varlog.log("dependence", f"variant|league {lg}", f"runs residual, {lg}", *rho_interval(x, y, gg))
     for inn in (1, 2):
         s = d[d.innings == inn]
         x, y, gg = pairs(s.grp.values, s.e_runs.values)
-        varlog.log("I34", f"variant|innings {inn}", f"runs residual, innings {inn}", *rho_interval(x, y, gg))
+        varlog.log("dependence", f"variant|innings {inn}", f"runs residual, innings {inn}", *rho_interval(x, y, gg))
     ok = g[1:] == g[:-1]
     bnd_prev = d.is_boundary.values[:-1][ok] - d.is_boundary.mean()
     e = d.e_runs.values[1:][ok]
     varlog.log(
-        "I34",
+        "dependence",
         "variant|previous ball a boundary",
         "runs residual vs previous-ball boundary indicator",
         rho(e, bnd_prev),
@@ -252,7 +252,7 @@ def variants(d):
     d = d.assign(e_runs_bowl=d.e_runs + d.bowl_eff)
     x, y, gg = pairs(g, d.e_runs_bowl.values)
     varlog.log(
-        "I34",
+        "dependence",
         "variant|bowler effect removed",
         "runs residual also adjusted for the as-of bowler effect",
         *rho_interval(x, y, gg),
@@ -267,12 +267,15 @@ def variants(d):
         for label, m in (("same over (same bowler)", same[ok]), ("across an over boundary", ~same[ok])):
             x, y, gg = pairs(g, e)
             varlog.log(
-                "I34", f"variant|{name}|{label}", f"{name} residual, pairs {label}", *rho_interval(x[m], y[m], gg[m])
+                "dependence",
+                f"variant|{name}|{label}",
+                f"{name} residual, pairs {label}",
+                *rho_interval(x[m], y[m], gg[m]),
             )
     x3, y3 = d.e_wkt.values[1:][ok], d.dot_c.values[:-1][ok]
     for label, m in (("same over (same bowler)", same[ok]), ("across an over boundary", ~same[ok])):
         varlog.log(
-            "I34",
+            "dependence",
             f"variant|dismissal after dot|{label}",
             f"dismissal residual on previous dot, pairs {label}",
             *rho_interval(x3[m], y3[m], g[1:][ok][m]),
@@ -286,11 +289,19 @@ def variants(d):
         sh[idx] = sh[rng.permutation(idx)]
     x, y, _ = pairs(g, sh)
     varlog.log(
-        "I34", "control|shuffled across a batter's balls", "order destroyed, batter kept", rho(x, y), status="control"
+        "dependence",
+        "control|shuffled across a batter's balls",
+        "order destroyed, batter kept",
+        rho(x, y),
+        status="control",
     )
     x, y, _ = pairs(g, rng.permutation(d.e_runs.values))
-    varlog.log("I34", "control|shuffled across batters", "all balls shuffled", rho(x, y), status="control")
+    varlog.log("dependence", "control|shuffled across batters", "all balls shuffled", rho(x, y), status="control")
     x, y, _ = pairs(g, rng.normal(size=len(d)))
     varlog.log(
-        "I34", "control|independent simulated balls", "same grouping, independent noise", rho(x, y), status="control"
+        "dependence",
+        "control|independent simulated balls",
+        "same grouping, independent noise",
+        rho(x, y),
+        status="control",
     )

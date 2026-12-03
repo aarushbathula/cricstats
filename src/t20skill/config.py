@@ -45,7 +45,7 @@ EVAL_FROM = 2017  # first scored target season
 MIN_TARGET_DELIVERIES = 60
 NEWCOMER_DELIVERIES = 120  # fewer prior IPL deliveries than this = "IPL newcomer"
 SEED = 0
-DRAWS = 2000  # bootstrap draws for every interval (PLAN_COMMON)
+DRAWS = 2000  # bootstrap draws for every interval
 
 STATE = ["is_chase", "over", "ball_in_over", "balls_left", "wkts_before", "need", "rrr"]
 
