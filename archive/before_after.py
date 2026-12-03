@@ -1,11 +1,11 @@
-"""Builds docs/audit/BEFORE_AFTER.md: every headline number before the audit (docs/audit/before/results, produced on 2026-11-29) and after
-the fixes (results/v2). Run from the repo root: PYTHONPATH=src python docs/audit/before_after.py"""
+"""Builds archive/BEFORE_AFTER.md: every headline number before the audit (archive/before/results, produced on 2026-11-29) and after
+the fixes (results/v2). Run from the repo root: PYTHONPATH=src python archive/before_after.py"""
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-B, A = Path("docs/audit/before/results"), Path("results/v2")
+B, A = Path("archive/before/results"), Path("results/v2")
 rows = []
 
 
@@ -75,12 +75,12 @@ if (A / "persistence.csv").exists():
     for s in ("bat", "bowl"):
         add("Skill drift (yearly variance q, 2025 cutoff)", f"{s}: q", od[s], npd.loc[s, "q"], f"fitted noise; calibrated p = {npd.loc[s, 'p_boot']:.3f} (grid fit had no p-value)", "{:.5f}")
 
-out = ["# Before and after the audit fixes\n", "Before: `docs/audit/before/results` (pre-audit, 2026-11-29). After: `results/v2` (corrected pipeline). Direction is shown only where a higher number is better.\n"]
+out = ["# Before and after the audit fixes\n", "Before: `archive/before/results` (pre-audit, 2026-11-29). After: `results/v2` (corrected pipeline). Direction is shown only where a higher number is better.\n"]
 cur = None
 for grp, name, b_, a_, d_, note in rows:
     if grp != cur:
         out += [f"\n## {grp}\n", "| Number | Before | After | Change | Note |", "|---|---|---|---|---|"]
         cur = grp
     out.append(f"| {name} | {b_} | {a_} | {d_} | {note} |")
-Path("docs/audit/BEFORE_AFTER.md").write_text("\n".join(out) + "\n")
+Path("archive/BEFORE_AFTER.md").write_text("\n".join(out) + "\n")
 print("\n".join(out))

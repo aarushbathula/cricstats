@@ -18,11 +18,11 @@ No venue differences in the chase advantage were found (*p* = 0.46), and there i
 
 ## Limits
 
-- **Exploratory.** Every season has already been looked at, and 493 variants are [logged](results/v2/variant_log.csv). Plans for a test on future seasons are [hashed](docs/audit/PLAN_INDEX.md), but not yet publicly timestamped.
+- **Exploratory.** Every season has already been looked at, and 493 variants are [logged](results/v2/variant_log.csv). Plans for a test on future seasons are [hashed](archive/PLAN_INDEX.md), but not yet publicly timestamped.
 - **Not causal.** Teams choose who plays and where they bat. Only players with at least 60 balls in a season count.
 - **The ceiling is an upper bound.** It assumes skill does not change within a season.
 
-Details: [technical note](docs/note.md), [method](docs/method.md), and an [audit](docs/audit/AUDIT.md) of errors in an earlier version, with what changed.
+Details: [technical note](docs/note.md), [method](docs/method.md), and an [audit](docs/AUDIT.md) of errors in an earlier version, with what changed.
 
 ## Reproduce
 

@@ -59,4 +59,4 @@ Status: **fixed** (code or text changed, with a test or a logged result), **part
 
 The round found one real bug: the residual-cache key omitted `runs_before`, `bat_won` and `fit_ok`, which feed the win-probability model, so a stale fit could have been reused after a data correction. Fixed, with a test. No reported number changes; the next real-data run refits the context models once.
 
-Mutants, runners and results are in `docs/audit/mutation_round2/`.
+Mutants, runners and results are in `archive/mutation_round2/`.

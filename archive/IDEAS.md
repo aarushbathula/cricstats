@@ -80,7 +80,7 @@ Scores 1–5, higher is better: **M** mechanism plausibility, **N** novelty, **D
 
 ## Power for the top eight, plus three
 
-Setup [V]: real exposures from your data; noise terms from the audit; effect sizes are grids. Scripts: [docs/audit/power/](power/) (`exposures.py`, `power_a.py` to `power_d.py`; they read data and write nothing).
+Setup [V]: real exposures from your data; noise terms from the audit; effect sizes are grids. Scripts: [archive/power/](power/) (`exposures.py`, `power_a.py` to `power_d.py`; they read data and write nothing).
 
 | ID | Test statistic | Result | Verdict |
 |---|---|---|---|
@@ -204,7 +204,7 @@ The Cricsheet identity file links players to external profile pages, which could
 
 Old seasons cannot be a fresh holdout; everything below is exploratory on them. For prospective tests:
 
-1. **Write the plan first** in `docs/audit/PLAN_<idea>.md` (hypothesis, sample, metric, baselines, success rule, variants, multiplicity), with the code frozen and its SHA-256 recorded, as the 2027 manifest does.
+1. **Write the plan first** in `archive/PLAN_<idea>.md` (hypothesis, sample, metric, baselines, success rule, variants, multiplicity), with the code frozen and its SHA-256 recorded, as the 2027 manifest does.
 2. **Publish only the hash** (and later the files) somewhere timestamped by a third party before the data arrive. Candidates: a public commit or release in a repository you choose, or a registry such as OSF; I have not checked their terms. **You decide whether anything goes public.**
 3. **Data windows:** the 2027 IPL season, the other leagues' next seasons as Cricsheet publishes them, and the IPL 2027 auction for the existing frozen test, which stays separate.
 4. **Power:** one IPL season is about 80 batters. One season across all leagues is about 470. Plans that need more than one IPL season use the other leagues as the prospective sample.

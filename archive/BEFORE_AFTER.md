@@ -1,6 +1,6 @@
 # Before and after the audit fixes
 
-Before: `docs/audit/before/results` (pre-audit, 2026-11-29). After: `results/v2` (corrected pipeline). Direction is shown only where a higher number is better.
+Before: `archive/before/results` (pre-audit, 2026-11-29). After: `results/v2` (corrected pipeline). Direction is shown only where a higher number is better.
 
 
 ## Data

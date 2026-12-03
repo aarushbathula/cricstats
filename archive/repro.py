@@ -1,7 +1,7 @@
-"""Reproductions for docs/audit/AUDIT.md. Diagnostics only: reads data/ and results/, writes nothing.
+"""Reproductions for docs/AUDIT.md. Diagnostics only: reads data/ and results/, writes nothing.
 
 From the repo root, after `ingest` and a normal run have filled data/derived:
-    PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python docs/audit/repro.py <name> [...]
+    PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python archive/repro.py <name> [...]
 names: repeat  wickets  ingest  value  ceiling  drift   (default: all). `repeat` takes about two minutes.
 Context models are never refitted: a missing cache file stops the script."""
 import json

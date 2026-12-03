@@ -5,7 +5,7 @@ Judgement calls, not facts. Nothing here has been done: no commit, push, history
 ## Keep
 
 - **The main project** (`src/t20skill`, `tests`, `docs`, `results/v2`, the plans). It is now a coherent, tested analysis whose main findings are mostly honest nulls and corrections, which is what a research reader wants to see.
-- **`results/` (without `v2`) and `docs/audit/before`**, labelled as superseded. They are the "before" in the before/after table; deleting them removes the evidence of what changed.
+- **`results/` (without `v2`) and `archive/before`**, labelled as superseded. They are the "before" in the before/after table; deleting them removes the evidence of what changed.
 - **`docs/audit`** (audit, plans, ideas, before/after, defend-it): it is the record of judgement. A reader who sees that an earlier headline was overturned, and how, will trust the rest more.
 
 ## Cut or move
@@ -18,7 +18,7 @@ Judgement calls, not facts. Nothing here has been done: no commit, push, history
 1. **Before the repository goes public**
    - Three of four commits carry your personal email as author. A history rewrite (or starting a fresh history from the current tree) is the only fix, and it is your decision. Set a noreply address as the repository's `user.email` first so that later commits are clean. I did not rewrite anything.
    - Confirm CI on Linux (the checks passed locally on macOS only; `main` has no workflow or licence).
-2. **The plan hash.** Publishing only `docs/audit/PLAN_MANIFEST.txt`'s combined hash with a third-party timestamp (for example a registry such as OSF; I have not checked their terms) gives the exploratory results a dated prospective sequel. It costs one post and commits you to running the plans once on the 2027 data and reporting every variant.
+2. **The plan hash.** Publishing only `archive/PLAN_MANIFEST.txt`'s combined hash with a third-party timestamp (for example a registry such as OSF; I have not checked their terms) gives the exploratory results a dated prospective sequel. It costs one post and commits you to running the plans once on the 2027 data and reporting every variant.
 3. **The 2027 auction hash (time-sensitive: the auction is reported for 16 December).** Publishing the combined hash commits you to what `FROZEN_2027.md` says: run the test once, after the 2027 season; make only the listed edits, each in its own commit; report the result whatever it is, beside every earlier variant; report any deviation with the first output kept; keep the frozen files available unchanged. It needs the 2027 sold-player file from a source whose licence you have not confirmed, and the archived pipeline still has the data issues this audit found (missing chase targets, shortened matches, a wicket value of zero), which cannot be fixed without declaring a deviation. The expected result is a null, and one auction is weak evidence either way. My view: post the hash if you will do the run; skip it if not, because an unfulfilled public commitment is worse than none.
 4. **Order of commits (suggested, when you choose to commit):** (a) the audit and plans; (b) the ingest, context and statistics fixes with their tests; (c) the new modules; (d) results and documents; (e) the archive move.
 
