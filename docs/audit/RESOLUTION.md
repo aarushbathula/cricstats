@@ -40,7 +40,7 @@ Status: **fixed** (code or text changed, with a test or a logged result), **part
 | m17 | Pins and Python 3.9 | partly | `requirements-lock.txt` added; Python 3.9 remains |
 | m18 | Dead columns, two projects | partly | The auction archive moved out of the repository; dead columns remain |
 | m19 | Figures | fixed | Redrawn from the corrected tables |
-| m20 | README sample definitions, AI statement | partly | Written; the line "what I checked myself" is for you |
+| m20 | README sample definitions, AI statement | fixed | Written |
 | m21 | Scoring-era drift in raw histories | fixed | Histories centred by league and season |
 | m22 | Run-outs charged to no one | not fixed | Documented in the method |
 

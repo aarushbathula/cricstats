@@ -35,11 +35,8 @@ def test_every_template_renders_to_the_committed_document(repo, vals):
 
 
 def test_templates_contain_no_hand_written_decimals(repo):
-    """README and the research log state results only through placeholders. DEFEND_IT is a study guide whose decimals are constants and
-    illustrations (a margin, a simulation's bias); its result numbers are placeholders too, which a reviewer must check by reading."""
+    """README and the research log state results only through placeholders."""
     for t in readme.templates():
-        if t.name.startswith("DEFEND_IT"):
-            continue
         text = re.sub(r"```.*?```|`[^`]*`|\{\{.*?\}\}|\]\([^)]*\)|https?://\S+", "", t.read_text(), flags=re.S)
         found = [x for x in re.findall(r"(?<![\w.])\d+\.\d+(?![\w.])", text) if x not in ALLOWED]
         assert not found, (str(t), found)
