@@ -2,7 +2,7 @@
 
 Notation: delivery *i*, batter *b*, bowler *w*, season *s*. "As of *k*" means deliveries up to season *k*, all dated before the cutoff for season *k*+1. All code is in `src/t20skill`; every step reads data through `AsOf`.
 
-**Labels.** "Plan I03" (also `I03`, and the keys in `results/v2/variant_log.csv`) is the pre-written analysis plan for idea 3, in [archive/](../archive/PLAN_INDEX.md). C, M and m followed by a number are critical, major and minor findings in the [audit](AUDIT.md).
+**Labels.** "Plan I03" (also `I03`, and the keys in `results/v2/variant_log.csv`) is the pre-written analysis plan for idea 3 (the plan files are not in this repository). C, M and m followed by a number are critical, major and minor findings in the [audit](AUDIT.md).
 
 ## 1. Data and rules
 Cricsheet ball-by-ball JSON, eight men's 20-over competitions. A match is **fitted** if it has two regular innings, no rain method, a result (or a tie decided by a super over), and was played to full length (the first innings used 120 legal balls or lost ten wickets, and any stated target is for 20 overs). A chase with no stated target gets the first innings total plus one. Runs charged to the bowler are the batter's runs, wides and no-balls (not byes or leg byes). A wicket is credited to the bowler for bowled, lbw, caught, caught and bowled, stumped and hit wicket; every dismissal except retired hurt and retired not out costs the batting side a wicket. Super overs are dropped.

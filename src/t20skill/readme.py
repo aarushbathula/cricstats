@@ -110,12 +110,10 @@ def values():
         v[f"lag_{s}"], v[f"lag_{s}_lo"], v[f"lag_{s}_hi"] = L.loc["lag1_minus_lag45", ["covariance", "lo", "hi"]]
     d = _t("descriptives.csv").set_index("quantity").value.pipe(pd.to_numeric, errors="coerce")
     v["deliveries"], v["matches"] = int(d.ipl_deliveries + d.other_deliveries), int(d.ipl_matches + d.other_matches)
-    old = pd.read_csv(ROOT / "archive/before/results/noise_ceiling.csv").set_index("side").ceiling
-    v["old_ceil_bat"], v["old_ceil_bowl"] = old["bat"], old["bowl"]
     from .config import JOINT
 
     v["joint_half_life"] = JOINT.half_life
-    v["margin"], v["useful"], v["mde"], v["mde_ipl"] = 0.15, 0.03, 0.006, 0.16  # the last from archive/power/power_a.py
+    v["margin"], v["useful"], v["mde"], v["mde_ipl"] = 0.15, 0.03, 0.006, 0.16  # the last from a power simulation
     vl = pd.read_csv(RESULTS / "variant_log.csv")
     v["dep_dot_across"] = float(
         vl[vl.variant == "variant|dismissal after dot|across an over boundary"].estimate.iloc[0]

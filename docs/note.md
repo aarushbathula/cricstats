@@ -142,7 +142,7 @@ Uncertainty: intervals resample players and seasons together (2,000 draws); play
 
 ## 4. What the audit changed
 
-The audit found: season-pooled repeatability; leakage tests that a shared model cache made blind to a leak in the context model; shortened and rain-affected matches treated as 20 overs; chases without a target; a wicket value of zero for one wicket in five; retirements counted as wickets; batters scored on balls they did not face; a README check that accepted swapped numbers. Each fix has a test that failed first; seven guard tests plant leaks and require the leakage checks to fail. `archive/BEFORE_AFTER.md` lists every headline before and after: the forecast correlations fell for every model, and the with-wickets forecasts fell most.
+The audit found: season-pooled repeatability; leakage tests that a shared model cache made blind to a leak in the context model; shortened and rain-affected matches treated as 20 overs; chases without a target; a wicket value of zero for one wicket in five; retirements counted as wickets; batters scored on balls they did not face; a README check that accepted swapped numbers. Each fix has a test that failed first; seven guard tests plant leaks and require the leakage checks to fail. Comparing headlines before and after: the forecast correlations fell for every model, and the with-wickets forecasts fell most.
 
 ## 5. Limitations
 

@@ -1,6 +1,6 @@
 # Audit of cricstats, Phase 1 (1 December 2026)
 
-A dated record: the fixes came later ([what changed](../archive/BEFORE_AFTER.md)), and file paths and line numbers refer to the tree as it was audited. Nothing was fixed in this phase. The only files added to the repository are this one and [repro.py](../archive/repro.py).
+A dated record: the fixes came later, and file paths and line numbers refer to the tree as it was audited. Nothing was fixed in this phase. The only files added to the repository are this one and a reproduction script, `repro.py` (it and the research log are not in this repository).
 
 ## Bottom line
 
@@ -23,12 +23,6 @@ I found no leak that changes a headline number. The problems are in **what the n
 - **[V]** verified by running something. **[I]** inference from verified facts or code reading. **[G]** guess.
 - **Me**: I ran it. **Auditor**: one of four AI subagents (data, leakage, maths, engineering). **Referee**: a separate AI subagent told to disprove the finding with its own code. None of this is human or peer review.
 - Every critical finding went to a referee. Major and minor findings mostly did not; each says who checked it.
-
-Reproductions for C1 to C4, M5, M6 and M7, from the repo root (needs the existing `data/derived`; refits nothing, writes nothing; about 3 minutes):
-
-```bash
-PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python archive/repro.py
-```
 
 Auditor and referee scripts are saved outside the repository, with the 1 December backup. Many of them contain temporary-folder paths and need editing to run again.
 
@@ -108,7 +102,7 @@ Adjacent seasons, `joint` specification, 585 batting and 549 bowling pairs:
 
 ### C2. "Wickets are not forecastable" is not what the evidence shows
 
-[README.md:11](../README.md), [research_log.md:9](../archive/research_log.md). Checked by me and referee (**upheld**, effect modest).
+[README.md:11](../README.md), research_log.md:9. Checked by me and referee (**upheld**, effect modest).
 
 - [V] −0.07 and +0.03 are correlations of a wicket-part **predictor** with next-season **total** value (`frozen_hyperparams_m3.json` note; archive `findings.md`). They say nothing about whether the wicket outcome can be forecast. The current code has no wicket-only target, and no saved script produces the pair.
 - [V] Wicket component (`y_full − y_runs`), walk-forward OLS on the base predictors:
@@ -185,7 +179,7 @@ Repro: compare the two `confirm*.txt` files in `outputs/confirm/` of the auction
 Repro: `results/forecast.csv`, rows `y_runs,*,all,{linear_blend,ss_mean,runs_all}`.
 
 ### M3. Selection on the scored seasons is wider than the README says
-[research_log.md:10](../archive/research_log.md), [forecast.py:24-30](../src/t20skill/forecast.py). Leakage auditor; facts [V], size [I]/[G].
+research_log.md:10, [forecast.py:24-30](../src/t20skill/forecast.py). Leakage auditor; facts [V], size [I]/[G].
 - The `pooled` half-life, absence of a batting-position effect and runs-only rating were chosen after seeing 2014–26. That rating is in the blend and every larger model. The README flags only the target.
 - Not in the log: the blend drops `log_recent` (0.345/0.268 against 0.337/0.256 with it; whether chosen after looking is unknown); granular features, drift and the nested search were added after earlier results; the target's context features were changed after an all-season look and logged as a bug fix.
 - Dropping `pooled` from a refit blend on saved rows lowers *r* by 0.02–0.04. [G] The selection premium is no larger than that.

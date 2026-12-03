@@ -5,6 +5,8 @@ __pycache__/
 .DS_Store
 .matplotlib/
 fontlist-*.json
+# local working files, not part of the project
+/archive/
 # data are third-party and not redistributed
 /data/**
 !/data/*/

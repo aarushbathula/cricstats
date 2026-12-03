@@ -9,7 +9,7 @@ Duckworth-Lewis-style resource function, fitted by least squares on first-inning
 and in a chase U = E[min(Rem, need)] with Rem gamma-distributed with mean Z and variance PHI * Z. The cost of a wicket is
 V = U(b, w) - U(b, w+1) at the same b and need. (The earlier V was a clipped difference of an unconstrained
 tree model and was zero for about one wicket in five. A monotone tree model was tried first and extrapolated to -57 runs at
-ten down; see the research log.)"""
+ten down.)"""
 
 import numpy as np
 import pandas as pd
