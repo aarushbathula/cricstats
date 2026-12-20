@@ -8,7 +8,7 @@ STEPS  = ingest descriptives repeatability forecast shrinkage runvalue stabilisa
 all: $(STEPS)
 
 venv:
-	python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+	uv venv --python 3.12 .venv && uv pip install --python .venv -r requirements.txt
 $(STEPS):
 	$(RUN) $@
 test:            # no data needed: runs on a synthetic world (about 7 minutes; the leakage checks refit models with the cache off)
