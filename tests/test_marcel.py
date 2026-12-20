@@ -85,3 +85,27 @@ def test_league_offsets_recover_a_planted_gap_between_leagues_from_movers_only()
     d = pd.DataFrame(rows)
     out = Mc.league_offsets(d, "xr", "pid")
     assert out["ipl"] == 0.0 and out["bbl"] == pytest.approx(-0.10, abs=0.02)
+
+
+def test_newcomer_comparison_uses_standard_marcel_not_ipl_only(monkeypatch):
+    """The 'league offsets, newcomers only' variant must compare against the standard forecast."""
+    rng = np.random.default_rng(0)
+    n = 40
+    D = pd.DataFrame(dict(side=["bat"] * n, season=2024, pid=range(n), y_runs=rng.normal(size=n)))
+    E = D.assign(group="newcomer")
+    standard, ipl_only, translated = (pd.Series(rng.normal(size=n)) for _ in range(3))
+    ipl_H = object()
+
+    def fake_marcel(D_, H, weights=None, target="y_runs", n0=None, comp=None):
+        return (ipl_only if H is ipl_H else standard), None
+
+    monkeypatch.setattr(Mc, "marcel", fake_marcel)
+    monkeypatch.setattr(Mc, "marcel_component", lambda *a: (translated, None))
+    monkeypatch.setattr(Mc, "history_sums", lambda **k: ipl_H)
+    monkeypatch.setattr(Mc, "_log_variant", lambda *a, **k: None)
+    logged = {}
+    monkeypatch.setattr(Mc.varlog, "log", lambda analysis, variant, desc, est=None, **k: logged.setdefault(variant, est))
+
+    Mc.variants(D, object(), E)
+    expected = translated.corr(D.y_runs) - standard.corr(D.y_runs)
+    assert logged["variant|bat|league offsets, newcomers only"] == pytest.approx(expected)
