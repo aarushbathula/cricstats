@@ -16,7 +16,7 @@ DOCS = [
     "docs/note.md",
     "docs/AUDIT.md",
 ]
-ALLOWED = {"3.9"}
+ALLOWED = {"3.12"}
 
 
 @pytest.fixture

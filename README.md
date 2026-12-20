@@ -31,7 +31,7 @@ make venv test    # synthetic data, about 8 minutes
 make all          # needs the raw data; writes results/v2/ and figures/v2/
 ```
 
-Python 3.9; versions are pinned in `requirements-lock.txt`.
+Python 3.12 via [uv](https://docs.astral.sh/uv/); versions are pinned in `requirements-lock.txt`.
 
 ## Data and licence
 
