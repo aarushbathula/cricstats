@@ -233,10 +233,10 @@ def variants(D, H, E):
     _log_variant(E, D.assign(marcel=pred), key, "N0 fixed at 400")
     pred, _ = marcel(D, history_sums(ipl_only=True))
     _log_variant(E, D.assign(marcel=pred), key, "IPL-only history")
-    translated = {"y_runs": "xr" + OFFSET}
     pred_lo, _ = marcel_component(D, H, "y_runs", "xr" + OFFSET)
     _log_variant(E, D.assign(marcel=pred_lo), key, "league offsets from movers")
-    base = E.merge(D.assign(marcel=pred)[key + ["marcel"]], on=key)
+    pred_std, _ = marcel(D, H)
+    base = E.merge(D.assign(marcel=pred_std)[key + ["marcel"]], on=key)
     both = E.merge(D.assign(marcel=pred_lo)[key + ["marcel"]], on=key)
     new = E.assign(newcomer=E.group.eq("newcomer")) if "group" in E else E.assign(newcomer=False)
     for side in ("bat", "bowl"):
