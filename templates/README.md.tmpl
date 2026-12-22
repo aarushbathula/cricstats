@@ -12,13 +12,13 @@ I rate every player in eight men's T20 competitions, 2008–2026 ({{deliveries:,
 4. **Adjusting for context costs batters nothing.** Outside the IPL, the adjusted rating is as repeatable as strike rate (difference {{fair_bat_runs:+.2f}}, interval {{fair_bat_runs_lo:+.2f}} to {{fair_bat_runs_hi:+.2f}}), but less repeatable than economy for bowlers ({{fair_bowl_runs:+.2f}}).
 5. **The forecasts are overconfident.** Nominal 80% intervals contain {{cov80_bat:.0%}} of batting and {{cov80_bowl:.0%}} of bowling outcomes.
 
-No venue differences in the chase advantage were found (*p* = {{toss_p:.2f}}), and there is no evidence of a hot hand within an innings.
+No venue differences in the chase advantage were found (*p* = {{toss_p:.2f}}). Consecutive balls in an innings are only weakly related: {{dep_runs:+.3f}} for runs (*p* = {{dep_runs_p:.3f}}), below the {{mde:.3f}} set in advance as worth reporting and absent once the bowler changes, and {{dep_dot:+.3f}} for a dismissal after a dot ball.
 
 ![Forecast correlation by model, with the noise ceiling](figures/v2/forecast.png)
 
 ## Limits
 
-- **Exploratory.** Every season has already been looked at, and {{variants}} variants are [logged](results/v2/variant_log.csv). Plans for a test on future seasons are hashed (combined SHA-256 `b2a8497837650804bae100395ffef360b28736c682969f563cad569beffce315`), but the files are not in this repository and the hash is not yet publicly timestamped.
+- **Exploratory.** Every season has already been looked at, and {{variants}} variants are [logged](results/v2/variant_log.csv). A [test on the 2027 IPL](docs/forward-test-2027.md) is frozen: the forecasts, code and rule were published before the season.
 - **Not causal.** Teams choose who plays and where they bat. Only players with at least 60 balls in a season count.
 - **The ceiling is an upper bound.** It assumes skill does not change within a season.
 
@@ -35,6 +35,5 @@ Python 3.12 via [uv](https://docs.astral.sh/uv/); versions are pinned in `requir
 
 ## Data and licence
 
-- **Source data:** Cricsheet JSON match data is licensed under the [Open Data Commons Attribution License (ODC-By) 1.0](https://opendatacommons.org/licenses/by/1.0/). Cricsheet's [licensing page](https://cricsheet.org/licensing/) says its XML match data is instead under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en); this project uses JSON, not XML. The downloaded source files are not included here. To reproduce, put the IPL files in `data/raw/cricsheet_json/` and the `bbl bpl cpl ntb psl sat sma` archives in `data/raw/<league>_male_json.zip`.
-- **Attribution:** This project uses Cricsheet JSON match data, available at [cricsheet.org](https://cricsheet.org/), under the [ODC-By 1.0](https://opendatacommons.org/licenses/by/1.0/). The data was selected, filtered, and transformed to produce the analyses and results in this repository. This identifies the source and license; it does not imply Cricsheet endorses this project.
+- **Source data:** Cricsheet JSON match data is licensed under the [Open Data Commons Attribution License (ODC-By) 1.0](https://opendatacommons.org/licenses/by/1.0/).  The data was selected, filtered, and transformed to produce the analyses and results in this repository. This identifies the source and license; it does not imply Cricsheet endorses this project. The downloaded source files are not included here.  To reproduce, put the IPL files in `data/raw/cricsheet_json/` and the `bbl bpl cpl ntb psl sat sma` archives in `data/raw/<league>_male_json.zip`.
 - **Project code:** licensed under [MIT](LICENSE). MIT covers the code, not Cricsheet's source data; public use or redistribution of Cricsheet data or works produced from it must retain the applicable attribution and license notices.

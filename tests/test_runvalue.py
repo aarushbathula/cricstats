@@ -51,6 +51,14 @@ def test_the_wicket_value_is_positive_and_largest_when_the_innings_has_most_to_l
     assert early > late
 
 
+def test_a_league_without_history_gets_the_neutral_multiplier_and_the_others_are_unchanged():
+    d, _ = toy(20_000)
+    d["league_code"] = np.arange(len(d)) % 4  # 0..3
+    seen = RV.fit_remaining(d[d.league_code != 2], True)  # league 2 has no innings to learn from, league 3 does
+    assert seen["m"][2] == 1.0 and (seen["m"][4:] == 1.0).all()
+    assert seen["m"][3] == pytest.approx(1.0, abs=0.02) and seen["m"][3] != 1.0
+
+
 def test_a_chase_value_never_exceeds_the_runs_needed():
     d, _ = toy(5000)
     par = RV.fit_remaining(d, False)

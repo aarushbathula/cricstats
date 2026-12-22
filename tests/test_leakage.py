@@ -208,7 +208,7 @@ def test_pooled_window_rejects_a_row_past_the_cutoff_day(monkeypatch):
 
 def test_a_missing_cutoff_day_is_an_error_not_a_silent_fallback():
     m = asof.table("matches").copy()
-    later = m.iloc[:1].assign(season=2027, date=pd.Timestamp("2027-04-01"))
+    later = m.iloc[:1].assign(season=2028, date=pd.Timestamp("2028-04-01"))
     with pytest.raises(ValueError, match="cutoff"):
         ingest.cutoffs(pd.concat([m, later]))
 
@@ -223,6 +223,7 @@ def test_season_label_is_the_date_window():
 def test_the_pinned_cutoff_days_are_the_published_auction_days():
     """Literals, not read back from the code: the test cannot agree with a wrong date."""
     assert CUTOFF_DAY[2013].date().isoformat() == "2013-02-03" and CUTOFF_DAY[2023].date().isoformat() == "2022-12-23"
+    assert CUTOFF_DAY[2027].date().isoformat() == "2026-12-16"
     assert CUTOFF_DAY[2026].date().isoformat() == "2025-12-16" and CUTOFF_DAY[2019].date().isoformat() == "2018-12-18"
 
 

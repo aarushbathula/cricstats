@@ -110,7 +110,7 @@ def choose_n0(D, H, weights, target, component):
         score[n0] = {(sd, s): g[target].corr(m[g.index]) for (sd, s), g in D.groupby(["side", "season"])}
     chosen = {}
     for side in D.side.unique():
-        for s in range(min(D.season) + 2, max(D.season) + 1):
+        for s in range(min(D.season) + 2, max(D.season) + 2):  # one past the last target: the season not yet played
             chosen[(side, s)] = max(
                 N0_GRID, key=lambda n0: np.nanmean([score[n0][(side, s - 2)], score[n0][(side, s - 1)]])
             )

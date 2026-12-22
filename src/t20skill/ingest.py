@@ -1,9 +1,11 @@
 """Raw Cricsheet JSON -> two delivery tables with match-state columns. Pure transformation; nothing is fitted.
 
-Writes to data/derived: ipl.parquet, all_leagues.parquet, matches.parquet."""
+Writes to data/derived: ipl.parquet, all_leagues.parquet, matches.parquet, matches_all.parquet, and source.json (which
+download they came from)."""
 
 import json
 import zipfile
+from hashlib import sha256
 
 import numpy as np
 import pandas as pd
@@ -94,6 +96,8 @@ def flatten(source):
                 match_id=mid,
                 date=i["dates"][0],
                 season=str(i.get("season")),
+                stage=i.get("event", {}).get("stage"),  # "Final" for the last match of a season
+                match_number=i.get("event", {}).get("match_number"),  # None for play-offs; a gap is a missing match
                 venue=i.get("venue"),
                 team1=i["teams"][0],
                 team2=i["teams"][1],
@@ -260,7 +264,11 @@ def cutoffs(matches):
     missing = [s for s in start.index if s >= 2013 and s not in CUTOFF_DAY]
     if missing:  # a silent fallback to the first match would let post-auction matches in
         raise ValueError(f"no cutoff day (the IPL auction) in config.CUTOFF_DAY for season(s) {missing}")
-    return pd.Series({s: min(start[s], CUTOFF_DAY.get(s, start[s])) for s in start.index}).sort_index()
+    cut = {s: min(start[s], CUTOFF_DAY.get(s, start[s])) for s in start.index}
+    nxt = start.index.max() + 1  # a season whose auction has been held but whose first match has not
+    if nxt in CUTOFF_DAY:
+        cut[nxt] = CUTOFF_DAY[nxt]
+    return pd.Series(cut).sort_index()
 
 
 def bucket(dates, cut):
@@ -298,10 +306,30 @@ def write(ipl_source, others, out=DERIVED):
     return ipl, matches, D
 
 
+def fingerprint(raw):
+    """SHA-256 over the IPL match files, by name and content."""
+    h = sha256()
+    for f in sorted((raw / "cricsheet_json").glob("*.json")):
+        h.update(f.name.encode() + f.read_bytes())
+    return h.hexdigest()
+
+
+def record_source():
+    newest = max(f.stat().st_mtime for f in (RAW / "cricsheet_json").glob("*.json"))
+    source = dict(
+        ipl_sha256=fingerprint(RAW),
+        newest_file=str(pd.Timestamp(newest, unit="s").date()),
+        ingested=pd.Timestamp.now(tz="UTC").tz_localize(None).isoformat(timespec="seconds"),
+    )
+    (DERIVED / "source.json").write_text(json.dumps(source, indent=2) + "\n")
+
+
 def main():
+    (DERIVED / "source.json").unlink(missing_ok=True)  # an interrupted run must not keep the old label
     ipl, matches, D = write(
         read_folder(RAW / "cricsheet_json"), [(lg, read_zip(RAW / f"{lg}_male_json.zip")) for lg in LEAGUES[1:]]
     )
     print(
         f"{len(matches):,} IPL matches, {len(ipl):,} IPL deliveries, {len(D):,} deliveries in {D.league.nunique()} leagues"
     )
+    record_source()

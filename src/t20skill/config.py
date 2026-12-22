@@ -13,6 +13,7 @@ RESULTS = Path(
     "results/v2"
 )  # corrected results; results/ holds the superseded pre-audit tables, which are never overwritten
 FIGURES = Path("figures/v2")
+FORWARD = Path("forward")  # frozen forecasts for a season not yet played, and later their score
 PENALTIES = json.loads((Path(__file__).parent / "penalties.json").read_text())
 
 LEAGUES = ["ipl", "bbl", "bpl", "cpl", "ntb", "psl", "sat", "sma"]  # The Hundred is excluded (100-ball format)
@@ -35,6 +36,7 @@ CUTOFF_DAY = {
     2024: "2023-12-19",
     2025: "2024-11-24",
     2026: "2025-12-16",
+    2027: "2026-12-16",
 }
 CUTOFF_DAY = {s: pd.Timestamp(d) for s, d in CUTOFF_DAY.items()}
 

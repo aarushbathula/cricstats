@@ -4,7 +4,8 @@ import numpy as np
 import pandas as pd
 
 from . import asof, context
-from .config import FIRST_SEASON, JOINT, LAST_SEASON, RESULTS
+from .config import EVAL_FROM, FIRST_SEASON, JOINT, LAST_SEASON, MIN_TARGET_DELIVERIES, RESULTS
+from .features import KEY
 from .ingest import TEAM
 
 
@@ -20,6 +21,15 @@ def team_seasons(d, matches):
     net["win"] = net.team.values == winner.reindex(net.match_id).values
     g = net.groupby(["season", "team"])
     return pd.DataFrame({"x_per_match": g.net.mean(), "win_pct": 100 * g.win.mean()})
+
+
+def returning(ipl, side):
+    """Of the player-seasons with enough balls to be scored, the share whose player has enough in the next season too."""
+    d = ipl[ipl.faced == 1] if side == "bat" else ipl
+    n = d.groupby([d[KEY[side]].rename("pid"), "season"]).size()
+    kept = set(n[n >= MIN_TARGET_DELIVERIES].index)
+    base = [(p, s) for p, s in kept if EVAL_FROM <= s < LAST_SEASON]
+    return float(np.mean([(p, s + 1) in kept for p, s in base]))
 
 
 def main():
@@ -45,6 +55,7 @@ def main():
         r_x_win_pct=round(T.x_per_match.corr(T.win_pct), 4),
         noise_median_runs_all=round(N.sd.median(), 2),
         noise_median_runs_120plus=round(N[N.n >= 120].sd.median(), 2),
+        **{f"return_share_{side}": round(returning(ipl[ipl.fit_ok], side), 4) for side in ("bat", "bowl")},
         last_ipl_match=str(ipl.date.max().date()),
     )
     RESULTS.mkdir(parents=True, exist_ok=True)

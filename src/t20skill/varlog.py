@@ -1,7 +1,8 @@
 """Append-only log of every variant that is run, including failures. Written by code, never by hand.
 
 Each analysis module calls reset(analysis) once at the start of its run, then log(...) for every variant; a rerun therefore replaces
-that analysis's rows rather than duplicating them, and no other analysis's rows are touched."""
+that analysis's rows rather than duplicating them, and no other analysis's rows are touched.
+The 2027 forward test is not logged here: it runs once and forward/ holds all of its results."""
 
 import pandas as pd
 

@@ -70,6 +70,8 @@ def fit_remaining(df, multi_league):
     sol = least_squares(resid, x0, bounds=(lo, hi), method="trf", max_nfev=300)
     z0, k0, m = _unpack(sol.x, n_leagues)
     par = dict(z0=z0, k0=k0, m=np.r_[m, np.ones(max(0, 8 - len(m)))])
+    if multi_league:  # a league with no innings here has no estimate, and the optimiser leaves its start value anywhere
+        par["m"][~np.isin(np.arange(len(par["m"])), league)] = 1.0
     z = resource(d.balls_left.values, d.wkts_before.clip(0, NW - 1).values, league, par)
     ok = z > 5
     par["phi"] = float(np.mean((d.rem_runs.values[ok] - z[ok]) ** 2 / z[ok]))

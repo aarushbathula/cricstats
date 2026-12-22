@@ -10,6 +10,8 @@ q = 0 is ordinary shrinkage in which old seasons never expire."""
 import numpy as np
 import pandas as pd
 
+from . import features
+
 TAU = [0.04, 0.06, 0.08, 0.10, 0.13, 0.17]
 Q = [0.0, 1e-4, 3e-4, 1e-3, 2e-3, 4e-3, 8e-3]
 
@@ -57,3 +59,9 @@ def forecast(d, side):
         pd.DataFrame({"ss_mean": m, "ss_sd": np.sqrt(np.nan_to_num(P, nan=tau**2) + q)}, index=idx),
         dict(tau=tau, q=q, s2=s2),
     )
+
+
+def forecast_faced(d):
+    """The batting forecast without wides, which a batter does not face. forecast() counts them; every published result and
+    the frozen `drift` forecasts use it, so it is kept as it was and wides.py reports how little this changes."""
+    return forecast(features.demeaned(d[d.faced == 1]), "bat")[0]

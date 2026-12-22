@@ -15,8 +15,9 @@ DOCS = [
     "docs/method.md",
     "docs/note.md",
     "docs/AUDIT.md",
+    "docs/forward-test-2027.md",
 ]
-ALLOWED = {"3.12"}
+ALLOWED = {"3.12", "1.0"}  # the Python version and the data licence version; neither is a result
 
 
 @pytest.fixture
@@ -87,4 +88,22 @@ def test_null_claims(vals):
     assert vals["toss_p"] > 0.05 and vals["toss_sigma"] < 0.2
     assert vals["dis_h2_hi"] < 0 and vals["dis_h1"] > 0
     assert abs(vals["dep_runs"]) < vals["mde"] and vals["intent_r"] > vals["ability_r"]
-    assert vals["rv_first"] > 0.01 and vals["rv_chase"] < 0  # the wicket value's cost and benefit, as stated
+    assert vals["dep_runs_p"] < 0.05 and vals["dep_runs_across"] < 0.001  # detectable, but not across bowlers
+    assert vals["rv_first"] <= 0.01 and vals["rv_chase"] < 0  # the non-inferiority rule is met, as stated
+
+
+def test_claims_corrected_after_the_second_review(vals, repo):
+    assert 0 < vals["fc_rose"] < vals["fc_compared"]
+    old = (
+        readme.pd.read_csv("results/forecast.csv").query("group == 'all'").set_index(["target", "side", "predictor"]).r
+    )
+    for s in ("bat", "bowl"):
+        fell = {
+            t: old[t, s, "linear_blend"] - vals[f"fc_{k}_blend_{s}"]
+            for t, k in (("y_runs", "runs"), ("y_full", "full"))
+        }
+        assert 0 < fell["y_runs"] < fell["y_full"]
+        assert vals[f"fc_runs_drift_{s}"] > old["y_runs", s, "ss_mean"]
+    assert vals["lag_bat_lo"] > 0 and vals["lag_bowl_lo"] < 0 < vals["lag_bowl_hi"] and vals["q0_bowl"] > 0
+    assert vals["wides_original"] == vals["fc_runs_drift_bat"]  # the published forecast, not a rebuilt one
+    assert abs(vals["wides_difference"]) < 0.01 and vals["wides_agreement"] > 0.95

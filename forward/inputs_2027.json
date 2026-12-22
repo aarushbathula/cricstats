@@ -1,0 +1,10 @@
+{
+  "cutoff": "2026-12-16",
+  "last_ball_used": "2026-12-15",
+  "deliveries": 1272592,
+  "n0": {
+    "bat": 100,
+    "bowl": 1600
+  },
+  "forecasts_sha256": "a36a1d1cdf4a754dfbd1cc61469fe3bbf97081978fcaca07c58f4a3bb61308c3"
+}

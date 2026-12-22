@@ -4,19 +4,19 @@
 
 ## Abstract
 
-I rate players ball by ball relative to the match state and ask how much of that rating carries over to the next season. A perfect forecast of runs-based skill would correlate about 0.58 with a batter's season and 0.49 with a bowler's, if skill is constant within a season. Walk-forward forecasts reach 0.33 and 0.25 on runs, and none of the more elaborate models is distinguishable from a three-season weighted average (0.30 and 0.26). Skill drifts for both batters and bowlers, slowly; forecast intervals from the fitted model are too narrow. An earlier version of this work reported that adjusting for context made ratings less repeatable, that wickets are not forecastable and that bowling skill does not drift; an audit found each of those to rest on a flaw in the comparison or the noise model, and this note reports the corrected results, including those that got worse. Every season has been examined, so all of it is exploratory.
+I rate players ball by ball relative to the match state and ask how much of that rating carries over to the next season. A perfect forecast of runs-based skill would correlate about 0.58 with a batter's season and 0.49 with a bowler's, if skill is constant within a season. Walk-forward forecasts reach 0.33 and 0.25 on runs, and none of the more elaborate models is distinguishable from a three-season weighted average (0.30 and 0.26). A fitted model finds that skill drifts slowly for both batters and bowlers, but a simpler check confirms it only for batters; forecast intervals from the fitted model are too narrow. An earlier version of this work reported that adjusting for context made ratings less repeatable, that wickets are not forecastable and that bowling skill does not drift; an audit found each of those to rest on a flaw in the comparison or the noise model, and this note reports the corrected results, including those that got worse. Every season has been examined, so all of it is exploratory.
 
 ## 1. Data and definitions
 
 Cricsheet ball-by-ball JSON for the IPL, BBL, BPL, CPL, T20 Blast, PSL, SA20 and the Syed Mushtaq Ali Trophy (1,295,748 deliveries, 5,571 matches). A match is used only if it was decided without a rain method and played to full length; chases with no stated target get the first innings total plus one; retirements are not wickets. The corrected rules change the fitted matches from 5,319 to 5,225 and remove 78,457 chase balls that had no target. Seasons are windows between consecutive IPL auction days, so other competitions are assigned to the forecast they can inform.
 
-The unit of analysis is a player-season with at least 60 balls faced or delivered in the target season (2017–2026). This conditions on being chosen to play: about three in four players with 60 balls in a season reach 60 in the next.
+The unit of analysis is a player-season with at least 60 balls faced or delivered in the target season (2017–2026). This conditions on being chosen to play: 74% of batters and 63% of bowlers with 60 balls in a season reach 60 in the next.
 
 ## 2. Method
 
 **Context residual.** For each delivery, a boosted-tree model fitted as of the cutoff predicts the runs charged to the bowler R and the probability of a bowler-credited wicket W from the match state alone. The residual of a ball is x = (R − E[R | s]) − V(s)(W − E[W | s]), and xr = R − E[R | s] is its runs part. Whatever state-dependent V is used, E[x | s] = 0; V only sets the weight on wickets.
 
-**The wicket value.** V(s) = U(b, w) − U(b, w+1) where U is the expected runs still to come. U is a resource function Z(b, w) = m · Z0_w (1 − exp(−b K_w / Z0_w)) fitted by least squares to first-innings states, with Z0_w and K_w non-increasing in wickets lost, zero at ten down, and in a chase U = E[min(Rem, need)] under a gamma distribution for the remaining runs. A tree-based version was tried first (an unconstrained tree valued a fifth of wickets at zero, a monotone one extrapolated to a negative value at ten down). The resource function fits first innings worse out of sample than the unconstrained tree (+15%) and chases better (-21%); the pre-specified non-inferiority rule is therefore not met, and I kept it because the alternative has an indefensible wicket value.
+**The wicket value.** V(s) = U(b, w) − U(b, w+1) where U is the expected runs still to come. U is a resource function Z(b, w) = m · Z0_w (1 − exp(−b K_w / Z0_w)) fitted by least squares to first-innings states, with Z0_w and K_w non-increasing in wickets lost, zero at ten down, and in a chase U = E[min(Rem, need)] under a gamma distribution for the remaining runs. A tree-based version was tried first (an unconstrained tree valued a fifth of wickets at zero, a monotone one extrapolated to a negative value at ten down). Out of sample, the resource function's squared error differs from the unconstrained tree's by -0.05% in first innings and -22% in chases, which meets the pre-specified non-inferiority rule. It did not when first run: see section 4.
 
 **Effects and shrinkage.** Batter and bowler effects come from one ridge regression with season-by-phase, venue and role terms (a ball the batter did not face carries no batter term); empirical-Bayes shrinkage is applied to raw rates. The ridge penalties were chosen on seasons up to 2012 and then fixed.
 
@@ -28,7 +28,7 @@ The unit of analysis is a player-season with at least 60 balls faced or delivere
 
 A boosted-tree model of runs and wicket probabilities from the match state alone (never a player, team, venue or season) gives a context residual per ball: xr = R − E[R | state] for the runs part, and x = xr − V(W − E[W | state]) with the wicket value V. Player effects come from one crossed ridge regression, shrunk. V is the expected runs lost to a wicket from a Duckworth–Lewis-style resource function fitted to first innings, capped by the target in a chase (`docs/method.md` §3). Targets are season means of xr (`y_runs`), x (`y_full`) and their difference (`y_wk`), centred within season. Forecasts are walk-forward: the model for season *s* trains on seasons before *s*; settings are chosen on *s*−2 and *s*−1. Every history is read through a window that raises if any row is dated on or after the cutoff, which is the day of the IPL auction.
 
-Uncertainty: intervals resample players and seasons together (2,000 draws); player-only intervals are reported in the tables. Eleven plans, fixed and hashed before the corrected results existed, name each hypothesis, margin and rule; 493 variants were logged.
+Uncertainty: intervals resample players and seasons together (2,000 draws); player-only intervals are reported in the tables. Eleven plans, fixed and hashed before the corrected results existed, name each hypothesis, margin and rule; 494 variants were logged.
 
 ## 3. Results
 
@@ -116,6 +116,8 @@ Uncertainty: intervals resample players and seasons together (2,000 draws); play
 
 **Persistence.** With the noise variance modelled as a·n^(−γ) + b and fitted, a local-level model gives yearly drift variance 0.00069 for batting and 0.00036 for bowling; a simulated-null likelihood-ratio test gives p = 0.002 on both (the floor of 500 draws). The fitted γ is 0.79 for batting, so noise falls more slowly than one over the ball count; for bowling it is 1.07.
 
+A check that needs no noise model agrees for batters only. If skill drifts, seasons one apart should covary more than seasons four or five apart. The difference is +0.0030 for batting (+0.0015 to +0.0048) and +0.0008 for bowling (-0.0002 to +0.0019), which includes zero. The drift forecast in the tables above uses a simpler noise model, and for bowlers it chooses no drift in 6 of the 10 scored seasons. Bowling drift therefore rests on the likelihood-ratio test alone.
+
 | side | q | tau | a | gamma | lr | p_boot | p_holm |
 |---|---|---|---|---|---|---|---|
 | bat | 0.00069 | 0.102 | 0.94 | 0.79 | 34.7 | 0.002 | 0.004 |
@@ -142,15 +144,21 @@ Uncertainty: intervals resample players and seasons together (2,000 draws); play
 
 ## 4. What the audit changed
 
-The audit found: season-pooled repeatability; leakage tests that a shared model cache made blind to a leak in the context model; shortened and rain-affected matches treated as 20 overs; chases without a target; a wicket value of zero for one wicket in five; retirements counted as wickets; batters scored on balls they did not face; a README check that accepted swapped numbers. Each fix has a test that failed first; seven guard tests plant leaks and require the leakage checks to fail. Comparing headlines before and after: the forecast correlations fell for every model, and the with-wickets forecasts fell most.
+The audit found: season-pooled repeatability; leakage tests that a shared model cache made blind to a leak in the context model; shortened and rain-affected matches treated as 20 overs; chases without a target; a wicket value of zero for one wicket in five; retirements counted as wickets; batters scored on balls they did not face; a README check that accepted swapped numbers. Each fix has a test that failed first; seven guard tests plant leaks and require the leakage checks to fail. Comparing before and after, the linear blend's correlations fell on both sides, and fell most with wickets. Not every model lost: 13 of 48 correlations rose, including the drift model's on runs.
+
+A second review, in December 2026, tried to break the corrected version. It found no leak, but it did find:
+
+- **A league with no history.** The wicket value scales runs by league. A league's first season had nothing to estimate its scale from, so the fit left an arbitrary value, and SA20 in 2023 was predicted at about twice its scoring. That alone made the first-innings fit look 15% worse than the tree and fail its rule. Such a league now gets a scale of one. The rule was therefore met only after a correction made with the failure in view. No player rating or forecast changes, because each is fitted on every league it rates.
+- **Wides in the batting drift forecast.** It counts wides, which a batter does not face. The original is kept, because every other result here uses it; the 2027 test carries both. Without wides, its correlation on runs is 0.327 against 0.323 (difference +0.004, -0.008 to +0.019), and the two sets of forecasts correlate at 0.997. The phase, form and career rates in the larger models also count wides, and have not been corrected.
+- **Statements stronger than their tables,** now reworded: that every forecast correlation fell, that there was no evidence of a hot hand, that bowling drift was settled, and that three in four of all players return the next season.
 
 ## 5. Limitations
 
-All seasons have been examined; margins and some rules were fixed after the IPL was seen; the plan hash has no outside timestamp. The sample conditions on being selected to play. The ceiling assumes constant skill within a season. The wicket value's first-innings fit is +15% worse than the unconstrained tree it replaced (a chase fit is -21% better). League strength is identified only by players who moved, and forecasts for newcomers are weak. Fielding, bowling style, batting hand, age and prices are not in the data. Nothing here is causal.
+All seasons have been examined; margins and some rules were fixed after the IPL was seen; the hash of the earlier plans has no outside timestamp. The sample conditions on being selected to play. The ceiling assumes constant skill within a season. League strength is identified only by players who moved, and forecasts for newcomers are weak. Fielding, bowling style, batting hand, age and prices are not in the data. Nothing here is causal.
 
 ## 6. A prospective test
 
-Each plan names a test on data that do not yet exist: the 2027 IPL season and each other league's next season. The plan files are frozen by hash (the code is not yet; hashing the source tree is part of the proposal); the hash would be published with a third-party timestamp before the data arrive, run once, with every variant reported.
+The [2027 IPL plan](forward-test-2027.md) is frozen: a forecast for every player seen in a fitted match before the cutoff, the code that made them, the scored sample and the rule were published before the season. It will be scored once. The earlier hashed plans were never published, so this test does not rely on them.
 
 ## 7. Reproducibility
 
