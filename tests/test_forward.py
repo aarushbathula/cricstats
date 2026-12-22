@@ -1,0 +1,94 @@
+"""The forward test: frozen forecasts equal the ones the historical evaluation would make, see nothing after the auction, and are
+scored by a rule that can both pass and fail."""
+
+import json
+from hashlib import sha256
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from t20skill import asof, forecast, forward, ingest, marcel
+from t20skill.config import CUTOFF_DAY
+
+LAST = 2019  # the synthetic world's last season; 2020 has an auction day and no matches
+
+
+def test_an_unplayed_season_with_an_auction_day_has_a_cutoff_and_nothing_after_it_is_history():
+    m, d = asof.table("matches"), asof.table("all_leagues")
+    assert ingest.cutoffs(m)[LAST + 1] == CUTOFF_DAY[LAST + 1] == asof.cutoff(LAST + 1, True)
+    late = d.tail(5).assign(date=CUTOFF_DAY[LAST + 1])
+    assert (ingest.bucket(late.date, ingest.cutoffs(m)) == LAST + 1).all()
+    assert asof.AsOf(forecast.POOLED, LAST).df.date.max() < CUTOFF_DAY[LAST + 1]
+
+
+def test_the_frozen_forecasts_equal_the_historical_ones_for_a_season_already_played(monkeypatch, tmp_path):
+    F, _ = forward.predict(LAST)
+    D = forecast.prepare(forecast.build(range(2014, LAST + 1))[0])
+    D["linear_blend"] = forecast.chained(D, "ols", forecast.BLEND)[0]
+    T, H = marcel.targets(range(2014, LAST + 1)), marcel.history_sums(range(2014, LAST + 1))
+    T["marcel"] = marcel.marcel(T, H)[0]
+    E = D[D.season == LAST].merge(T[["side", "season", "pid", "marcel"]], on=["side", "season", "pid"])
+    M = forward.attach(E[["side", "pid", "y_runs"]], F).merge(E, on=["side", "pid"], suffixes=("", "_old"))
+    assert len(M) == len(E) > 20
+    centre = lambda c: c - c.groupby(M.side).transform("mean")  # the evaluation centres Marcel on the scored players
+    np.testing.assert_allclose(centre(M.marcel), M.marcel_old, atol=1e-9)
+    np.testing.assert_allclose(M.linear_blend, M.linear_blend_old, atol=1e-9)
+    np.testing.assert_allclose(M.drift, M.ss_mean, atol=1e-9)
+
+    # and the one-shot score, run from the saved file, agrees with the evaluation's own correlations
+    monkeypatch.setattr(forward, "SEASON", LAST)
+    monkeypatch.setattr(forward, "OUT", tmp_path)
+    monkeypatch.setattr(forward, "MIN_SCORED", 10)  # the synthetic league is small
+    path, m = tmp_path / f"forecasts_{LAST}.csv", asof.table("matches")
+    F.to_csv(path, index=False)
+    (tmp_path / f"inputs_{LAST}.json").write_text(
+        json.dumps(dict(forecasts_sha256=sha256(path.read_bytes()).hexdigest()))
+    )
+    with pytest.raises(AssertionError, match="too early"):  # the synthetic world has no final
+        forward.settle()
+    monkeypatch.setitem(m, "stage", "Final")
+    frozen = path.read_bytes()
+    path.write_bytes(frozen.replace(b"0.1", b"0.2", 1))
+    with pytest.raises(AssertionError, match="not the frozen"):
+        forward.settle()
+    path.write_bytes(frozen)
+    forward.settle()
+    with pytest.raises(AssertionError, match="already scored"):
+        forward.settle()
+    S = pd.read_csv(tmp_path / f"scores_{LAST}.csv").set_index(["side", "model"]).r
+    for side, g in E.groupby("side"):
+        assert S[side, "drift"] == pytest.approx(g.ss_mean.corr(g.y_runs), abs=1e-3)
+        assert S[side, "marcel"] == pytest.approx(g.marcel.corr(g.y_runs), abs=1e-3)
+
+
+def test_a_season_not_yet_played_can_be_forecast_with_a_row_for_veterans_and_for_strangers(monkeypatch):
+    real, veteran = asof.deliveries, asof.deliveries(False).batter_pid.iloc[0]
+
+    def retired(multi_league):  # the veteran's last three seasons belong to someone else
+        d = real(multi_league).copy()
+        for c in ("batter_pid", "bowler_pid"):
+            d.loc[(d.season >= LAST - 2) & (d[c] == veteran), c] = "someone_else"
+        return d
+
+    monkeypatch.setattr(asof, "deliveries", retired)
+    F, n0 = forward.predict(LAST + 1)
+    assert F[forward.MODELS].notna().all().all() and set(n0) == {"bat", "bowl"}
+    T = pd.DataFrame(dict(side=["bat", "bat"], pid=[F.pid[0], "nobody"], y_runs=[0.0, 0.0]))
+    M = forward.attach(T, F)
+    none = F[(F.side == "bat") & (F.pid == forward.NO_HISTORY)].iloc[0]
+    assert M.marcel[1] == none.marcel == 0.0 and M.linear_blend[1] == none.linear_blend
+    v = F[(F.side == "bat") & (F.pid == veteran)].iloc[0]
+    assert (
+        v.marcel == 0.0 and v.drift != none.drift and v.linear_blend != none.linear_blend
+    )  # a record, just not a recent one
+
+
+@pytest.mark.parametrize("signal, passes", [(0.6, True), (0.0, False), (-0.6, False)])
+def test_the_primary_rule_passes_on_signal_and_fails_without_it(signal, passes):
+    rng = np.random.default_rng(3)
+    f = rng.normal(size=160)
+    M = pd.DataFrame(dict(side=["bat"] * 80 + ["bowl"] * 80, marcel=f, y_runs=signal * f + rng.normal(size=160)))
+    r, p = forward.primary(M)
+    assert (p < 0.05) == passes
+    assert r == pytest.approx(np.mean([g.marcel.corr(g.y_runs) for _, g in M.groupby("side")]))
