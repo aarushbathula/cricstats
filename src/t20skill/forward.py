@@ -13,14 +13,14 @@ from hashlib import sha256
 import numpy as np
 import pandas as pd
 
-from . import asof, forecast, marcel
+from . import asof, forecast, marcel, state_space
 from .config import CUTOFF_DAY, DERIVED, DRAWS, FORECAST_SEASONS, FORWARD, LEAGUES, RAW, SEED
 from .ingest import fingerprint, read_folder, read_zip
 from .stats import bootstrap, interval
 
 SEASON = 2027
-FROZEN = "8a3a9aa31d6fdb502519f34cebacddbbefc1b0090617dc74af29f56c036b9b03"  # SHA-256 of the published forecasts
-MODELS = ["marcel", "linear_blend", "drift"]
+FROZEN = "a36a1d1cdf4a754dfbd1cc61469fe3bbf97081978fcaca07c58f4a3bb61308c3"  # SHA-256 of the published forecasts
+MODELS = ["marcel", "linear_blend", "drift", "drift_faced"]  # the last is drift without wides, for batters
 NO_HISTORY = "no_history"
 PERMUTATIONS = 10_000
 MIN_SCORED = 40  # players on each side; below this the test is void
@@ -59,6 +59,7 @@ def predict(season):
         balls = h.groupby("pid").w.sum()
         X, _ = forecast.predictors(v, side, seen)
         m = marcel.forecast_rows(h, marcel.WEIGHTS["5/4/3"], chosen[(side, season)]).droplevel(["tgt", "side"])
+        faced = state_space.forecast_faced(v["d"]).ss_mean.reindex(seen).fillna(0.0) if side == "bat" else X.ss_mean
         blend = forecast.fit_predict("ols", None, D[D.side == side], X, forecast.BLEND, "y_runs")
         rows.append(
             pd.DataFrame(
@@ -70,6 +71,7 @@ def predict(season):
                     marcel=m.reindex(seen).fillna(0.0).values,
                     linear_blend=blend,
                     drift=X.ss_mean.values,
+                    drift_faced=faced.values,
                 )
             )
         )

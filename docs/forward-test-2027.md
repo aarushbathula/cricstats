@@ -6,7 +6,7 @@ Every result in this repository comes from seasons that were looked at while the
 
 The GitHub release `forward-test-2027` fixes the items below. Its publication date is set by GitHub; a git tag or commit date alone would prove nothing, because the author can change both.
 
-- **The forecasts:** [`forward/forecasts_2027.csv`](../forward/forecasts_2027.csv), one row per player and side, from three models.
+- **The forecasts:** [`forward/forecasts_2027.csv`](../forward/forecasts_2027.csv), one row per player and side, from three models and a corrected version of one of them.
 - **The code** that made them and will score them: `src/t20skill/`, with the library versions in `requirements-lock.txt`.
 - **This plan.**
 
@@ -17,9 +17,10 @@ It replaces earlier plans for future seasons. Those were listed in the README on
 | Data cutoff | Deliveries before 16 December 2026, the day of the IPL auction. The last ball used is from 15 December. |
 | Baseline | `marcel`: a three-season weighted average pulled towards the mean |
 | Challengers | `linear_blend`, a least-squares fit on the predictors listed as `BLEND` in [`forecast.py`](../src/t20skill/forecast.py), and `drift`, the Kalman forecast in [`state_space.py`](../src/t20skill/state_space.py) |
+| Correction | `drift_faced`: `drift` without wides, which a batter does not face. The original counts them, and is kept because it is the model that was evaluated on past seasons. The two are identical for bowlers. |
 | Players | Everyone who batted or bowled before the cutoff in a [fitted match](method.md) in any of the eight leagues. Anyone else gets the `no_history` row. For batters, `linear_blend` gives that row +0.076, which is higher than most established batters get. It affects only the secondary comparison. |
 
-SHA-256 of the forecast file: `8a3a9aa31d6fdb502519f34cebacddbbefc1b0090617dc74af29f56c036b9b03`
+SHA-256 of the forecast file: `a36a1d1cdf4a754dfbd1cc61469fe3bbf97081978fcaca07c58f4a3bb61308c3`
 
 The forecasts were made from the Cricsheet downloads of 22 December 2026. Cricsheet revises old matches, so a later download may not reproduce them exactly.
 
@@ -50,7 +51,7 @@ The numbers are runs per ball better than an average player in the same situatio
 
 **Primary question: does the baseline forecast a season it has not seen?** The statistic is the mean of the batting and bowling correlations between `marcel` and the outcome. The test shuffles the forecasts among players within each side 10,000 times. It passes if the one-sided *p* is below 0.05.
 
-**Secondary: is either challenger better?** The difference in correlation from `marcel` is reported for each side with a 95% interval from resampling players. No winner will be declared from one season.
+**Secondary: is either challenger better?** The difference in correlation from `marcel` is reported for each side, for both versions of `drift`, with a 95% interval from resampling players. No winner will be declared from one season.
 
 ## Why the challengers get no verdict
 

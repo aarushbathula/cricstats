@@ -35,6 +35,8 @@ def test_the_frozen_forecasts_equal_the_historical_ones_for_a_season_already_pla
     np.testing.assert_allclose(centre(M.marcel), M.marcel_old, atol=1e-9)
     np.testing.assert_allclose(M.linear_blend, M.linear_blend_old, atol=1e-9)
     np.testing.assert_allclose(M.drift, M.ss_mean, atol=1e-9)
+    bowl = F.side == "bowl"  # a wide counts against the bowler, so only batters differ between the two Kalman forecasts
+    assert (F.drift_faced[bowl] == F.drift[bowl]).all() and (F.drift_faced[~bowl] != F.drift[~bowl]).any()
 
     # and the one-shot score, run from the saved file, agrees with the evaluation's own correlations
     monkeypatch.setattr(forward, "SEASON", LAST)
