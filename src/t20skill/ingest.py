@@ -94,6 +94,7 @@ def flatten(source):
                 match_id=mid,
                 date=i["dates"][0],
                 season=str(i.get("season")),
+                stage=i.get("event", {}).get("stage"),  # "Final" for the last match of a season
                 venue=i.get("venue"),
                 team1=i["teams"][0],
                 team2=i["teams"][1],
@@ -260,7 +261,11 @@ def cutoffs(matches):
     missing = [s for s in start.index if s >= 2013 and s not in CUTOFF_DAY]
     if missing:  # a silent fallback to the first match would let post-auction matches in
         raise ValueError(f"no cutoff day (the IPL auction) in config.CUTOFF_DAY for season(s) {missing}")
-    return pd.Series({s: min(start[s], CUTOFF_DAY.get(s, start[s])) for s in start.index}).sort_index()
+    cut = {s: min(start[s], CUTOFF_DAY.get(s, start[s])) for s in start.index}
+    nxt = start.index.max() + 1  # a season whose auction has been held but whose first match has not
+    if nxt in CUTOFF_DAY:
+        cut[nxt] = CUTOFF_DAY[nxt]
+    return pd.Series(cut).sort_index()
 
 
 def bucket(dates, cut):

@@ -20,10 +20,10 @@ def deliveries(multi_league):
 
 def cutoff(season, multi_league):
     m = table("matches")
+    if multi_league:
+        return ingest.cutoffs(m).get(season, pd.Timestamp.max)
     start = m[m.season == season].date.min()
-    if pd.isna(start):
-        return pd.Timestamp.max
-    return ingest.cutoffs(m)[season] if multi_league else start
+    return pd.Timestamp.max if pd.isna(start) else start
 
 
 class AsOf:

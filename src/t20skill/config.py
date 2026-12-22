@@ -35,6 +35,7 @@ CUTOFF_DAY = {
     2024: "2023-12-19",
     2025: "2024-11-24",
     2026: "2025-12-16",
+    2027: "2026-12-16",
 }
 CUTOFF_DAY = {s: pd.Timestamp(d) for s, d in CUTOFF_DAY.items()}
 
