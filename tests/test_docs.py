@@ -88,4 +88,4 @@ def test_null_claims(vals):
     assert vals["toss_p"] > 0.05 and vals["toss_sigma"] < 0.2
     assert vals["dis_h2_hi"] < 0 and vals["dis_h1"] > 0
     assert abs(vals["dep_runs"]) < vals["mde"] and vals["intent_r"] > vals["ability_r"]
-    assert vals["rv_first"] > 0.01 and vals["rv_chase"] < 0  # the wicket value's cost and benefit, as stated
+    assert vals["rv_first"] <= 0.01 and vals["rv_chase"] < 0  # the non-inferiority rule is met, as stated

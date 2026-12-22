@@ -45,8 +45,8 @@ toss,season_fe,"season fixed effects added (H3 not computed), min 15",8.02420666
 dismissal,C_perm_strata,Permutation null of CV difference: ctrl/shared labels shuffled within league x season strata (2000 draws),-0.002715121065276,-0.0331611941868221,0.0268045045620874,control,null sd=0.0154; observed 0.0854; share of null >= observed=0.0000
 dismissal,C_perm_bowler_season,"Literal permutation within bowler-season preserving counts: counts unchanged, statistic = observed",0.0854496001208985,,,control,identity by construction; reported for completeness
 dismissal,C_equal_cv_size,"Equal-CV simulation (true CV 0.3 both kinds, real exposures, 300 sims, 200 boot draws): share declaring H1",0.0166666666666666,,,control,mean estimated diff=-0.0008
-runvalue,a_monotone_positive_V,success rule,1.0,,,primary,"{'v_min': np.float64(0.0), 'v_nine_down_min': np.float64(6.277289802291878), 'v_zero_share': np.float64(0.006203741394403823), 'brier_new': np.float64(0.1781845260809267), 'brier_logistic': np.float64(0.18068333246081061), 'calibration_slope': np.float64(1.0516175160338412)}"
-runvalue,b_mse_non_inferior_within_1pct,success rule,0.0,,,primary,"{'all': -0.0037281989495955292, 'chases': -0.20920642866706185, 'first innings': 0.14505628517559388}"
+runvalue,a_monotone_positive_V,success rule,1.0,,,primary,"{'v_min': np.float64(0.0), 'v_nine_down_min': np.float64(6.277286607270298), 'v_zero_share': np.float64(0.006035261995745676), 'brier_new': np.float64(0.1781845260809267), 'brier_logistic': np.float64(0.18068333246078783), 'calibration_slope': np.float64(1.0516175160338412)}"
+runvalue,b_mse_non_inferior_within_1pct,success rule,1.0,,,primary,"{'all': -0.09433023451940503, 'chases': -0.22394227342589657, 'first innings': -0.0004796092165091359}"
 runvalue,c_winprob_calibrated_and_brier,success rule,1.0,,,primary,
 forecast,y_runs|bat|runs_ipl,"forecast correlation, all players",0.1914144156500182,0.0521295451788243,0.3332119852888797,secondary,
 forecast,y_runs|bat|runs_all,"forecast correlation, all players",0.2423276475504441,0.0954887780562007,0.371768304551875,secondary,

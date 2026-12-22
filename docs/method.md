@@ -20,7 +20,9 @@ The state is innings, over, ball, balls left, wickets lost, runs needed and requ
 
     Z(b, w) = m_comp · Z0_w · (1 − exp(−b · K_w / Z0_w)),      Z0_w and K_w non-increasing in w,  Z(b, 10) = 0
 
-so V is positive and the ninth wicket is worth the expected runs of the last pair. In a chase U = E[min(Rem, need)] with Rem gamma-distributed with mean Z and variance φZ, so no wicket costs more than the runs left to win. For any V that depends on the state only, E[x | state] = 0.
+where m_comp is one scale per competition, relative to the IPL. A competition with no first innings in the training data gets a scale of one.
+
+So V is positive and the ninth wicket is worth the expected runs of the last pair. In a chase U = E[min(Rem, need)] with Rem gamma-distributed with mean Z and variance φZ, so no wicket costs more than the runs left to win. For any V that depends on the state only, E[x | state] = 0.
 
 ## 4. Player effects
     residual = season×phase + venue + role + α_b − γ_w + ε
@@ -45,4 +47,4 @@ A player-season mean = skill + match-level noise + ball-level noise. The ceiling
 Adjacent-season correlations pair the same player in the same competition. Each sample is centred within competition × season first: without that, league-wide drift counts as skill for raw statistics. The comparison is adjusted minus raw, paired, with equivalence declared if the two-way 95% interval lies inside ±0.15 (and a Holm-adjusted TOST *p* below 0.05).
 
 ## 9. The other analyses
-Toss and venue: random-intercept logistic model (Gauss–Hermite quadrature), boundary-corrected likelihood ratio, leave-one-season-out advantage. Dismissal types: Poisson-mixture moment estimator of between-bowler spread. Within-innings dependence: lag-1 correlation of state-adjusted residuals against a within-innings permutation null, excess over the null mean. Intent and ability: R + K and R − K of the runs and wicket parts. Calibration: Gaussian predictive distributions, coverage, log score, CRPS, rank intervals.
+Toss and venue: random-intercept logistic model (Gauss–Hermite quadrature), boundary-corrected likelihood ratio, leave-one-season-out advantage. Dismissal types: Poisson-mixture moment estimator of between-bowler spread. Wicket-value fit: squared error on each season's remaining runs against an unconstrained boosted tree, from models trained on earlier seasons, with a margin of 1%. Within-innings dependence: lag-1 correlation of state-adjusted residuals against a within-innings permutation null, excess over the null mean. Intent and ability: R + K and R − K of the runs and wicket parts. Calibration: Gaussian predictive distributions, coverage, log score, CRPS, rank intervals.
