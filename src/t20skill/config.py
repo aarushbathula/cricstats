@@ -13,6 +13,7 @@ RESULTS = Path(
     "results/v2"
 )  # corrected results; results/ holds the superseded pre-audit tables, which are never overwritten
 FIGURES = Path("figures/v2")
+FORWARD = Path("forward")  # frozen forecasts for a season not yet played, and later their score
 PENALTIES = json.loads((Path(__file__).parent / "penalties.json").read_text())
 
 LEAGUES = ["ipl", "bbl", "bpl", "cpl", "ntb", "psl", "sat", "sma"]  # The Hundred is excluded (100-ball format)

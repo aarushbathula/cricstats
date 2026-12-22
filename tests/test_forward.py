@@ -29,7 +29,7 @@ def test_the_frozen_forecasts_equal_the_historical_ones_for_a_season_already_pla
     T, H = marcel.targets(range(2014, LAST + 1)), marcel.history_sums(range(2014, LAST + 1))
     T["marcel"] = marcel.marcel(T, H)[0]
     E = D[D.season == LAST].merge(T[["side", "season", "pid", "marcel"]], on=["side", "season", "pid"])
-    M = forward.attach(E[["side", "pid", "y_runs"]], F).merge(E, on=["side", "pid"], suffixes=("", "_old"))
+    M = forward.with_forecasts(E[["side", "pid", "y_runs"]], F).merge(E, on=["side", "pid"], suffixes=("", "_old"))
     assert len(M) == len(E) > 20
     centre = lambda c: c - c.groupby(M.side).transform("mean")  # the evaluation centres Marcel on the scored players
     np.testing.assert_allclose(centre(M.marcel), M.marcel_old, atol=1e-9)
@@ -38,23 +38,25 @@ def test_the_frozen_forecasts_equal_the_historical_ones_for_a_season_already_pla
 
     # and the one-shot score, run from the saved file, agrees with the evaluation's own correlations
     monkeypatch.setattr(forward, "SEASON", LAST)
-    monkeypatch.setattr(forward, "OUT", tmp_path)
+    monkeypatch.setattr(forward, "FORWARD", tmp_path)
     monkeypatch.setattr(forward, "MIN_SCORED", 10)  # the synthetic league is small
     path, m = tmp_path / f"forecasts_{LAST}.csv", asof.table("matches")
     F.to_csv(path, index=False)
-    (tmp_path / f"inputs_{LAST}.json").write_text(
-        json.dumps(dict(forecasts_sha256=sha256(path.read_bytes()).hexdigest()))
-    )
-    with pytest.raises(AssertionError, match="too early"):  # the synthetic world has no final
+    monkeypatch.setattr(forward, "FROZEN", sha256(path.read_bytes()).hexdigest())
+    with pytest.raises(ValueError, match="too early"):  # the synthetic world has no final
         forward.settle()
     monkeypatch.setitem(m, "stage", "Final")
+    monkeypatch.setattr(forward, "WAIT", pd.Timestamp.now() - m.date.min())
+    with pytest.raises(ValueError, match="wait"):
+        forward.settle()
+    monkeypatch.setattr(forward, "WAIT", pd.Timedelta(days=14))
     frozen = path.read_bytes()
     path.write_bytes(frozen.replace(b"0.1", b"0.2", 1))
-    with pytest.raises(AssertionError, match="not the frozen"):
+    with pytest.raises(ValueError, match="not the file"):
         forward.settle()
     path.write_bytes(frozen)
     forward.settle()
-    with pytest.raises(AssertionError, match="already scored"):
+    with pytest.raises(ValueError, match="scored once"):
         forward.settle()
     S = pd.read_csv(tmp_path / f"scores_{LAST}.csv").set_index(["side", "model"]).r
     for side, g in E.groupby("side"):
@@ -75,7 +77,7 @@ def test_a_season_not_yet_played_can_be_forecast_with_a_row_for_veterans_and_for
     F, n0 = forward.predict(LAST + 1)
     assert F[forward.MODELS].notna().all().all() and set(n0) == {"bat", "bowl"}
     T = pd.DataFrame(dict(side=["bat", "bat"], pid=[F.pid[0], "nobody"], y_runs=[0.0, 0.0]))
-    M = forward.attach(T, F)
+    M = forward.with_forecasts(T, F)
     none = F[(F.side == "bat") & (F.pid == forward.NO_HISTORY)].iloc[0]
     assert M.marcel[1] == none.marcel == 0.0 and M.linear_blend[1] == none.linear_blend
     v = F[(F.side == "bat") & (F.pid == veteran)].iloc[0]
@@ -92,3 +94,34 @@ def test_the_primary_rule_passes_on_signal_and_fails_without_it(signal, passes):
     r, p = forward.primary(M)
     assert (p < 0.05) == passes
     assert r == pytest.approx(np.mean([g.marcel.corr(g.y_runs) for _, g in M.groupby("side")]))
+
+
+def test_a_missing_outcome_is_an_error_and_never_a_pass():
+    M = pd.DataFrame(dict(side=["bat"] * 3 + ["bowl"] * 3, marcel=[1.0, 2, 3] * 2, y_runs=[1.0, 2, np.nan, 1, 2, 3]))
+    with pytest.raises(ValueError, match="missing"):
+        forward.primary(M)
+
+
+def test_freeze_writes_a_file_settle_accepts_and_never_rewrites_it(monkeypatch, tmp_path):
+    F = pd.DataFrame(dict(season=LAST + 1, side=["bat", "bowl"], pid=["no_history"] * 2, marcel=[0.1, 0.2]))
+    monkeypatch.setattr(forward, "SEASON", LAST + 1)
+    monkeypatch.setattr(forward, "FORWARD", tmp_path / "forward")
+    monkeypatch.setattr(forward, "predict", lambda season: (F.copy(), dict(bat=100, bowl=1600)))
+    monkeypatch.setattr(forward, "names", dict)
+    forward.freeze()
+    meta = json.loads((tmp_path / f"forward/inputs_{LAST + 1}.json").read_text())
+    monkeypatch.setattr(forward, "FROZEN", meta["forecasts_sha256"])
+    with pytest.raises(ValueError, match="too early"):  # past the hash check
+        forward.settle()
+    with pytest.raises(ValueError, match="never rewritten"):
+        forward.freeze()
+    assert {f.name for f in (tmp_path / "forward").iterdir()} == {
+        f"forecasts_{LAST + 1}.csv",
+        f"inputs_{LAST + 1}.json",
+    }
+
+
+def test_the_published_forecasts_are_the_ones_the_score_accepts(repo):
+    f = repo / f"forward/forecasts_{forward.SEASON}.csv"
+    assert sha256(f.read_bytes()).hexdigest() == forward.FROZEN
+    assert forward.FROZEN in (repo / f"docs/forward-test-{forward.SEASON}.md").read_text()

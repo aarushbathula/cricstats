@@ -3,26 +3,45 @@
     python -m t20skill freeze     writes forward/forecasts_2027.csv, before the season
     python -m t20skill settle     scores that file once, after the season
 
-A forecast is written on each side for every player who batted or bowled in any league before the cutoff, because it is not
-known who will play. Everyone else gets the NO_HISTORY row."""
+A forecast is written on each side for every player who batted or bowled in a fitted match before the cutoff, because it is not
+known who will play. Everyone else gets the NO_HISTORY row. Checks raise ValueError, not assert, so `python -O` keeps them."""
 
 import json
+import os
 from hashlib import sha256
 
 import numpy as np
 import pandas as pd
 
-from . import asof, context, features, forecast, marcel
-from .config import CUTOFF_DAY, DRAWS, FORECAST_SEASONS, LEAGUES, MIN_TARGET_DELIVERIES, RAW, SPLIT
+from . import asof, forecast, marcel
+from .config import CUTOFF_DAY, DRAWS, FORECAST_SEASONS, FORWARD, LEAGUES, RAW, SEED
 from .ingest import read_folder, read_zip
-from .stats import interval
+from .stats import bootstrap, interval
 
 SEASON = 2027
+FROZEN = "8a3a9aa31d6fdb502519f34cebacddbbefc1b0090617dc74af29f56c036b9b03"  # SHA-256 of the published forecasts
 MODELS = ["marcel", "linear_blend", "drift"]
 NO_HISTORY = "no_history"
 PERMUTATIONS = 10_000
 MIN_SCORED = 40  # players on each side; below this the test is void
-OUT = RAW.parents[1] / "forward"
+WAIT = pd.Timedelta(days=14)  # after the final, so that Cricsheet has published every match
+
+
+def path(name):
+    return FORWARD / f"{name}_{SEASON}"
+
+
+def check(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def write(file, text):
+    """All of the file or none of it: a crash cannot leave a half-written forecast or score."""
+    file.parent.mkdir(exist_ok=True)
+    tmp = file.with_name(file.name + ".tmp")
+    tmp.write_text(text)
+    os.replace(tmp, file)
 
 
 def predict(season):
@@ -68,37 +87,26 @@ def names():
 
 
 def freeze():
-    assert not (asof.table("matches").season == SEASON).any(), "the season has started: too late to freeze"
-    assert not (OUT / f"forecasts_{SEASON}.csv").exists(), "already frozen: the published forecasts are never rewritten"
+    file = path("forecasts").with_suffix(".csv")
+    check(not file.exists(), f"{file} exists: published forecasts are never rewritten")
+    check(not (asof.table("matches").season == SEASON).any(), f"the {SEASON} season has started: too late to freeze")
     F, n0 = predict(SEASON)
     F.insert(3, "player", F.pid.map(names()).fillna("(any player not listed)"))
-    F = F.sort_values(["side", "marcel", "pid"], ascending=[True, False, True])
-    OUT.mkdir(exist_ok=True)
-    F.round(5).to_csv(OUT / f"forecasts_{SEASON}.csv", index=False)
+    text = F.sort_values(["side", "marcel", "pid"], ascending=[True, False, True]).round(5).to_csv(index=False)
     d = asof.AsOf(marcel.POOLED, SEASON - 1).df
     meta = dict(
         cutoff=str(CUTOFF_DAY[SEASON].date()),
         last_ball_used=str(d.date.max().date()),
         deliveries=len(d),
         n0=n0,
-        forecasts_sha256=sha256((OUT / f"forecasts_{SEASON}.csv").read_bytes()).hexdigest(),
+        forecasts_sha256=sha256(text.encode()).hexdigest(),
     )
-    (OUT / f"inputs_{SEASON}.json").write_text(json.dumps(meta, indent=2) + "\n")
+    write(path("inputs").with_suffix(".json"), json.dumps(meta, indent=2) + "\n")
+    write(file, text)  # last: its presence means the freeze is complete
     print(meta, len(F))
 
 
-def cohort(season):
-    """The scored players: at least 60 balls faced or bowled in the season's fitted matches."""
-    t = context.frame(asof.AsOf(SPLIT, season))
-    t = t[t.season == season]
-    return pd.concat(
-        T[T.n >= MIN_TARGET_DELIVERIES].assign(side=side).rename_axis("pid").reset_index()
-        for side in ("bat", "bowl")
-        for T in [features.targets(t, side)]
-    )
-
-
-def attach(T, F):
+def with_forecasts(T, F):
     """Each scored player's frozen forecasts; the NO_HISTORY row for anyone not listed."""
     out = []
     for side, g in T.groupby("side"):
@@ -111,25 +119,25 @@ def attach(T, F):
     return pd.concat(out, ignore_index=True)
 
 
-def primary(M, seed=0):
+def primary(M):
     """Mean of the batting and bowling correlations of Marcel with the outcome, and its one-sided permutation p-value
     (forecasts shuffled across players within side)."""
     z = lambda c: (c - c.mean()) / c.std(ddof=0)
     sides = [(z(g.marcel).values, z(g.y_runs).values) for _, g in M.groupby("side")]
     r = np.mean([np.mean(f * y) for f, y in sides])
-    rng = np.random.default_rng(seed)
+    check(np.isfinite(r), "a forecast or an outcome is missing or constant: no score")  # NaN would count as a pass
+    rng = np.random.default_rng(SEED)
     null = [np.mean([np.mean(rng.permutation(f) * y) for f, y in sides]) for _ in range(PERMUTATIONS)]
     return float(r), float((1 + np.sum(np.array(null) >= r - 1e-12)) / (PERMUTATIONS + 1))
 
 
-def scores(M, draws=DRAWS, seed=0):
+def scores(M):
     """r by side and model, and each challenger minus Marcel, with player-bootstrap 95% intervals."""
-    rows, rng = [], np.random.default_rng(seed)
+    corr = lambda f: {m: f[m].corr(f.y_runs) for m in MODELS}
+    rows = []
     for side, g in M.groupby("side"):
-        corr = lambda f: {m: f[m].corr(f.y_runs) for m in MODELS}
-        b = pd.DataFrame([corr(g.iloc[rng.integers(len(g), size=len(g))]) for _ in range(draws)])
+        base, b = corr(g), bootstrap(g, corr, draws=DRAWS)
         (lo, hi), (dlo, dhi) = interval(b), interval(b.sub(b.marcel, axis=0))
-        base = corr(g)
         for m in MODELS:
             row = dict(side=side, model=m, n=len(g), r=base[m], lo=lo[m], hi=hi[m])
             if m != "marcel":
@@ -138,19 +146,30 @@ def scores(M, draws=DRAWS, seed=0):
     return pd.DataFrame(rows)
 
 
+def fingerprint():
+    """SHA-256 over the IPL match files, by name and content: which download was scored."""
+    h = sha256()
+    for f in sorted((RAW / "cricsheet_json").glob("*.json")):
+        h.update(f.name.encode() + f.read_bytes())
+    return h.hexdigest()
+
+
 def settle():
-    path, frozen = OUT / f"forecasts_{SEASON}.csv", json.loads((OUT / f"inputs_{SEASON}.json").read_text())
-    assert sha256(path.read_bytes()).hexdigest() == frozen["forecasts_sha256"], "not the frozen forecasts"
-    assert not (OUT / f"primary_{SEASON}.json").exists(), "already scored: the test is run once"
+    file, result = path("forecasts").with_suffix(".csv"), path("primary").with_suffix(".json")
+    check(file.exists(), f"{file} is missing: nothing is frozen")
+    check(sha256(file.read_bytes()).hexdigest() == FROZEN, f"{file} is not the file that was frozen")
+    check(not result.exists(), f"{result} exists: the test is scored once")
     m = asof.table("matches")
-    assert (m[m.season == SEASON].stage == "Final").any(), "the final is not in the data: too early to score"
-    F = pd.read_csv(path)
-    M = attach(cohort(SEASON), F)
-    assert M.groupby("side").size().min() >= MIN_SCORED, "fewer than 40 scored players on a side: the test is void"
+    m = m[m.season == SEASON]
+    final = m[m.stage == "Final"].date.max()
+    check(pd.notna(final), f"the {SEASON} final is not in the data: too early to score")
+    check(pd.Timestamp.now() >= final + WAIT, f"the final was on {final.date()}: wait {WAIT.days} days")
+    M = with_forecasts(marcel.targets([SEASON]), pd.read_csv(file))
+    n = M.side.value_counts().reindex(["bat", "bowl"], fill_value=0)
+    check(n.min() >= MIN_SCORED, f"scored players {n.to_dict()}, need {MIN_SCORED} on each side: the test is void")
     r, p = primary(M)
     S = scores(M)
-    S.round(4).to_csv(OUT / f"scores_{SEASON}.csv", index=False)
-    (OUT / f"primary_{SEASON}.json").write_text(
-        json.dumps(dict(mean_r=r, p_one_sided=p, passed=p < 0.05), indent=2) + "\n"
-    )
+    write(path("scores").with_suffix(".csv"), S.round(4).to_csv(index=False))
+    meta = dict(mean_r=r, p_one_sided=p, passed=p < 0.05, matches=len(m), final=str(final.date()))
+    write(result, json.dumps({**meta, "data_sha256": fingerprint()}, indent=2) + "\n")  # last: the test is now scored
     print(S.round(3).to_string(index=False), f"\nprimary: mean r = {r:.3f}, p = {p:.4f}")
