@@ -14,8 +14,8 @@ import numpy as np
 import pandas as pd
 
 from . import asof, forecast, marcel
-from .config import CUTOFF_DAY, DRAWS, FORECAST_SEASONS, FORWARD, LEAGUES, RAW, SEED
-from .ingest import read_folder, read_zip
+from .config import CUTOFF_DAY, DERIVED, DRAWS, FORECAST_SEASONS, FORWARD, LEAGUES, RAW, SEED
+from .ingest import fingerprint, read_folder, read_zip
 from .stats import bootstrap, interval
 
 SEASON = 2027
@@ -24,6 +24,7 @@ MODELS = ["marcel", "linear_blend", "drift"]
 NO_HISTORY = "no_history"
 PERMUTATIONS = 10_000
 MIN_SCORED = 40  # players on each side; below this the test is void
+MIN_MATCHES = 50  # the shortest IPL season so far has 57 in the data
 WAIT = pd.Timedelta(days=14)  # after the final, so that Cricsheet has published every match
 
 
@@ -146,14 +147,6 @@ def scores(M):
     return pd.DataFrame(rows)
 
 
-def fingerprint():
-    """SHA-256 over the IPL match files, by name and content: which download was scored."""
-    h = sha256()
-    for f in sorted((RAW / "cricsheet_json").glob("*.json")):
-        h.update(f.name.encode() + f.read_bytes())
-    return h.hexdigest()
-
-
 def settle():
     file, result = path("forecasts").with_suffix(".csv"), path("primary").with_suffix(".json")
     check(file.exists(), f"{file} is missing: nothing is frozen")
@@ -163,7 +156,14 @@ def settle():
     m = m[m.season == SEASON]
     final = m[m.stage == "Final"].date.max()
     check(pd.notna(final), f"the {SEASON} final is not in the data: too early to score")
-    check(pd.Timestamp.now() >= final + WAIT, f"the final was on {final.date()}: wait {WAIT.days} days")
+    source = json.loads((DERIVED / "source.json").read_text())
+    ready = pd.Timestamp(source["ingested"]) >= final + WAIT
+    check(ready, f"the final was on {final.date()}: wait {WAIT.days} days, download again, then run `make ingest`")
+    check(source["ipl_sha256"] == fingerprint(RAW), "data/raw has changed since it was processed: run `make ingest`")
+    number = pd.to_numeric(m.match_number)
+    expected = np.fmax(MIN_MATCHES, number.max())
+    check(len(m) >= 0.9 * expected, f"{len(m)} matches of at least {expected:.0f}: the download is incomplete")
+    gaps = sorted(set(range(1, int(np.nan_to_num(number.max())) + 1)) - set(number.dropna().astype(int)))
     M = with_forecasts(marcel.targets([SEASON]), pd.read_csv(file))
     n = M.side.value_counts().reindex(["bat", "bowl"], fill_value=0)
     check(n.min() >= MIN_SCORED, f"scored players {n.to_dict()}, need {MIN_SCORED} on each side: the test is void")
@@ -171,5 +171,6 @@ def settle():
     S = scores(M)
     write(path("scores").with_suffix(".csv"), S.round(4).to_csv(index=False))
     meta = dict(mean_r=r, p_one_sided=p, passed=p < 0.05, matches=len(m), final=str(final.date()))
-    write(result, json.dumps({**meta, "data_sha256": fingerprint()}, indent=2) + "\n")  # last: the test is now scored
+    meta.update(missing_match_numbers=gaps, **source)
+    write(result, json.dumps(meta, indent=2) + "\n")  # last: the test is now scored
     print(S.round(3).to_string(index=False), f"\nprimary: mean r = {r:.3f}, p = {p:.4f}")

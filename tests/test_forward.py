@@ -46,10 +46,19 @@ def test_the_frozen_forecasts_equal_the_historical_ones_for_a_season_already_pla
     with pytest.raises(ValueError, match="too early"):  # the synthetic world has no final
         forward.settle()
     monkeypatch.setitem(m, "stage", "Final")
-    monkeypatch.setattr(forward, "WAIT", pd.Timestamp.now() - m.date.min())
+    final = m[m.season == LAST].date.max()
+    source = dict(ipl_sha256=ingest.fingerprint(forward.RAW), newest_file="2019-06-01")
+    save = lambda **kw: (forward.DERIVED / "source.json").write_text(json.dumps({**source, **kw}))
+    save(ingested=str(final + pd.Timedelta(days=13)))  # processed too early, whatever today's date is
     with pytest.raises(ValueError, match="wait"):
         forward.settle()
-    monkeypatch.setattr(forward, "WAIT", pd.Timedelta(days=14))
+    save(ingested=str(final + pd.Timedelta(days=15)), ipl_sha256="another download")
+    with pytest.raises(ValueError, match="run `make ingest`"):
+        forward.settle()
+    save(ingested=str(final + pd.Timedelta(days=15)))
+    with pytest.raises(ValueError, match="incomplete"):
+        forward.settle()
+    monkeypatch.setattr(forward, "MIN_MATCHES", 10)
     frozen = path.read_bytes()
     path.write_bytes(frozen.replace(b"0.1", b"0.2", 1))
     with pytest.raises(ValueError, match="not the file"):
@@ -133,3 +142,17 @@ def test_runs_from_wides_move_the_original_kalman_forecast_and_not_the_corrected
     old, new = (lambda x: state_space.forecast(x, "bat")[0].ss_mean), (lambda x: state_space.forecast_faced(x).ss_mean)
     assert not np.allclose(old(d), old(more))
     pd.testing.assert_series_equal(new(d), new(more))
+
+
+def test_ingest_records_which_download_it_read(monkeypatch, tmp_path):
+    raw = tmp_path / "raw/cricsheet_json"
+    raw.mkdir(parents=True)
+    (raw / "1.json").write_text("{}")
+    first = ingest.fingerprint(tmp_path / "raw")
+    (raw / "1.json").write_text("{ }")  # a revised match, same name
+    assert ingest.fingerprint(tmp_path / "raw") != first
+    monkeypatch.setattr(ingest, "RAW", tmp_path / "raw")
+    monkeypatch.setattr(ingest, "DERIVED", tmp_path)
+    ingest.record_source()
+    s = json.loads((tmp_path / "source.json").read_text())
+    assert s["ipl_sha256"] == ingest.fingerprint(tmp_path / "raw") and {"ingested", "newest_file"} < set(s)

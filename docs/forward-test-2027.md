@@ -38,7 +38,13 @@ The numbers are runs per ball better than an average player in the same situatio
 
 ## How it will be scored
 
-- **When:** once, on the first Cricsheet download made at least 14 days after the 2027 final. The code refuses to run earlier, and refuses to run twice. It writes a SHA-256 of the match files and the number of matches into the result, which will be compared with the number played. If matches are missing, that download is still the one scored first.
+- **When:** once, on the first Cricsheet download made at least 14 days after the 2027 final. The code refuses to score if:
+  - the files were processed less than 14 days after the final;
+  - the files have changed since they were processed;
+  - fewer than 50 matches are present, or fewer than 90% of the highest match number (every past season has more matches than that number, because play-offs are not numbered);
+  - the season has already been scored.
+
+  A refusal shows no score, so downloading again after one gives no choice between results. The result records a SHA-256 of the match files, when they were processed, the date on the newest file, the number of matches and any missing match numbers. The code cannot tell when the files were downloaded, so that part of the rule rests on these records. If a few matches are missing, that download is still the one scored first.
 - **Who counts:** players with at least 60 balls faced (batting) or bowled (bowling) in the season's fitted matches, as in the historical evaluation.
 - **Outcome:** `y_runs`, the season mean of runs against the match-state expectation. The context model behind it is refitted through 2027 and never touches a forecast.
 
@@ -57,7 +63,7 @@ The primary figures come from simulating 78 batters and 82 bowlers with normal f
 
 ## What could go wrong
 
-- **The season is cancelled or cut short.** The scoring code waits for the final. If none is played, that check is removed, the change is reported, and the season is scored if each side has at least 40 scored players. Below that, the test is void.
+- **The season is cancelled or cut short.** The scoring code waits for the final. If none is played, or the season is too short for the match count, that check is removed, the change is reported, and the season is scored if each side has at least 40 scored players. Below that, the test is void.
 - **Cricsheet changes a player's id or a file format.** Changes needed to read the data are made in separate commits and listed with the result.
 - **A bug in the frozen code.** The result from the frozen code is reported first, and any corrected result beside it.
 

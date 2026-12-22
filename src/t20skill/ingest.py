@@ -1,9 +1,11 @@
 """Raw Cricsheet JSON -> two delivery tables with match-state columns. Pure transformation; nothing is fitted.
 
-Writes to data/derived: ipl.parquet, all_leagues.parquet, matches.parquet."""
+Writes to data/derived: ipl.parquet, all_leagues.parquet, matches.parquet, matches_all.parquet, and source.json (which
+download they came from)."""
 
 import json
 import zipfile
+from hashlib import sha256
 
 import numpy as np
 import pandas as pd
@@ -95,6 +97,7 @@ def flatten(source):
                 date=i["dates"][0],
                 season=str(i.get("season")),
                 stage=i.get("event", {}).get("stage"),  # "Final" for the last match of a season
+                match_number=i.get("event", {}).get("match_number"),  # None for play-offs; a gap is a missing match
                 venue=i.get("venue"),
                 team1=i["teams"][0],
                 team2=i["teams"][1],
@@ -303,10 +306,30 @@ def write(ipl_source, others, out=DERIVED):
     return ipl, matches, D
 
 
+def fingerprint(raw):
+    """SHA-256 over the IPL match files, by name and content."""
+    h = sha256()
+    for f in sorted((raw / "cricsheet_json").glob("*.json")):
+        h.update(f.name.encode() + f.read_bytes())
+    return h.hexdigest()
+
+
+def record_source():
+    newest = max(f.stat().st_mtime for f in (RAW / "cricsheet_json").glob("*.json"))
+    source = dict(
+        ipl_sha256=fingerprint(RAW),
+        newest_file=str(pd.Timestamp(newest, unit="s").date()),
+        ingested=pd.Timestamp.now(tz="UTC").tz_localize(None).isoformat(timespec="seconds"),
+    )
+    (DERIVED / "source.json").write_text(json.dumps(source, indent=2) + "\n")
+
+
 def main():
+    (DERIVED / "source.json").unlink(missing_ok=True)  # an interrupted run must not keep the old label
     ipl, matches, D = write(
         read_folder(RAW / "cricsheet_json"), [(lg, read_zip(RAW / f"{lg}_male_json.zip")) for lg in LEAGUES[1:]]
     )
     print(
         f"{len(matches):,} IPL matches, {len(ipl):,} IPL deliveries, {len(D):,} deliveries in {D.league.nunique()} leagues"
     )
+    record_source()
