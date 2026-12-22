@@ -17,7 +17,7 @@ It replaces earlier plans for future seasons. Those were listed in the README on
 | Data cutoff | Deliveries before 16 December 2026, the day of the IPL auction. The last ball used is from 15 December. |
 | Baseline | `marcel`: a three-season weighted average pulled towards the mean |
 | Challengers | `linear_blend`, a least-squares fit on the predictors listed as `BLEND` in [`forecast.py`](../src/t20skill/forecast.py), and `drift`, the Kalman forecast in [`state_space.py`](../src/t20skill/state_space.py) |
-| Players | Everyone who batted or bowled before the cutoff in a [fitted match](method.md) in any of the eight leagues. Anyone else gets the `no_history` row. |
+| Players | Everyone who batted or bowled before the cutoff in a [fitted match](method.md) in any of the eight leagues. Anyone else gets the `no_history` row. For batters, `linear_blend` gives that row +0.076, which is higher than most established batters get. It affects only the secondary comparison. |
 
 SHA-256 of the forecast file: `8a3a9aa31d6fdb502519f34cebacddbbefc1b0090617dc74af29f56c036b9b03`
 
@@ -38,7 +38,7 @@ The numbers are runs per ball better than an average player in the same situatio
 
 ## How it will be scored
 
-- **When:** once, on the first Cricsheet download made at least 14 days after the 2027 final. Its SHA-256, and the number of matches in it against the number played, will be published with the result. If matches are missing, that download is still the one scored first.
+- **When:** once, on the first Cricsheet download made at least 14 days after the 2027 final. The code refuses to run earlier, and refuses to run twice. It writes a SHA-256 of the match files and the number of matches into the result, which will be compared with the number played. If matches are missing, that download is still the one scored first.
 - **Who counts:** players with at least 60 balls faced (batting) or bowled (bowling) in the season's fitted matches, as in the historical evaluation.
 - **Outcome:** `y_runs`, the season mean of runs against the match-state expectation. The context model behind it is refitted through 2027 and never touches a forecast.
 
@@ -52,6 +52,8 @@ One season can answer the primary question and cannot answer the secondary one.
 
 - **Primary.** With about 80 players a side and the correlations of 2017–26 (0.30 batting, 0.26 bowling), the test passes 97% of the time. If the true correlations were 0.15, it would pass about 59% of the time. Run on each past season separately, the same rule passes in all ten.
 - **Secondary.** The largest gain seen so far is the Kalman forecast for bowlers, +0.042. One season's standard error on that difference is about 0.06, so a true gain of that size would clear zero about 10% of the time. Reaching 80% would take about 16 seasons.
+
+The primary figures come from simulating 78 batters and 82 bowlers with normal forecasts and outcomes. The standard error is the root mean square, over 2017–26, of the one obtained by resampling the players within each season.
 
 ## What could go wrong
 

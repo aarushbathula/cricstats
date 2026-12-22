@@ -15,6 +15,7 @@ DOCS = [
     "docs/method.md",
     "docs/note.md",
     "docs/AUDIT.md",
+    "docs/forward-test-2027.md",
 ]
 ALLOWED = {"3.12", "1.0"}  # the Python version and the data licence version; neither is a result
 
