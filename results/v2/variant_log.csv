@@ -492,3 +492,4 @@ wicket_forecast,control|bowl|placebo target,base forecast against the PREVIOUS s
 wicket_forecast,variant|bowl|within role,centred within season x tertile of position (bat) or death share (bowl),-0.0743687012575048,-0.2045829723079574,0.06509853545631508,secondary,
 wicket_forecast,control|bowl|shuffled players,base forecasts shuffled within season,-0.020267912179242894,,,control,
 wicket_forecast,control|bowl|base vs other targets,r of the wicket-component forecast with y_runs and y_full,-0.0003896963259896483,-0.04286856345308513,,control,lo=y_full r
+wides,y_runs|bat|drift without wides,r minus the original drift forecast,0.004091351040986679,-0.007684659025486915,0.01937451146266311,secondary,requested after a review found the original counts wides

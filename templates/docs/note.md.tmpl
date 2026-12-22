@@ -73,6 +73,7 @@ The audit found: season-pooled repeatability; leakage tests that a shared model 
 A second review, in December 2026, tried to break the corrected version. It found no leak, but it did find:
 
 - **A league with no history.** The wicket value scales runs by league. A league's first season had nothing to estimate its scale from, so the fit left an arbitrary value, and SA20 in 2023 was predicted at about twice its scoring. That alone made the first-innings fit look 15% worse than the tree and fail its rule. Such a league now gets a scale of one. The rule was therefore met only after a correction made with the failure in view. No player rating or forecast changes, because each is fitted on every league it rates.
+- **Wides in the batting drift forecast.** It counts wides, which a batter does not face. The original is kept, because every other result here and the 2027 test use it. Without wides, its correlation on runs is {{wides_corrected:.3f}} against {{wides_original:.3f}} (difference {{wides_difference:+.3f}}, {{wides_difference_lo:+.3f}} to {{wides_difference_hi:+.3f}}), and the two sets of forecasts correlate at {{wides_agreement:.3f}}. The phase, form and career rates in the larger models also count wides, and have not been corrected.
 - **Statements stronger than their tables,** now reworded: that every forecast correlation fell, that there was no evidence of a hot hand, that bowling drift was settled, and that three in four of all players return the next season.
 
 ## 5. Limitations

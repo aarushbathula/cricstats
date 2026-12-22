@@ -105,6 +105,10 @@ def values():
     )
     RV = pd.read_csv(RESULTS / "runvalue_mse.csv").set_index("split").relative_difference
     v["rv_first"], v["rv_chase"] = RV["first innings"], RV["chases"]
+    W2 = _t("drift_wides.csv").set_index("statistic")
+    for k in ("original", "corrected", "difference"):
+        v[f"wides_{k}"], v[f"wides_{k}_lo"], v[f"wides_{k}_hi"] = W2.loc[k, ["r", "lo", "hi"]]
+    v["wides_agreement"] = W2.agreement.iloc[0]
     key = ["target", "side", "group", "predictor"]
     before = pd.read_csv(RESULTS.parent / "forecast.csv").merge(_t("forecast.csv", group="all"), on=key)
     v["fc_compared"], v["fc_rose"] = len(before), int((before.r_y > before.r_x).sum())

@@ -18,6 +18,7 @@ FEATURES = [
     "toss",
     "calibration",
     "dependence",
+    "wides",
 ]
 FORWARD = ["freeze", "settle"]  # the 2027 forward test: functions of forward.py
 STEPS = CORE + FEATURES + FORWARD

@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from t20skill import asof, forecast, forward, ingest, marcel
+from t20skill import asof, forecast, forward, ingest, marcel, state_space
 from t20skill.config import CUTOFF_DAY
 
 LAST = 2019  # the synthetic world's last season; 2020 has an auction day and no matches
@@ -125,3 +125,11 @@ def test_the_published_forecasts_are_the_ones_the_score_accepts(repo):
     f = repo / f"forward/forecasts_{forward.SEASON}.csv"
     assert sha256(f.read_bytes()).hexdigest() == forward.FROZEN
     assert forward.FROZEN in (repo / f"docs/forward-test-{forward.SEASON}.md").read_text()
+
+
+def test_runs_from_wides_move_the_original_kalman_forecast_and_not_the_corrected_one():
+    d = forecast.visible(LAST)["d"]
+    more = d.assign(xr=d.xr + (d.faced == 0) * 1.0)
+    old, new = (lambda x: state_space.forecast(x, "bat")[0].ss_mean), (lambda x: state_space.forecast_faced(x).ss_mean)
+    assert not np.allclose(old(d), old(more))
+    pd.testing.assert_series_equal(new(d), new(more))

@@ -34,7 +34,7 @@ with n the weighted balls. τ, q, a, γ, b are fitted by maximum likelihood. The
 
 A check without a noise model compares the covariance of a player's seasons one apart with that of seasons four or five apart; drift makes the first larger.
 
-The `drift` forecast in §6 is a simpler version: Var(ε_t) = s²/n_t, with s² the variance of a single ball, and τ and q chosen from a grid at each cutoff.
+The `drift` forecast in §6 is a simpler version: Var(ε_t) = s²/n_t, with s² the variance of a single ball, and τ and q chosen from a grid at each cutoff. For batters it counts wides, which they do not face. `wides.py` scores it beside a version without them.
 
 ## 6. Forecast design
 - **Sample:** players with at least 60 balls faced or delivered in the target season, 2017–2026. This conditions on being selected to play.

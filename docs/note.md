@@ -28,7 +28,7 @@ The unit of analysis is a player-season with at least 60 balls faced or delivere
 
 A boosted-tree model of runs and wicket probabilities from the match state alone (never a player, team, venue or season) gives a context residual per ball: xr = R − E[R | state] for the runs part, and x = xr − V(W − E[W | state]) with the wicket value V. Player effects come from one crossed ridge regression, shrunk. V is the expected runs lost to a wicket from a Duckworth–Lewis-style resource function fitted to first innings, capped by the target in a chase (`docs/method.md` §3). Targets are season means of xr (`y_runs`), x (`y_full`) and their difference (`y_wk`), centred within season. Forecasts are walk-forward: the model for season *s* trains on seasons before *s*; settings are chosen on *s*−2 and *s*−1. Every history is read through a window that raises if any row is dated on or after the cutoff, which is the day of the IPL auction.
 
-Uncertainty: intervals resample players and seasons together (2,000 draws); player-only intervals are reported in the tables. Eleven plans, fixed and hashed before the corrected results existed, name each hypothesis, margin and rule; 493 variants were logged.
+Uncertainty: intervals resample players and seasons together (2,000 draws); player-only intervals are reported in the tables. Eleven plans, fixed and hashed before the corrected results existed, name each hypothesis, margin and rule; 494 variants were logged.
 
 ## 3. Results
 
@@ -149,6 +149,7 @@ The audit found: season-pooled repeatability; leakage tests that a shared model 
 A second review, in December 2026, tried to break the corrected version. It found no leak, but it did find:
 
 - **A league with no history.** The wicket value scales runs by league. A league's first season had nothing to estimate its scale from, so the fit left an arbitrary value, and SA20 in 2023 was predicted at about twice its scoring. That alone made the first-innings fit look 15% worse than the tree and fail its rule. Such a league now gets a scale of one. The rule was therefore met only after a correction made with the failure in view. No player rating or forecast changes, because each is fitted on every league it rates.
+- **Wides in the batting drift forecast.** It counts wides, which a batter does not face. The original is kept, because every other result here and the 2027 test use it. Without wides, its correlation on runs is 0.327 against 0.323 (difference +0.004, -0.008 to +0.019), and the two sets of forecasts correlate at 0.997. The phase, form and career rates in the larger models also count wides, and have not been corrected.
 - **Statements stronger than their tables,** now reworded: that every forecast correlation fell, that there was no evidence of a hot hand, that bowling drift was settled, and that three in four of all players return the next season.
 
 ## 5. Limitations

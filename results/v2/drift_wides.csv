@@ -1,0 +1,4 @@
+statistic,r,lo,hi,n,agreement,largest_move
+original,0.3227,0.193,0.4446,699,0.9965,0.0394
+corrected,0.3268,0.195,0.4519,699,0.9965,0.0394
+difference,0.0041,-0.0077,0.0194,699,0.9965,0.0394

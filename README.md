@@ -18,7 +18,7 @@ No venue differences in the chase advantage were found (*p* = 0.46). Consecutive
 
 ## Limits
 
-- **Exploratory.** Every season has already been looked at, and 493 variants are [logged](results/v2/variant_log.csv). A [test on the 2027 IPL](docs/forward-test-2027.md) is frozen: the forecasts, code and rule were published before the season.
+- **Exploratory.** Every season has already been looked at, and 494 variants are [logged](results/v2/variant_log.csv). A [test on the 2027 IPL](docs/forward-test-2027.md) is frozen: the forecasts, code and rule were published before the season.
 - **Not causal.** Teams choose who plays and where they bat. Only players with at least 60 balls in a season count.
 - **The ceiling is an upper bound.** It assumes skill does not change within a season.
 

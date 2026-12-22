@@ -105,3 +105,5 @@ def test_claims_corrected_after_the_second_review(vals, repo):
         assert 0 < fell["y_runs"] < fell["y_full"]
         assert vals[f"fc_runs_drift_{s}"] > old["y_runs", s, "ss_mean"]
     assert vals["lag_bat_lo"] > 0 and vals["lag_bowl_lo"] < 0 < vals["lag_bowl_hi"] and vals["q0_bowl"] > 0
+    assert vals["wides_original"] == vals["fc_runs_drift_bat"]  # the published forecast, not a rebuilt one
+    assert abs(vals["wides_difference"]) < 0.01 and vals["wides_agreement"] > 0.95
