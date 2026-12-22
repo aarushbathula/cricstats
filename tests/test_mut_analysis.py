@@ -486,7 +486,7 @@ def test_mc_choose_n0_picks_the_best_ballast_from_the_two_previous_seasons(monke
         MC, "attach", lambda D_, H, w, n0s, comp: D_.y_runs if set(n0s.values()) == {400} else -D_.y_runs
     )
     chosen = MC.choose_n0(D, None, MC.WEIGHTS["5/4/3"], "y_runs", "xr")
-    assert chosen == {(sd, s): 400 for sd in ("bat", "bowl") for s in (2016, 2017)}
+    assert chosen == {(sd, s): 400 for sd in ("bat", "bowl") for s in (2016, 2017, 2018)}  # 2018: not yet played
 
 
 def test_mc_targets_need_60_balls_and_are_centred(monkeypatch):
