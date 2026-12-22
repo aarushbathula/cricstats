@@ -8,10 +8,17 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from t20skill import asof, forecast, forward, ingest, marcel, state_space
+from t20skill import asof, context, forecast, forward, ingest, marcel, state_space
 from t20skill.config import CUTOFF_DAY
 
 LAST = 2019  # the synthetic world's last season; 2020 has an auction day and no matches
+
+
+@pytest.fixture(autouse=True)
+def reuse_identical_fits(in_world, monkeypatch):
+    """These tests refit the same windows many times. The cache is keyed on the data and the code, and no test here compares
+    a clean run with a scrambled one, which is what conftest switches the cache off for."""
+    monkeypatch.setattr(context, "USE_CACHE", True)
 
 
 def test_an_unplayed_season_with_an_auction_day_has_a_cutoff_and_nothing_after_it_is_history():
