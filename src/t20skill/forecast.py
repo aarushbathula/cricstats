@@ -69,47 +69,63 @@ GRID = {
 # ---- dataset ---------------------------------------------------------------------------------------------------------
 
 
+def visible(k, extras=True):
+    """Everything the predictors for season k+1 may see, each part read through AsOf."""
+    pooled = context.frame(asof.AsOf(POOLED, k))
+    count = lambda d: pd.concat([d.batter_pid, d.bowler_pid]).value_counts()
+    h_all = pooled[pooled.season.between(k - 2, k)]  # every history read goes through AsOf
+    return dict(
+        k=k,
+        effect={
+            "effect_split": player_effects(SPLIT, context.frame(asof.AsOf(SPLIT, k)), k),
+            "effect_pooled": player_effects(POOLED, pooled, k),
+        },
+        prior={
+            "log_prior_ipl": count(pooled[pooled.league == "ipl"]),
+            "log_prior_other": count(pooled[pooled.league != "ipl"]),
+        },
+        h_all=h_all,
+        h_ipl=h_all[h_all.league == "ipl"],
+        d=features.demeaned(pooled) if extras else None,
+    )
+
+
+def predictors(v, side, players, shrunk=True, extras=True, centre=True):
+    """One row of predictors per player in `players`, from visible(k); and the fitted drift parameters (None without extras).
+    A player's row does not depend on who else is asked for, so a forecast can be made before the squads are known."""
+    fa, na = features.history(v["h_all"], side, shrunk, centre)
+    fi, _ = features.history(v["h_ipl"], side, shrunk, centre)
+    X, fitted = pd.DataFrame(index=players), None
+    for c in fa:
+        X[f"{c}_all"] = fa[c].reindex(players).fillna(fa[c].mean())
+    X["runs_ipl"] = fi.runs.reindex(players).fillna(fi.runs.mean())
+    for c, e in v["effect"].items():
+        X[c] = e[f"{side}_eff"].reindex(players).fillna(0)
+    for c, n in {**v["prior"], "log_recent": na}.items():
+        X[c] = np.log1p(n.reindex(players).fillna(0))
+    if extras:
+        G = features.granular(v["d"], v["k"], side)
+        X = X.join(G).fillna(G.mean())  # the as-of population mean, never the selected players' mean
+        ss, fitted = state_space.forecast(v["d"], side)
+        X = X.join(ss)
+        X["ss_mean"] = X.ss_mean.fillna(0.0)  # an unseen player: the prior mean
+        X["ss_sd"] = X.ss_sd.fillna(np.sqrt(fitted["tau"] ** 2 + fitted["q"]))
+    return X, fitted
+
+
 def build(seasons=FORECAST_SEASONS, shrunk=True, extras=True, centre=True):
     """One row per player-season and side, undemeaned; the halves of each target season for the noise ceiling; and the
     fitted drift parameters."""
     rows, halves, drift = [], [], []
     for s in seasons:
-        k = s - 1
         t = context.frame(asof.AsOf(SPLIT, s))
         t = t[t.season == s]
-        pooled = context.frame(asof.AsOf(POOLED, k))
-        effect = {
-            "effect_split": player_effects(SPLIT, context.frame(asof.AsOf(SPLIT, k)), k),
-            "effect_pooled": player_effects(POOLED, pooled, k),
-        }
-        count = lambda d: pd.concat([d.batter_pid, d.bowler_pid]).value_counts()
-        prior = {
-            "log_prior_ipl": count(pooled[pooled.league == "ipl"]),
-            "log_prior_other": count(pooled[pooled.league != "ipl"]),
-        }
-        h_all = pooled[pooled.season.between(k - 2, k)]  # every history read goes through AsOf
-        h_ipl = h_all[h_all.league == "ipl"]
-        d = features.demeaned(pooled) if extras else None
+        v = visible(s - 1, extras)
         for side in ("bat", "bowl"):
             T = features.targets(t, side)
             T = T[T.n >= MIN_TARGET_DELIVERIES]
-            fa, na = features.history(h_all, side, shrunk, centre)
-            fi, _ = features.history(h_ipl, side, shrunk, centre)
-            X = pd.DataFrame(index=T.index)
-            for c in fa:
-                X[f"{c}_all"] = fa[c].reindex(T.index).fillna(fa[c].mean())
-            X["runs_ipl"] = fi.runs.reindex(T.index).fillna(fi.runs.mean())
-            for c, e in effect.items():
-                X[c] = e[f"{side}_eff"].reindex(T.index).fillna(0)
-            for c, v in {**prior, "log_recent": na}.items():
-                X[c] = np.log1p(v.reindex(T.index).fillna(0))
+            X, fitted = predictors(v, side, T.index, shrunk, extras, centre)
             if extras:
-                G = features.granular(d, k, side)
-                X = X.join(G).fillna(G.mean())  # the as-of population mean, never the selected players' mean
-                ss, fitted = state_space.forecast(d, side)
-                X = X.join(ss)
-                X["ss_mean"] = X.ss_mean.fillna(0.0)  # an unseen player: the prior mean
-                X["ss_sd"] = X.ss_sd.fillna(np.sqrt(fitted["tau"] ** 2 + fitted["q"]))
                 drift.append(dict(season=s, side=side, **fitted))
             rows.append(T.join(X).assign(side=side, season=s).rename_axis("pid").reset_index())
             halves.append(reliability.halves(t, side, T.index).assign(side=side, season=s))
