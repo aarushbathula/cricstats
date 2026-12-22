@@ -7,4 +7,6 @@ team_seasons,166
 r_x_win_pct,0.7426
 noise_median_runs_all,27.34
 noise_median_runs_120plus,36.2
+return_share_bat,0.744
+return_share_bowl,0.6269
 last_ipl_match,2026-05-31

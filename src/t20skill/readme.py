@@ -109,6 +109,7 @@ def values():
         L = _t(f"lag_decay_{s}.csv").set_index("statistic")
         v[f"lag_{s}"], v[f"lag_{s}_lo"], v[f"lag_{s}_hi"] = L.loc["lag1_minus_lag45", ["covariance", "lo", "hi"]]
     d = _t("descriptives.csv").set_index("quantity").value.pipe(pd.to_numeric, errors="coerce")
+    v["return_bat"], v["return_bowl"] = d.return_share_bat, d.return_share_bowl
     v["deliveries"], v["matches"] = int(d.ipl_deliveries + d.other_deliveries), int(d.ipl_matches + d.other_matches)
     from .config import JOINT
 
