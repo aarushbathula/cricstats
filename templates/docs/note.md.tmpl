@@ -70,11 +70,11 @@ The audit found: season-pooled repeatability; leakage tests that a shared model 
 
 ## 5. Limitations
 
-All seasons have been examined; margins and some rules were fixed after the IPL was seen; the plan hash has no outside timestamp. The sample conditions on being selected to play. The ceiling assumes constant skill within a season. The wicket value's first-innings fit is {{rv_first:+.0%}} worse than the unconstrained tree it replaced (a chase fit is {{rv_chase:+.0%}} better). League strength is identified only by players who moved, and forecasts for newcomers are weak. Fielding, bowling style, batting hand, age and prices are not in the data. Nothing here is causal.
+All seasons have been examined; margins and some rules were fixed after the IPL was seen; the hash of the earlier plans has no outside timestamp. The sample conditions on being selected to play. The ceiling assumes constant skill within a season. The wicket value's first-innings fit is {{rv_first:+.0%}} worse than the unconstrained tree it replaced (a chase fit is {{rv_chase:+.0%}} better). League strength is identified only by players who moved, and forecasts for newcomers are weak. Fielding, bowling style, batting hand, age and prices are not in the data. Nothing here is causal.
 
 ## 6. A prospective test
 
-Each plan names a test on data that do not yet exist: the 2027 IPL season and each other league's next season. The plan files are frozen by hash (the code is not yet; hashing the source tree is part of the proposal); the hash would be published with a third-party timestamp before the data arrive, run once, with every variant reported.
+The [2027 IPL plan](forward-test-2027.md) is frozen: a forecast for every player seen in a fitted match before the cutoff, the code that made them, the scored sample and the rule were published before the season. It will be scored once. The earlier hashed plans were never published, so this test does not rely on them.
 
 ## 7. Reproducibility
 
