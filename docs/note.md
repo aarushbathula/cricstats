@@ -4,7 +4,7 @@
 
 ## Abstract
 
-I rate players ball by ball relative to the match state and ask how much of that rating carries over to the next season. A perfect forecast of runs-based skill would correlate about 0.58 with a batter's season and 0.49 with a bowler's, if skill is constant within a season. Walk-forward forecasts reach 0.33 and 0.25 on runs, and none of the more elaborate models is distinguishable from a three-season weighted average (0.30 and 0.26). Skill drifts for both batters and bowlers, slowly; forecast intervals from the fitted model are too narrow. An earlier version of this work reported that adjusting for context made ratings less repeatable, that wickets are not forecastable and that bowling skill does not drift; an audit found each of those to rest on a flaw in the comparison or the noise model, and this note reports the corrected results, including those that got worse. Every season has been examined, so all of it is exploratory.
+I rate players ball by ball relative to the match state and ask how much of that rating carries over to the next season. A perfect forecast of runs-based skill would correlate about 0.58 with a batter's season and 0.49 with a bowler's, if skill is constant within a season. Walk-forward forecasts reach 0.33 and 0.25 on runs, and none of the more elaborate models is distinguishable from a three-season weighted average (0.30 and 0.26). A fitted model finds that skill drifts slowly for both batters and bowlers, but a simpler check confirms it only for batters; forecast intervals from the fitted model are too narrow. An earlier version of this work reported that adjusting for context made ratings less repeatable, that wickets are not forecastable and that bowling skill does not drift; an audit found each of those to rest on a flaw in the comparison or the noise model, and this note reports the corrected results, including those that got worse. Every season has been examined, so all of it is exploratory.
 
 ## 1. Data and definitions
 
@@ -116,6 +116,8 @@ Uncertainty: intervals resample players and seasons together (2,000 draws); play
 
 **Persistence.** With the noise variance modelled as a·n^(−γ) + b and fitted, a local-level model gives yearly drift variance 0.00069 for batting and 0.00036 for bowling; a simulated-null likelihood-ratio test gives p = 0.002 on both (the floor of 500 draws). The fitted γ is 0.79 for batting, so noise falls more slowly than one over the ball count; for bowling it is 1.07.
 
+A check that needs no noise model agrees for batters only. If skill drifts, seasons one apart should covary more than seasons four or five apart. The difference is +0.0030 for batting (+0.0015 to +0.0048) and +0.0008 for bowling (-0.0002 to +0.0019), which includes zero. The drift forecast in the tables above uses a simpler noise model, and for bowlers it chooses no drift in 6 of the 10 scored seasons. Bowling drift therefore rests on the likelihood-ratio test alone.
+
 | side | q | tau | a | gamma | lr | p_boot | p_holm |
 |---|---|---|---|---|---|---|---|
 | bat | 0.00069 | 0.102 | 0.94 | 0.79 | 34.7 | 0.002 | 0.004 |
@@ -142,11 +144,12 @@ Uncertainty: intervals resample players and seasons together (2,000 draws); play
 
 ## 4. What the audit changed
 
-The audit found: season-pooled repeatability; leakage tests that a shared model cache made blind to a leak in the context model; shortened and rain-affected matches treated as 20 overs; chases without a target; a wicket value of zero for one wicket in five; retirements counted as wickets; batters scored on balls they did not face; a README check that accepted swapped numbers. Each fix has a test that failed first; seven guard tests plant leaks and require the leakage checks to fail. Comparing headlines before and after: the forecast correlations fell for every model, and the with-wickets forecasts fell most.
+The audit found: season-pooled repeatability; leakage tests that a shared model cache made blind to a leak in the context model; shortened and rain-affected matches treated as 20 overs; chases without a target; a wicket value of zero for one wicket in five; retirements counted as wickets; batters scored on balls they did not face; a README check that accepted swapped numbers. Each fix has a test that failed first; seven guard tests plant leaks and require the leakage checks to fail. Comparing before and after, the linear blend's correlations fell on both sides, and fell most with wickets. Not every model lost: 13 of 48 correlations rose, including the drift model's on runs.
 
 A second review, in December 2026, tried to break the corrected version. It found no leak, but it did find:
 
 - **A league with no history.** The wicket value scales runs by league. A league's first season had nothing to estimate its scale from, so the fit left an arbitrary value, and SA20 in 2023 was predicted at about twice its scoring. That alone made the first-innings fit look 15% worse than the tree and fail its rule. Such a league now gets a scale of one. The rule was therefore met only after a correction made with the failure in view. No player rating or forecast changes, because each is fitted on every league it rates.
+- **Statements stronger than their tables,** now reworded: that every forecast correlation fell, that there was no evidence of a hot hand, that bowling drift was settled, and that three in four of all players return the next season.
 
 ## 5. Limitations
 

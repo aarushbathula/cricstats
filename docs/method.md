@@ -32,6 +32,10 @@ estimated jointly by ridge. A bowler coefficient is signed so that positive is g
     θ_t = θ_{t−1} + η, η ~ N(0, q);   y_t = θ_t + ε_t, Var(ε_t) = a·n_t^(−γ) + b;   θ_first ~ N(0, τ²)
 with n the weighted balls. τ, q, a, γ, b are fitted by maximum likelihood. The test of q = 0 uses the likelihood-ratio statistic with its null distribution from 500 simulations from the fitted q = 0 model, because the noise model matters (the audit's finding).
 
+A check without a noise model compares the covariance of a player's seasons one apart with that of seasons four or five apart; drift makes the first larger.
+
+The `drift` forecast in §6 is a simpler version: Var(ε_t) = s²/n_t, with s² the variance of a single ball, and τ and q chosen from a grid at each cutoff.
+
 ## 6. Forecast design
 - **Sample:** players with at least 60 balls faced or delivered in the target season, 2017–2026. This conditions on being selected to play.
 - **Targets:** `y_runs`, `y_full`, and the wicket component `y_wk = y_full − y_runs`, season means of xr and x from the context model fitted through the target season; centred within side × season. That fit sets the yardstick and never enters a predictor.

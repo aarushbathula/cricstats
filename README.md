@@ -12,7 +12,7 @@ I rate every player in eight men's T20 competitions, 2008–2026 (1,295,748 deli
 4. **Adjusting for context costs batters nothing.** Outside the IPL, the adjusted rating is as repeatable as strike rate (difference +0.00, interval -0.05 to +0.05), but less repeatable than economy for bowlers (-0.12).
 5. **The forecasts are overconfident.** Nominal 80% intervals contain 73% of batting and 66% of bowling outcomes.
 
-No venue differences in the chase advantage were found (*p* = 0.46), and there is no evidence of a hot hand within an innings.
+No venue differences in the chase advantage were found (*p* = 0.46). Consecutive balls in an innings are only weakly related: +0.004 for runs (*p* = 0.002), below the 0.006 set in advance as worth reporting and absent once the bowler changes, and +0.007 for a dismissal after a dot ball.
 
 ![Forecast correlation by model, with the noise ceiling](figures/v2/forecast.png)
 

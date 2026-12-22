@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .config import RESULTS
+from .config import EVAL_FROM, RESULTS
 
 ROOT = Path(".")
 
@@ -105,6 +105,11 @@ def values():
     )
     RV = pd.read_csv(RESULTS / "runvalue_mse.csv").set_index("split").relative_difference
     v["rv_first"], v["rv_chase"] = RV["first innings"], RV["chases"]
+    key = ["target", "side", "group", "predictor"]
+    before = pd.read_csv(RESULTS.parent / "forecast.csv").merge(_t("forecast.csv", group="all"), on=key)
+    v["fc_compared"], v["fc_rose"] = len(before), int((before.r_y > before.r_x).sum())
+    q = _t("drift_parameters.csv", side="bowl").query("season >= @EVAL_FROM").q
+    v["q0_bowl"], v["q0_seasons"] = int((q == 0).sum()), len(q)
     for s in ("bat", "bowl"):
         L = _t(f"lag_decay_{s}.csv").set_index("statistic")
         v[f"lag_{s}"], v[f"lag_{s}_lo"], v[f"lag_{s}_hi"] = L.loc["lag1_minus_lag45", ["covariance", "lo", "hi"]]
